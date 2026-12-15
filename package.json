@@ -19,6 +19,8 @@
     "db:push": "prisma db push"
   },
   "dependencies": {
+    "@electric-sql/pglite": "^0.5.16",
+    "@electric-sql/pglite-socket": "^0.2.19",
     "@google/genai": "^2.32.0",
     "@monaco-editor/react": "^4.7.0",
     "@prisma/client": "^6.5.0",

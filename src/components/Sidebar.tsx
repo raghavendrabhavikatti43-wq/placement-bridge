@@ -5,6 +5,7 @@ import { useTheme } from '../context/ThemeContext';
 
 interface SidebarProps {
   currentPath: NavigationPath;
+  unreadNotificationsCount?: number;
   onNavigate: (path: NavigationPath) => void;
   mobileOpen?: boolean;
   onCloseMobile?: () => void;
@@ -12,6 +13,7 @@ interface SidebarProps {
 
 export const Sidebar: React.FC<SidebarProps> = ({
   currentPath,
+  unreadNotificationsCount = 0,
   onNavigate,
   mobileOpen = false,
   onCloseMobile,
@@ -200,6 +202,21 @@ export const Sidebar: React.FC<SidebarProps> = ({
               >
                 <span className="material-symbols-outlined text-[20px]">send</span>
                 <span className="font-label-lg">Applications</span>
+              </button>
+              <button
+                id="nav-notifications"
+                onClick={() => handleNav('notifications')}
+                className={`${navItemClass('notifications')} justify-between`}
+              >
+                <span className="flex items-center gap-space-sm">
+                  <span className="material-symbols-outlined text-[20px]">notifications_active</span>
+                  <span className="font-label-lg">Notifications</span>
+                </span>
+                {unreadNotificationsCount > 0 && (
+                  <span className="px-2 py-0.5 rounded-full bg-error text-on-error text-[10px] font-bold tabular-nums">
+                    {unreadNotificationsCount > 99 ? '99+' : unreadNotificationsCount}
+                  </span>
+                )}
               </button>
               <button
                 id="nav-resources"

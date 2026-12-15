@@ -4,6 +4,8 @@ import { fileURLToPath } from 'node:url';
 import express from 'express';
 import { disconnectPrisma } from './src/db/prisma.ts';
 import { ensureSeededOnce } from './src/db/seed.ts';
+import { ensureLocalPostgresRunning, stopLocalPostgres } from './src/db/localPostgres.ts';
+import { syncAdminCredentials, syncStudentCredentials } from './src/db/syncAdmin.ts';
 import { createApiApp } from './src/server/app.ts';
 import { env } from './src/server/config/env.ts';
 import { logger } from './src/server/config/logger.ts';
@@ -14,19 +16,30 @@ const __dirname = path.dirname(__filename);
 const PORT = 3000;
 
 async function startServer() {
-  const app = createApiApp();
+  const rawDb = (process.env.DATABASE_URL || '').trim();
+  const shouldUseLocalDb =
+    !rawDb ||
+    rawDb.includes('127.0.0.1:5433') ||
+    rawDb.includes('localhost:5433') ||
+    rawDb.includes('USER:PASSWORD@ep-example');
 
-  // Trigger non-blocking idempotent seed verification when first API request arrives
-  let seedTriggered = false;
-  app.use('/api', (_req, _res, next) => {
-    if (!seedTriggered) {
-      seedTriggered = true;
-      ensureSeededOnce().catch((err) => {
-        logger.warn({ err }, 'Lazy seed check skipped or deferred');
-      });
-    }
-    next();
+  if (shouldUseLocalDb) {
+    process.env.DATABASE_URL =
+      'postgresql://postgres:postgres@127.0.0.1:5433/postgres?sslmode=disable&connection_limit=5&pgbouncer=true';
+    await ensureLocalPostgresRunning(5433);
+  }
+
+  await syncAdminCredentials().catch((err) => {
+    logger.warn({ err }, 'Admin credentials sync deferred');
   });
+  await syncStudentCredentials().catch((err) => {
+    logger.warn({ err }, 'Student credentials sync deferred');
+  });
+  await ensureSeededOnce().catch((err) => {
+    logger.warn({ err }, 'Startup seed check deferred');
+  });
+
+  const app = createApiApp();
 
   if (env.NODE_ENV !== 'production') {
     const { createServer: createViteServer } = await import('vite');
@@ -51,6 +64,7 @@ async function startServer() {
     logger.info({ signal }, 'Graceful shutdown initiated');
     server.close(async () => {
       await disconnectPrisma();
+      await stopLocalPostgres();
       process.exit(0);
     });
   };

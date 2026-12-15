@@ -1,51 +1,66 @@
-import React, { useState, useEffect } from 'react';
-import { StudentProfile } from '../types';
+import React, { useState, useEffect, useRef } from 'react';
+import { StudentNotificationItem, StudentProfile } from '../types';
 import { getAvatarBgClass } from './AvatarEditorModal';
 import { ThemeToggleButton } from '../context/ThemeContext';
 
 interface HeaderProps {
   profile: StudentProfile;
+  notifications: StudentNotificationItem[];
+  unreadCount: number;
+  onRefreshNotifications: () => void;
+  onMarkNotificationRead: (id: string) => void;
+  onMarkAllNotificationsRead: () => void;
+  onOpenNotificationsCenter: () => void;
+  onNavigateFromNotification: (item: StudentNotificationItem) => void;
   onOpenSearch: () => void;
   onOpenProfile: () => void;
   onOpenAvatarEditor: () => void;
   onToggleMobileMenu: () => void;
 }
 
+function formatNotifTime(iso: string): string {
+  const diffMs = Date.now() - new Date(iso).getTime();
+  if (isNaN(diffMs) || diffMs < 0) return 'Just now';
+  const mins = Math.floor(diffMs / 60000);
+  if (mins < 1) return 'Just now';
+  if (mins < 60) return `${mins}m ago`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `${hrs}h ago`;
+  return new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+}
+
 export const Header: React.FC<HeaderProps> = ({
   profile,
+  notifications,
+  unreadCount,
+  onRefreshNotifications,
+  onMarkNotificationRead,
+  onMarkAllNotificationsRead,
+  onOpenNotificationsCenter,
+  onNavigateFromNotification,
   onOpenSearch,
   onOpenProfile,
   onOpenAvatarEditor,
   onToggleMobileMenu,
 }) => {
   const [showNotifications, setShowNotifications] = useState(false);
-  const [unreadCount, setUnreadCount] = useState(3);
   const [avatarFailed, setAvatarFailed] = useState(false);
+  const notifContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setAvatarFailed(false);
   }, [profile.avatarUrl]);
 
-  const notifications = [
-    {
-      id: 1,
-      title: 'Microsoft SDE Application',
-      desc: 'Registration closes in 5 days. Focus sprint: Dynamic Programming.',
-      time: '10m ago',
-    },
-    {
-      id: 2,
-      title: 'Deloitte Tech Assessment Slot',
-      desc: 'Mock exam scheduled for Thursday at 6:00 PM.',
-      time: '1h ago',
-    },
-    {
-      id: 3,
-      title: 'Weekly Readiness Calibrated',
-      desc: `Your compatibility index rose by +4% to ${profile.readinessScore}%.`,
-      time: '4h ago',
-    },
-  ];
+  useEffect(() => {
+    if (!showNotifications) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (notifContainerRef.current && !notifContainerRef.current.contains(e.target as Node)) {
+        setShowNotifications(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, [showNotifications]);
 
   const initials =
     profile.name
@@ -107,17 +122,21 @@ export const Header: React.FC<HeaderProps> = ({
         <ThemeToggleButton compact />
 
         {/* Notifications Button */}
-        <div className="relative">
+        <div className="relative" ref={notifContainerRef}>
           <button
             id="notifications-bell-btn"
-            onClick={() => setShowNotifications(!showNotifications)}
+            onClick={() => {
+              const next = !showNotifications;
+              setShowNotifications(next);
+              if (next) onRefreshNotifications();
+            }}
             className="relative p-space-xs text-on-surface-variant hover:text-on-surface transition-colors rounded-lg hover:bg-surface-container-low"
             title="Notifications"
           >
             <span className="material-symbols-outlined text-[22px]">notifications</span>
             {unreadCount > 0 && (
               <span className="absolute top-0.5 right-0.5 inline-flex items-center justify-center px-1.5 py-0.5 text-[10px] font-bold leading-none text-on-error bg-error rounded-full tabular-nums">
-                {unreadCount}
+                {unreadCount > 99 ? '99+' : unreadCount}
               </span>
             )}
           </button>
@@ -134,31 +153,68 @@ export const Header: React.FC<HeaderProps> = ({
                 </span>
               </div>
               <div className="flex flex-col gap-space-xs max-h-80 overflow-y-auto">
-                {notifications.map((item) => (
-                  <div
-                    key={item.id}
-                    onClick={() => setShowNotifications(false)}
-                    className="p-space-sm rounded-lg bg-surface-container-low/50 hover:bg-surface-container-low transition-colors flex flex-col gap-0.5 cursor-pointer"
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="font-label-md text-on-surface font-semibold">
-                        {item.title}
-                      </span>
-                      <span className="font-label-sm text-outline">{item.time}</span>
+                {notifications.length === 0 ? (
+                  <p className="py-6 text-center text-xs text-outline">
+                    No notifications yet. Alerts published by Admin will appear here.
+                  </p>
+                ) : (
+                  notifications.slice(0, 12).map((item) => (
+                    <div
+                      key={item.id}
+                      onClick={() => {
+                        if (!item.isRead) onMarkNotificationRead(item.id);
+                        setShowNotifications(false);
+                        onNavigateFromNotification(item);
+                      }}
+                      className={`p-space-sm rounded-lg transition-colors flex flex-col gap-0.5 cursor-pointer ${
+                        item.isRead
+                          ? 'bg-surface-container-low/40 hover:bg-surface-container-low'
+                          : 'bg-secondary/10 border border-secondary/20 hover:bg-secondary/15'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-label-md text-on-surface font-semibold flex items-center gap-1.5 min-w-0 truncate">
+                          {!item.isRead && (
+                            <span className="w-2 h-2 rounded-full bg-secondary shrink-0" />
+                          )}
+                          <span className="truncate">{item.title}</span>
+                        </span>
+                        <span className="font-label-sm text-outline shrink-0">
+                          {formatNotifTime(item.createdAt)}
+                        </span>
+                      </div>
+                      <p className="font-body-sm text-on-surface-variant line-clamp-2">
+                        {item.body}
+                      </p>
                     </div>
-                    <p className="font-body-sm text-on-surface-variant">{item.desc}</p>
-                  </div>
-                ))}
+                  ))
+                )}
               </div>
-              <button
-                onClick={() => {
-                  setUnreadCount(0);
-                  setShowNotifications(false);
-                }}
-                className="w-full text-center py-1.5 text-xs text-secondary font-label-md hover:underline pt-space-xs"
-              >
-                Mark all as read
-              </button>
+              <div className="flex items-center justify-between gap-2 pt-space-xs border-t border-surface-container-low">
+                {unreadCount > 0 ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onMarkAllNotificationsRead();
+                    }}
+                    className="text-xs text-secondary font-label-md hover:underline"
+                  >
+                    Mark all as read
+                  </button>
+                ) : (
+                  <span className="text-[11px] text-outline">All caught up</span>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowNotifications(false);
+                    onOpenNotificationsCenter();
+                  }}
+                  className="text-xs text-secondary font-bold hover:underline"
+                >
+                  Open Notifications Section →
+                </button>
+              </div>
             </div>
           )}
         </div>

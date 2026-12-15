@@ -18,7 +18,7 @@ interface AdminConsoleAppProps {
   onUpdateAuthUser: (updatedUser: AuthUser) => void;
 }
 
-type AdminSection = 'overview' | 'drives' | 'candidates' | 'recruitment-auto' | 'profile' | 'security';
+type AdminSection = 'overview' | 'drives' | 'candidates' | 'recruitment-auto' | 'announcements' | 'profile' | 'security';
 
 interface AdminStudentSummary {
   id: string;
@@ -40,9 +40,9 @@ interface AdminApplicationItem extends ApplicationRecord {
 const ADMIN_PROFILE_STORAGE_KEY = 'placement_portal_admin_profile_v1';
 
 const DEFAULT_ADMIN_PROFILE: AdminProfile = {
-  userId: 'TPO-ADMIN-01',
-  email: 'admin.tpo@nie-placement.edu',
-  name: 'Dr. Rajesh Verma',
+  userId: 'ADMIN01',
+  email: 'admin@placement.edu',
+  name: 'Placement Administrator',
   title: 'Chief Training & Placement Officer',
   department: 'Department of Computer Science & Placement Cell',
   institutionName: 'National Institute of Engineering',
@@ -121,6 +121,16 @@ export const AdminConsoleApp: React.FC<AdminConsoleAppProps> = ({
   const [driveBacklogs, setDriveBacklogs] = useState('0');
   const [driveDays, setDriveDays] = useState('14');
   const [driveFeedback, setDriveFeedback] = useState<string | null>(null);
+
+  // Publish Student Alert / Notice state
+  const [alertTitle, setAlertTitle] = useState('');
+  const [alertMessage, setAlertMessage] = useState('');
+  const [alertCategory, setAlertCategory] = useState<'ANNOUNCEMENT' | 'DRIVE' | 'INTERVIEW'>('ANNOUNCEMENT');
+  const [alertPublishing, setAlertPublishing] = useState(false);
+  const [alertFeedback, setAlertFeedback] = useState<string | null>(null);
+  const [publishedAlerts, setPublishedAlerts] = useState<
+    { id: string; title: string; body: string; publishAt?: string; createdAt: string; audience?: { category?: string } }[]
+  >([]);
 
   const persistAdminProfileLocally = (nextProfile: AdminProfile) => {
     try {
@@ -249,6 +259,60 @@ export const AdminConsoleApp: React.FC<AdminConsoleAppProps> = ({
     fetchAdminDashboard();
   }, [fetchAdminDashboard]);
 
+  const fetchPublishedAlerts = useCallback(async () => {
+    try {
+      const res = await fetch('/api/admin/notifications', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setPublishedAlerts(data.announcements || []);
+      }
+    } catch {
+      // Non-critical
+    }
+  }, [token]);
+
+  useEffect(() => {
+    fetchPublishedAlerts();
+  }, [fetchPublishedAlerts]);
+
+  const handlePublishAlert = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!alertTitle.trim() || !alertMessage.trim()) return;
+    setAlertPublishing(true);
+    setAlertFeedback(null);
+    setErrorMsg(null);
+    try {
+      const res = await fetch('/api/admin/notifications/publish', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          title: alertTitle.trim(),
+          message: alertMessage.trim(),
+          category: alertCategory,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setErrorMsg(data.error || data.message || 'Could not publish student notification.');
+        return;
+      }
+      setAlertTitle('');
+      setAlertMessage('');
+      setAlertFeedback(`Notification published live to ${data.deliveredCount ?? 'all'} student accounts.`);
+      fetchPublishedAlerts();
+      fetchAdminDashboard();
+    } catch {
+      setErrorMsg('Network failure while publishing student notification.');
+    } finally {
+      setAlertPublishing(false);
+    }
+  };
+
   const handleAvatarSave = (nextAvatarUrl: string, nextAvatarBg: string) => {
     const updated: AdminProfile = {
       ...adminProfile,
@@ -362,6 +426,7 @@ export const AdminConsoleApp: React.FC<AdminConsoleAppProps> = ({
     { id: 'drives', label: 'Campus Drives Control', icon: 'domain_add' },
     { id: 'candidates', label: 'Candidates & Pipeline', icon: 'badge' },
     { id: 'recruitment-auto', label: 'Recruitment Automation', icon: 'work' },
+    { id: 'announcements', label: 'Publish Student Alerts', icon: 'campaign' },
     { id: 'profile', label: 'Admin Profile & Info', icon: 'manage_accounts' },
     { id: 'security', label: 'Security & Audit Log', icon: 'gpp_good' },
   ];
@@ -1597,6 +1662,130 @@ export const AdminConsoleApp: React.FC<AdminConsoleAppProps> = ({
                     </p>
                   </div>
                   <AdminRecruitmentPanel token={token} />
+                </div>
+              )}
+
+              {/* PUBLISH STUDENT ALERTS & INTERVIEW NOTICES */}
+              {section === 'announcements' && (
+                <div className="space-y-6">
+                  <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800">
+                    <span className="text-xs text-slate-500 dark:text-slate-400 font-semibold block">
+                      LIVE STUDENT DISPATCH
+                    </span>
+                    <h1 className="font-headline-xl text-slate-900 dark:text-slate-100 font-extrabold mt-0.5">
+                      Publish Student Alerts &amp; Notices
+                    </h1>
+                    <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
+                      Broadcast campus drive announcements, interview schedules, or deadlines directly to every student&apos;s Notification Center.
+                    </p>
+                  </div>
+
+                  {alertFeedback && (
+                    <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200 text-xs font-semibold flex items-center justify-between">
+                      <span>{alertFeedback}</span>
+                      <button
+                        type="button"
+                        onClick={() => setAlertFeedback(null)}
+                        className="font-bold hover:underline"
+                      >
+                        Close
+                      </button>
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <form
+                      onSubmit={handlePublishAlert}
+                      className="lg:col-span-5 bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4 text-xs"
+                    >
+                      <h2 className="font-headline-sm text-slate-900 dark:text-slate-100 font-bold pb-3 border-b border-slate-100 dark:border-slate-800">
+                        Compose Notification
+                      </h2>
+
+                      <div>
+                        <label className="block font-semibold text-slate-800 dark:text-slate-200 mb-1">
+                          Alert Category
+                        </label>
+                        <select
+                          value={alertCategory}
+                          onChange={(e) => setAlertCategory(e.target.value as 'ANNOUNCEMENT' | 'DRIVE' | 'INTERVIEW')}
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 outline-none focus:border-indigo-600"
+                        >
+                          <option value="ANNOUNCEMENT">General Placement Notice</option>
+                          <option value="DRIVE">Campus Drive Alert</option>
+                          <option value="INTERVIEW">Interview Schedule / Round Update</option>
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="block font-semibold text-slate-800 dark:text-slate-200 mb-1">
+                          Notification Title *
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          placeholder="e.g., Google Technical Interview Round 1 Schedule"
+                          value={alertTitle}
+                          onChange={(e) => setAlertTitle(e.target.value)}
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 outline-none focus:border-indigo-600"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block font-semibold text-slate-800 dark:text-slate-200 mb-1">
+                          Message Details *
+                        </label>
+                        <textarea
+                          required
+                          rows={4}
+                          placeholder="Enter date, time, venue / meeting link, and instructions for students..."
+                          value={alertMessage}
+                          onChange={(e) => setAlertMessage(e.target.value)}
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 outline-none focus:border-indigo-600 resize-none"
+                        />
+                      </div>
+
+                      <button
+                        type="submit"
+                        disabled={alertPublishing}
+                        className="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 text-white font-bold transition-colors"
+                      >
+                        {alertPublishing ? 'Publishing...' : 'Publish Notification to All Students'}
+                      </button>
+                    </form>
+
+                    <div className="lg:col-span-7 bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+                      <div className="pb-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                        <h2 className="font-headline-sm text-slate-900 dark:text-slate-100 font-bold">
+                          Published Notices ({publishedAlerts.length})
+                        </h2>
+                        <span className="text-xs text-slate-500 dark:text-slate-400">
+                          Delivered to Student Portals
+                        </span>
+                      </div>
+                      {publishedAlerts.length === 0 ? (
+                        <p className="text-xs text-slate-500 py-8 text-center">
+                          No notices published yet. Compose and publish one on the left.
+                        </p>
+                      ) : (
+                        <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                          {publishedAlerts.map((ann) => (
+                            <div key={ann.id} className="py-3.5 space-y-1 text-xs">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="font-bold text-sm text-slate-900 dark:text-slate-100">
+                                  {ann.title}
+                                </span>
+                                <span className="px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 font-bold text-[10px] uppercase shrink-0">
+                                  {ann.audience?.category || 'ANNOUNCEMENT'}
+                                </span>
+                              </div>
+                              <p className="text-slate-600 dark:text-slate-300">{ann.body}</p>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
                 </div>
               )}
 

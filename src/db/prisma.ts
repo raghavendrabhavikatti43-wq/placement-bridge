@@ -23,12 +23,17 @@ function buildNormalizedDatasourceUrl(): string {
     const isNeon = parsed.hostname.endsWith('.neon.tech');
     const isPooler = parsed.hostname.includes('-pooler');
 
+    const isLocal = parsed.hostname === '127.0.0.1' || parsed.hostname === 'localhost';
+
     if (isNeon && !parsed.searchParams.has('sslmode')) {
       parsed.searchParams.set('sslmode', 'require');
     }
+    if (isLocal && !parsed.searchParams.has('sslmode')) {
+      parsed.searchParams.set('sslmode', 'disable');
+    }
     // Neon PgBouncer does not support SCRAM channel binding; strip to prevent connection drops
     parsed.searchParams.delete('channel_binding');
-    if (isPooler && !parsed.searchParams.has('pgbouncer')) {
+    if ((isPooler || isLocal) && !parsed.searchParams.has('pgbouncer')) {
       parsed.searchParams.set('pgbouncer', 'true');
     }
     if (!parsed.searchParams.has('connect_timeout')) {
@@ -37,7 +42,9 @@ function buildNormalizedDatasourceUrl(): string {
     if (!parsed.searchParams.has('pool_timeout')) {
       parsed.searchParams.set('pool_timeout', '60');
     }
-    if (isPooler && !parsed.searchParams.has('connection_limit')) {
+    if (isLocal) {
+      parsed.searchParams.set('connection_limit', '5');
+    } else if (isPooler && !parsed.searchParams.has('connection_limit')) {
       // Allow sufficient pool size for concurrent dashboard queries without connection starvation
       parsed.searchParams.set('connection_limit', '12');
     }
@@ -56,7 +63,7 @@ declare global {
 
 function createPrismaSingleton(): PrismaClient {
   const datasourceUrl = buildNormalizedDatasourceUrl();
-  return new PrismaClient({
+  const base = new PrismaClient({
     datasources: {
       db: {
         url: datasourceUrl,
@@ -64,6 +71,36 @@ function createPrismaSingleton(): PrismaClient {
     },
     log: ['error'],
   });
+
+  const retryClient = base.$extends({
+    query: {
+      $allModels: {
+        async $allOperations({ args, query }) {
+          try {
+            return await query(args);
+          } catch (err: unknown) {
+            const e = err as { code?: string; message?: string };
+            const code = e?.code;
+            const msg = String(e?.message || '');
+            const isTransientConnError =
+              code === 'P1001' ||
+              code === 'P1017' ||
+              msg.includes("Can't reach database server") ||
+              msg.includes('Server has closed the connection');
+
+            if (isTransientConnError) {
+              await base.$disconnect().catch(() => undefined);
+              await base.$connect().catch(() => undefined);
+              return await query(args);
+            }
+            throw err;
+          }
+        },
+      },
+    },
+  });
+
+  return retryClient as unknown as PrismaClient;
 }
 
 export const prisma: PrismaClient =

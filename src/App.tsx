@@ -7,6 +7,7 @@ import {
   DailyTask,
   NavigationPath,
   PortalSettings,
+  StudentNotificationItem,
   StudentProfile,
   StudyPlanModule,
 } from './types';
@@ -34,6 +35,7 @@ import { InterviewPrepView } from './components/InterviewPrepView';
 import { RecommendationsView } from './components/EligibilityAndRecsViews';
 import { ResumeScreeningView } from './components/ResumeScreeningView';
 import { RecruitmentView } from './components/RecruitmentView';
+import { NotificationsView } from './components/NotificationsView';
 import { MyProfileView } from './components/MyProfileView';
 import { SecondaryViews } from './components/SecondaryViews';
 import { EligibilityModal } from './components/EligibilityModal';
@@ -141,6 +143,9 @@ export default function App() {
   );
   const [aptitudeAnswers, setAptitudeAnswers] = useState<Record<number, string>>({});
   const [codingSolvedIds, setCodingSolvedIds] = useState<string[]>(['second-largest']);
+  const [notifications, setNotifications] = useState<StudentNotificationItem[]>([]);
+  const [unreadNotificationsCount, setUnreadNotificationsCount] = useState<number>(0);
+  const [notificationsLoading, setNotificationsLoading] = useState<boolean>(false);
 
   // Modals state (Student Portal only)
   const [selectedCompanyModal, setSelectedCompanyModal] = useState<CompanyDrive | null>(null);
@@ -250,6 +255,90 @@ export default function App() {
       active = false;
     };
   }, [authToken, authUser]);
+
+  const fetchStudentNotifications = useCallback(async () => {
+    if (!authToken || authUser?.role !== 'student') return;
+    setNotificationsLoading(true);
+    try {
+      const res = await fetch('/api/student/notifications', {
+        headers: { Authorization: `Bearer ${authToken}` },
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setNotifications(Array.isArray(data.notifications) ? data.notifications : []);
+        setUnreadNotificationsCount(Number(data.unreadCount ?? 0));
+      }
+    } catch {
+      // Keep current notifications on transient network errors
+    } finally {
+      setNotificationsLoading(false);
+    }
+  }, [authToken, authUser?.role]);
+
+  // Poll live Admin-published notifications every 10 seconds & on window focus
+  useEffect(() => {
+    if (!authToken || authUser?.role !== 'student') return;
+    fetchStudentNotifications();
+    const timer = window.setInterval(fetchStudentNotifications, 10000);
+    const onFocus = () => fetchStudentNotifications();
+    window.addEventListener('focus', onFocus);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('focus', onFocus);
+    };
+  }, [authToken, authUser?.role, fetchStudentNotifications]);
+
+  const handleMarkNotificationRead = useCallback(
+    async (id: string) => {
+      setNotifications((prev) => {
+        const next = prev.map((n) => (n.id === id ? { ...n, isRead: true } : n));
+        setUnreadNotificationsCount(next.filter((n) => !n.isRead).length);
+        return next;
+      });
+      if (!authToken) return;
+      try {
+        await fetch(`/api/student/notifications/${encodeURIComponent(id)}/read`, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${authToken}` },
+        });
+      } catch {
+        // Optimistic read preserved
+      }
+    },
+    [authToken]
+  );
+
+  const handleMarkAllNotificationsRead = useCallback(async () => {
+    setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
+    setUnreadNotificationsCount(0);
+    if (!authToken) return;
+    try {
+      await fetch('/api/student/notifications/read-all', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${authToken}` },
+      });
+    } catch {
+      // Optimistic read preserved
+    }
+  }, [authToken]);
+
+  const handleNavigateFromNotification = useCallback(
+    (item: StudentNotificationItem) => {
+      if (!item.isRead) handleMarkNotificationRead(item.id);
+      const target = (item.linkTarget || '').toLowerCase();
+      if (target.includes('recruitment') || item.type.toUpperCase().includes('INTERVIEW') || item.driveId) {
+        setCurrentPath('recruitment');
+      } else if (target.includes('companies') || item.type.toUpperCase().includes('COMPANY')) {
+        setCurrentPath('companies');
+      } else if (target.includes('applications')) {
+        setCurrentPath('applications');
+      } else {
+        setCurrentPath('notifications');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    [handleMarkNotificationRead]
+  );
 
   // Keyboard shortcut for Cmd+K / Ctrl+K (Student Portal only)
   useEffect(() => {
@@ -602,6 +691,9 @@ export default function App() {
             companies={companies}
             skillGaps={skillGaps}
             tasks={tasks}
+            notifications={notifications}
+            unreadNotificationsCount={unreadNotificationsCount}
+            onMarkNotificationRead={handleMarkNotificationRead}
             onToggleTask={handleToggleTask}
             onOpenAddGoal={() => setIsAddGoalOpen(true)}
             onOpenAtsAudit={() => setIsAtsAuditOpen(true)}
@@ -726,6 +818,57 @@ export default function App() {
             profile={profile}
             companies={companies}
             authToken={authToken}
+            onApplySuccess={(driveId, roleTitle) => {
+              const matchedComp = companies.find(
+                (c) =>
+                  c.id === driveId ||
+                  (c.name || '').toLowerCase() === (driveId || '').toLowerCase()
+              );
+              const compName = matchedComp?.name || driveId;
+              const compId = matchedComp?.id || driveId;
+              setApplications((prev) => {
+                if (
+                  prev.some(
+                    (a) =>
+                      a.companyId === compId ||
+                      (a.company || '').toLowerCase() === compName.toLowerCase()
+                  )
+                ) {
+                  return prev;
+                }
+                const newRecord: ApplicationRecord = {
+                  id: `app-${compId}-${Date.now()}`,
+                  companyId: compId,
+                  company: compName,
+                  role: roleTitle || matchedComp?.role || 'Software Engineer',
+                  packageLpa: matchedComp?.packageLpa || '12 - 24 LPA',
+                  status: 'Applied',
+                  date:
+                    matchedComp?.driveDate ||
+                    new Date().toLocaleDateString('en-US', {
+                      month: 'short',
+                      day: 'numeric',
+                      year: 'numeric',
+                    }),
+                  round:
+                    matchedComp?.hiringFunnel?.[0] || 'Round 1 Technical Screening',
+                  notes: `Submitted via Campus Placement Hub with ${Number(profile?.cgpa ?? 8.1).toFixed(2)} CGPA.`,
+                };
+                return [newRecord, ...prev];
+              });
+            }}
+          />
+        );
+      case 'notifications':
+        return (
+          <NotificationsView
+            notifications={notifications}
+            unreadCount={unreadNotificationsCount}
+            loading={notificationsLoading}
+            onRefresh={fetchStudentNotifications}
+            onMarkRead={handleMarkNotificationRead}
+            onMarkAllRead={handleMarkAllNotificationsRead}
+            onOpenTarget={handleNavigateFromNotification}
           />
         );
       default:
@@ -753,6 +896,7 @@ export default function App() {
     <div className="min-h-screen bg-surface text-on-surface flex font-hanken selection:bg-secondary-container selection:text-on-secondary-container">
       <Sidebar
         currentPath={currentPath}
+        unreadNotificationsCount={unreadNotificationsCount}
         onNavigate={handleNavigate}
         mobileOpen={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
@@ -760,6 +904,13 @@ export default function App() {
 
       <Header
         profile={profile}
+        notifications={notifications}
+        unreadCount={unreadNotificationsCount}
+        onRefreshNotifications={fetchStudentNotifications}
+        onMarkNotificationRead={handleMarkNotificationRead}
+        onMarkAllNotificationsRead={handleMarkAllNotificationsRead}
+        onOpenNotificationsCenter={() => handleNavigate('notifications')}
+        onNavigateFromNotification={handleNavigateFromNotification}
         onOpenSearch={() => setIsSearchOpen(true)}
         onOpenProfile={() => setIsProfileOpen(true)}
         onOpenAvatarEditor={() => setIsAvatarEditorOpen(true)}

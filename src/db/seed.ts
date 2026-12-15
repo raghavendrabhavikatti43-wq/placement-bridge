@@ -17,9 +17,9 @@ import {
 import { recalculateAndPersistProfileCompletion } from './users.ts';
 
 const DEFAULT_ADMIN_CUSTODIAN_META = {
-  userId: 'TPO-ADMIN-01',
-  email: 'admin.tpo@nie-placement.edu',
-  name: 'Dr. Rajesh Verma',
+  userId: 'ADMIN01',
+  email: 'admin@placement.edu',
+  name: 'Placement Administrator',
   title: 'Chief Training & Placement Officer',
   department: 'Department of Computer Science & Placement Cell',
   institutionName: 'National Institute of Engineering',
@@ -27,7 +27,7 @@ const DEFAULT_ADMIN_CUSTODIAN_META = {
   phone: '+91 821 248 0475',
   officeLocation: 'Administrative Block, Wing B — Room 204',
   officeHours: 'Mon – Fri · 10:00 AM to 4:30 PM IST',
-  deskEmail: 'tpo.office@nie-placement.edu',
+  deskEmail: 'admin@placement.edu',
   bio: 'Overseeing institutional recruiter partnerships, Day-0/Day-1 campus hiring governance, and academic eligibility compliance across all engineering branches.',
   avatarUrl: '',
   avatarBg: 'indigo',
@@ -1234,7 +1234,7 @@ async function runInChunks<T>(
 export async function runIdempotentSeed(): Promise<Record<string, number>> {
   void crypto;
   const isProd = process.env.NODE_ENV === 'production';
-  const adminEmail = (process.env.SEED_ADMIN_EMAIL || 'admin.tpo@nie-placement.edu')
+  const adminEmail = (process.env.SEED_ADMIN_EMAIL || 'admin@placement.edu')
     .trim()
     .toLowerCase();
   const rawAdminPass = (process.env.SEED_ADMIN_PASSWORD || '').trim();
@@ -1246,8 +1246,8 @@ export async function runIdempotentSeed(): Promise<Record<string, number>> {
     );
   }
 
-  const adminPassword = rawAdminPass || 'NieTpo@2026#Secure!';
-  const studentPassword = rawStudentPass || 'Student@2026!';
+  const adminPassword = rawAdminPass || 'admin@2006';
+  const studentPassword = rawStudentPass || 'raghav@1902';
 
   const [adminHash, studentHash] = await Promise.all([
     bcrypt.hash(adminPassword, 12),
@@ -1258,8 +1258,8 @@ export async function runIdempotentSeed(): Promise<Record<string, number>> {
   const adminUser = await prisma.user.upsert({
     where: { email: adminEmail },
     create: {
-      uid: 'local:tpo-admin-01',
-      custodianCode: 'TPO-ADMIN-01',
+      uid: 'local:admin01',
+      custodianCode: 'ADMIN01',
       email: adminEmail,
       passwordHash: adminHash,
       role: 'ADMIN',
@@ -1268,7 +1268,8 @@ export async function runIdempotentSeed(): Promise<Record<string, number>> {
       adminMeta: { ...DEFAULT_ADMIN_CUSTODIAN_META, email: adminEmail } as Prisma.InputJsonValue,
     },
     update: {
-      custodianCode: 'TPO-ADMIN-01',
+      passwordHash: adminHash,
+      custodianCode: 'ADMIN01',
       role: 'ADMIN',
       updatedAt: new Date(),
     },
@@ -1999,7 +2000,7 @@ export async function runIdempotentSeed(): Promise<Record<string, number>> {
     });
   }
 
-  // 9. Seed 10 Diverse Students (including Aditya Sharma + backlog + null-CGPA + near-perfect)
+  // 9. Seed 10 Diverse Students (including Raghav + backlog + null-CGPA + near-perfect)
   const studentSeeds: {
     uid: string;
     email: string;
@@ -2023,9 +2024,9 @@ export async function runIdempotentSeed(): Promise<Record<string, number>> {
     coveragePct: number;
   }[] = [
     {
-      uid: 'local:stu-aditya-sharma',
-      email: 'aditya.sharma@nie.edu.in',
-      fullName: 'Aditya Sharma',
+      uid: 'local:stu-raghav',
+      email: 'raghav@place.in',
+      fullName: 'Raghav',
       department: 'Computer Engg (CSE)',
       semester: 7,
       graduationYear: 2025,
@@ -2281,6 +2282,7 @@ export async function runIdempotentSeed(): Promise<Record<string, number>> {
         mustChangePassword: false,
       },
       update: {
+        passwordHash: studentHash,
         updatedAt: new Date(),
       },
     });
@@ -2307,7 +2309,7 @@ export async function runIdempotentSeed(): Promise<Record<string, number>> {
         avatarBg: 'indigo',
         bio: `B.Tech ${stu.department} candidate targeting ${stu.targetRole}.`,
         resumeSummary:
-          stu.email === 'aditya.sharma@nie.edu.in'
+          stu.email === 'raghav@place.in'
             ? INITIAL_PROFILE.resumeSummary
             : `${stu.fullName} — B.Tech ${stu.department}, Targeting ${stu.targetRole}.`,
         portalSettings: INITIAL_SETTINGS as unknown as Prisma.InputJsonValue,
@@ -2341,7 +2343,7 @@ export async function runIdempotentSeed(): Promise<Record<string, number>> {
 
     const projCount = await prisma.project.count({ where: { studentId: pRow.id } });
     if (stu.hasProjects && projCount === 0) {
-      if (stu.email === 'aditya.sharma@nie.edu.in') {
+      if (stu.email === 'raghav@place.in') {
         await prisma.project.createMany({
           data: INITIAL_PROFILE.projects.map((pr) => ({
             studentId: pRow.id,
@@ -2349,7 +2351,7 @@ export async function runIdempotentSeed(): Promise<Record<string, number>> {
             description: pr.impact,
             technologies: pr.stack.split(',').map((s) => s.trim()),
             role: 'Lead Backend Developer',
-            githubUrl: `https://github.com/aditya-sharma/${pr.id}`,
+            githubUrl: `https://github.com/raghav/${pr.id}`,
           })),
         });
       } else {
@@ -2369,7 +2371,7 @@ export async function runIdempotentSeed(): Promise<Record<string, number>> {
 
     const certCount = await prisma.certification.count({ where: { studentId: pRow.id } });
     if (stu.hasCerts && certCount === 0) {
-      if (stu.email === 'aditya.sharma@nie.edu.in') {
+      if (stu.email === 'raghav@place.in') {
         await prisma.certification.createMany({
           data: INITIAL_PROFILE.certifications.map((c) => ({
             studentId: pRow.id,
@@ -2491,8 +2493,8 @@ export async function runIdempotentSeed(): Promise<Record<string, number>> {
     await recalculateAndPersistProfileCompletion(pRow.id, uRow.id);
   });
 
-  // 10. Rich Demo Records for Aditya Sharma
-  const aditya = seededProfiles.find((s) => s.email === 'aditya.sharma@nie.edu.in');
+  // 10. Rich Demo Records for Raghav
+  const aditya = seededProfiles.find((s) => s.email === 'raghav@place.in');
   if (aditya) {
     const appData = INITIAL_APPLICATIONS.map((app) => {
       const cId = companyIdBySlug.get(app.companyId);
@@ -2542,7 +2544,7 @@ export async function runIdempotentSeed(): Promise<Record<string, number>> {
       await prisma.resume.create({
         data: {
           studentId: aditya.studentId,
-          title: 'Aditya Sharma — SDE-1 Campus Resume v1',
+          title: 'Raghav — SDE-1 Campus Resume v1',
           template: 'modern',
           version: 1,
           isPrimary: true,

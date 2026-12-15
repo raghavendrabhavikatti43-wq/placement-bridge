@@ -1,11 +1,21 @@
 import React, { useState } from 'react';
-import { CompanyDrive, DailyTask, NavigationPath, SkillGapItem, StudentProfile } from '../types';
+import {
+  CompanyDrive,
+  DailyTask,
+  NavigationPath,
+  SkillGapItem,
+  StudentNotificationItem,
+  StudentProfile,
+} from '../types';
 
 interface DashboardViewProps {
   profile: StudentProfile;
   companies: CompanyDrive[];
   skillGaps: SkillGapItem[];
   tasks: DailyTask[];
+  notifications?: StudentNotificationItem[];
+  unreadNotificationsCount?: number;
+  onMarkNotificationRead?: (id: string) => void;
   onToggleTask: (id: string) => void;
   onOpenAddGoal: () => void;
   onOpenAtsAudit: () => void;
@@ -18,6 +28,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   companies,
   skillGaps,
   tasks,
+  notifications = [],
+  unreadNotificationsCount = 0,
+  onMarkNotificationRead,
   onToggleTask,
   onOpenAddGoal,
   onOpenAtsAudit,
@@ -69,6 +82,68 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </button>
         </div>
       </div>
+
+      {/* Live TPO Notifications Section */}
+      {notifications.length > 0 && (
+        <div
+          id="dashboard-notifications-section"
+          className="bg-surface-container-lowest p-space-md rounded-2xl shadow-xs border border-surface-container-low space-y-3"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-surface-container-low">
+            <div className="flex items-center gap-2">
+              <span className="material-symbols-outlined text-[20px] text-secondary">
+                notifications_active
+              </span>
+              <h2 className="font-headline-sm text-on-surface font-bold">
+                Latest TPO Notifications &amp; Published Drives
+              </h2>
+              {unreadNotificationsCount > 0 && (
+                <span className="px-2 py-0.5 rounded-full bg-error text-on-error text-[10px] font-bold tabular-nums">
+                  {unreadNotificationsCount} New
+                </span>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate('notifications')}
+              className="text-xs font-bold text-secondary hover:underline self-start sm:self-center"
+            >
+              View All Notifications →
+            </button>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            {notifications.slice(0, 4).map((n) => (
+              <div
+                key={n.id}
+                onClick={() => {
+                  if (!n.isRead) onMarkNotificationRead?.(n.id);
+                  onNavigate('notifications');
+                }}
+                className={`p-3 rounded-xl border cursor-pointer transition-colors flex items-start gap-2.5 ${
+                  n.isRead
+                    ? 'bg-surface-container-low/40 border-surface-container-low hover:bg-surface-container-low'
+                    : 'bg-secondary/5 border-secondary/30 hover:bg-secondary/10'
+                }`}
+              >
+                <span className="material-symbols-outlined text-[18px] text-secondary mt-0.5 shrink-0">
+                  {n.type.includes('INTERVIEW') ? 'event' : n.type.includes('COMPANY') || n.type.includes('OPPORTUNITY') ? 'work' : 'campaign'}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5">
+                    {!n.isRead && <span className="w-2 h-2 rounded-full bg-secondary shrink-0" />}
+                    <span className="font-label-md text-on-surface font-bold truncate">
+                      {n.title}
+                    </span>
+                  </div>
+                  <p className="font-body-sm text-on-surface-variant line-clamp-1 mt-0.5">
+                    {n.body}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* KPI Summary Grid (4 Cards) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-space-sm">

@@ -168,8 +168,8 @@ export const StudentLoginPage: React.FC<StudentLoginPageProps> = ({
 
   const fillPreseededStudent = () => {
     setMode('signin');
-    setEmail('aditya.sharma@nie.edu.in');
-    setPassword('Student@2026!');
+    setEmail('raghav@place.in');
+    setPassword('raghav@1902');
     setEmailError(null);
   };
 
@@ -301,8 +301,8 @@ export const StudentLoginPage: React.FC<StudentLoginPageProps> = ({
                 </button>
               </div>
               <div className="text-on-surface-variant font-mono space-y-0.5 tabular-nums">
-                <div>Email ID: aditya.sharma@nie.edu.in</div>
-                <div>Password: Student@2026!</div>
+                <div>Email ID: raghav@place.in</div>
+                <div>Password: raghav@1902</div>
               </div>
               <p className="text-[11px] text-outline">
                 Any student can also sign in with their own Email ID and password or use the
@@ -390,7 +390,7 @@ export const StudentLoginPage: React.FC<StudentLoginPageProps> = ({
                       type="text"
                       required
                       autoComplete="off"
-                      placeholder="e.g. Aditya Sharma"
+                      placeholder="e.g. Raghav"
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       className="w-full px-3.5 py-2.5 rounded-xl border border-surface-container-high bg-surface-container-low text-on-surface outline-none focus:border-secondary"

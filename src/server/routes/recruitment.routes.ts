@@ -104,11 +104,13 @@ const TERMINAL_STATUSES = new Set(['SELECTED', 'REJECTED', 'WITHDRAWN']);
 // ============================================================================
 async function computeDriveMatchesInBackground(driveId: string): Promise<void> {
   try {
-    // Load drive with eligibility criteria
+    // Load drive with company & eligibility criteria
     const drive = await prisma.placementDrive.findUnique({
       where: { id: driveId },
+      include: { company: { select: { name: true } } },
     });
     if (!drive) return;
+    const companyName = drive.company?.name || 'Campus Partner';
 
     const eligibilityCriteria = drive.eligibilityCriteria as Record<string, unknown> | null;
 
@@ -173,24 +175,40 @@ async function computeDriveMatchesInBackground(driveId: string): Promise<void> {
           },
         });
 
-        // If eligible: create PlacementNotification with dedupeKey
-        if (evalResult.status === 'ELIGIBLE') {
-          const dedupeKey = `new-drive-${driveId}-${student.id}`;
-          await prisma.placementNotification.upsert({
-            where: { dedupeKey },
-            create: {
-              userId: student.user.id,
-              driveId,
-              type: 'NEW_OPPORTUNITY',
-              title: `New Placement Drive: ${drive.jobTitle}`,
-              message: `A new placement opportunity matching your profile is available. Apply before the deadline!`,
-              linkTarget: `/recruitment/drives/${driveId}`,
-              isRead: false,
-              dedupeKey,
-            },
-            update: {},
-          });
-        }
+        // Notify every active student when Admin publishes a drive
+        const isEligible = evalResult.status === 'ELIGIBLE';
+        const dedupeKey = `new-drive-${driveId}-${student.id}`;
+        const notifTitle = isEligible
+          ? `New Placement Drive: ${companyName} — ${drive.jobTitle}`
+          : `Drive Published: ${companyName} — ${drive.jobTitle}`;
+        const notifMessage = isEligible
+          ? `You meet the eligibility criteria for ${drive.jobTitle} at ${companyName}. Apply before the deadline!`
+          : `A new campus drive for ${drive.jobTitle} at ${companyName} has been published by the Placement Cell.`;
+
+        await prisma.placementNotification.upsert({
+          where: { dedupeKey },
+          create: {
+            userId: student.user.id,
+            driveId,
+            type: isEligible ? 'NEW_OPPORTUNITY' : 'ANNOUNCEMENT',
+            title: notifTitle,
+            message: notifMessage,
+            linkTarget: `/recruitment/drives/${driveId}`,
+            isRead: false,
+            dedupeKey,
+          },
+          update: {},
+        });
+
+        await prisma.notification.create({
+          data: {
+            userId: student.user.id,
+            type: 'COMPANY',
+            title: notifTitle,
+            body: notifMessage,
+            isRead: false,
+          },
+        });
       }
 
       if (students.length < batchSize) break;
@@ -352,19 +370,17 @@ recruitmentRouter.get(
       ? { ...(statusFilter ? { status: statusFilter as any } : {}) }
       : { status: 'PUBLISHED' as const };
 
-    const [total, drives] = await Promise.all([
-      prisma.placementDrive.count({ where }),
-      prisma.placementDrive.findMany({
-        where,
-        orderBy: { applicationDeadline: 'asc' },
-        skip: offset,
-        take: pageSize,
-        include: {
-          company: { select: { id: true, name: true, logoIcon: true, industry: true } },
-          _count: { select: { applications: true, driveMatches: true } },
-        },
-      }),
-    ]);
+    const total = await prisma.placementDrive.count({ where });
+    const drives = await prisma.placementDrive.findMany({
+      where,
+      orderBy: { applicationDeadline: 'asc' },
+      skip: offset,
+      take: pageSize,
+      include: {
+        company: { select: { id: true, name: true, logoIcon: true, industry: true } },
+        _count: { select: { applications: true, driveMatches: true } },
+      },
+    });
 
     // For students: attach their DriveMatch eligibility
     const studentId = req.auth?.role === 'STUDENT' ? req.auth.studentId : undefined;
@@ -443,10 +459,8 @@ recruitmentRouter.get(
     const driveId = String(req.params.id);
     const studentId = req.auth!.studentId!;
 
-    const [drive, student] = await Promise.all([
-      prisma.placementDrive.findUnique({ where: { id: driveId } }),
-      prisma.studentProfile.findUnique({ where: { id: studentId } }),
-    ]);
+    const drive = await prisma.placementDrive.findUnique({ where: { id: driveId } });
+    const student = await prisma.studentProfile.findUnique({ where: { id: studentId } });
 
     if (!drive || drive.status !== 'PUBLISHED') {
       throw new AppError(404, 'DRIVE_NOT_FOUND', 'Placement drive not found.');
@@ -634,33 +648,31 @@ recruitmentRouter.post(
 
 // GET /applications/my — student lists own applications
 recruitmentRouter.get(
-  '/applications/my',
+  ['/applications/my', '/my-applications'],
   requireRole('STUDENT'),
   asyncHandler(async (req: AuthenticatedRequest, res) => {
     const studentId = req.auth!.studentId!;
     const { page, pageSize, offset } = parsePagination(req.query as Record<string, unknown>, 20, 100);
 
-    const [total, applications] = await Promise.all([
-      prisma.jobApplication.count({ where: { studentId } }),
-      prisma.jobApplication.findMany({
-        where: { studentId },
-        orderBy: { createdAt: 'desc' },
-        skip: offset,
-        take: pageSize,
-        include: {
-          drive: {
-            include: {
-              company: { select: { id: true, name: true, logoIcon: true } },
-            },
-          },
-          statusHistory: { orderBy: { createdAt: 'asc' } },
-          interviews: {
-            where: { status: { not: 'CANCELLED' } },
-            orderBy: { scheduledAt: 'asc' },
+    const total = await prisma.jobApplication.count({ where: { studentId } });
+    const applications = await prisma.jobApplication.findMany({
+      where: { studentId },
+      orderBy: { createdAt: 'desc' },
+      skip: offset,
+      take: pageSize,
+      include: {
+        drive: {
+          include: {
+            company: { select: { id: true, name: true, logoIcon: true } },
           },
         },
-      }),
-    ]);
+        statusHistory: { orderBy: { createdAt: 'asc' } },
+        interviews: {
+          where: { status: { not: 'CANCELLED' } },
+          orderBy: { scheduledAt: 'asc' },
+        },
+      },
+    });
 
     return sendSuccess(
       res,
@@ -691,24 +703,22 @@ recruitmentRouter.get(
       ...(statusFilter ? { status: statusFilter as any } : {}),
     };
 
-    const [total, applications] = await Promise.all([
-      prisma.jobApplication.count({ where }),
-      prisma.jobApplication.findMany({
-        where,
-        orderBy: { createdAt: 'asc' },
-        skip: offset,
-        take: pageSize,
-        include: {
-          student: {
-            include: {
-              user: { select: { id: true, email: true } },
-            },
+    const total = await prisma.jobApplication.count({ where });
+    const applications = await prisma.jobApplication.findMany({
+      where,
+      orderBy: { createdAt: 'asc' },
+      skip: offset,
+      take: pageSize,
+      include: {
+        student: {
+          include: {
+            user: { select: { id: true, email: true } },
           },
-          statusHistory: { orderBy: { createdAt: 'asc' } },
-          interviews: { orderBy: { scheduledAt: 'asc' } },
         },
-      }),
-    ]);
+        statusHistory: { orderBy: { createdAt: 'asc' } },
+        interviews: { orderBy: { scheduledAt: 'asc' } },
+      },
+    });
 
     return sendSuccess(
       res,
@@ -793,6 +803,16 @@ recruitmentRouter.put(
           linkTarget: `/recruitment/applications`,
           isRead: false,
           dedupeKey: `status-${id}-${newStatus}-${Date.now()}`,
+        },
+      });
+
+      await tx.notification.create({
+        data: {
+          userId: studentUserId,
+          type: 'COMPANY',
+          title: `Application Status: ${newStatus.replace('_', ' ')}`,
+          body: statusMessages[newStatus] ?? `Your application status has changed to ${newStatus}.`,
+          isRead: false,
         },
       });
 
@@ -885,6 +905,16 @@ recruitmentRouter.post(
         },
       });
 
+      await tx.notification.create({
+        data: {
+          userId: studentUserId,
+          type: 'COMPANY',
+          title: `Interview Scheduled: ${application.drive.jobTitle}`,
+          body: `Your interview for ${application.drive.jobTitle} is scheduled on ${new Date(body.scheduledAt).toLocaleString()} (${body.mode}).`,
+          isRead: false,
+        },
+      });
+
       return iv;
     });
 
@@ -945,6 +975,16 @@ recruitmentRouter.put(
           linkTarget: `/recruitment/interviews`,
           isRead: false,
           dedupeKey: `interview-rescheduled-${id}-${Date.now()}`,
+        },
+      });
+
+      await tx.notification.create({
+        data: {
+          userId: studentUserId,
+          type: 'COMPANY',
+          title: `Interview Rescheduled: ${interview.application.drive.jobTitle}`,
+          body: `Your interview for ${interview.application.drive.jobTitle} has been rescheduled.`,
+          isRead: false,
         },
       });
 
@@ -1024,6 +1064,16 @@ recruitmentRouter.post(
         },
       });
 
+      await tx.notification.create({
+        data: {
+          userId: studentUserId,
+          type: 'COMPANY',
+          title: `Interview Cancelled: ${interview.application.drive.jobTitle}`,
+          body: `Your interview for ${interview.application.drive.jobTitle} has been cancelled.`,
+          isRead: false,
+        },
+      });
+
       return iv;
     });
 
@@ -1033,7 +1083,7 @@ recruitmentRouter.post(
 
 // GET /interviews/my — student lists own upcoming interviews
 recruitmentRouter.get(
-  '/interviews/my',
+  ['/interviews/my', '/my-interviews'],
   requireRole('STUDENT'),
   asyncHandler(async (req: AuthenticatedRequest, res) => {
     const studentId = req.auth!.studentId!;
@@ -1109,15 +1159,13 @@ recruitmentRouter.get(
       ...(unreadOnly ? { isRead: false } : {}),
     };
 
-    const [total, notifications] = await Promise.all([
-      prisma.placementNotification.count({ where }),
-      prisma.placementNotification.findMany({
-        where,
-        orderBy: { createdAt: 'desc' },
-        skip: offset,
-        take: pageSize,
-      }),
-    ]);
+    const total = await prisma.placementNotification.count({ where });
+    const notifications = await prisma.placementNotification.findMany({
+      where,
+      orderBy: { createdAt: 'desc' },
+      skip: offset,
+      take: pageSize,
+    });
 
     return sendSuccess(
       res,

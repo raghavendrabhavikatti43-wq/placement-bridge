@@ -17,6 +17,7 @@ export type NavigationPath =
   | 'ai-assistant'
   | 'resume-screening'
   | 'recruitment'
+  | 'notifications'
   | 'settings'
   | 'logout';
 
@@ -246,6 +247,18 @@ export interface ResourceItem {
   updatedAt: string;
   summary: string;
   content: string;
+}
+
+export interface StudentNotificationItem {
+  id: string;
+  source: 'general' | 'recruitment';
+  type: string;
+  title: string;
+  body: string;
+  isRead: boolean;
+  createdAt: string;
+  driveId?: string | null;
+  linkTarget?: string | null;
 }
 
 export interface PortalSettings {

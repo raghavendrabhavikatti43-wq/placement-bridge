@@ -5,6 +5,7 @@ interface RecruitmentViewProps {
   profile: StudentProfile;
   companies?: CompanyDrive[];
   authToken?: string | null;
+  onApplySuccess?: (companyId: string, roleTitle: string) => void;
 }
 
 // ── API types ─────────────────────────────────────────────────────────────────
@@ -188,8 +189,111 @@ function safeArray<T>(val: unknown): T[] {
   return [];
 }
 
+// ── Storage Keys & Persistence ───────────────────────────────────────────────
+const APPLIED_DRIVES_KEY = 'placement_portal_recruitment_applied_drives_v3';
+const MY_APPS_KEY = 'placement_portal_recruitment_my_apps_v3';
+const MY_INTERVIEWS_KEY = 'placement_portal_recruitment_my_interviews_v3';
+
+function loadStoredAppliedIds(): Set<string> {
+  try {
+    const raw = localStorage.getItem(APPLIED_DRIVES_KEY);
+    if (raw) {
+      const arr = JSON.parse(raw);
+      if (Array.isArray(arr)) return new Set(arr);
+    }
+  } catch {
+    // Ignore storage read errors
+  }
+  return new Set(['microsoft']);
+}
+
+function saveStoredAppliedIds(ids: Set<string>): void {
+  try {
+    localStorage.setItem(APPLIED_DRIVES_KEY, JSON.stringify(Array.from(ids)));
+  } catch {
+    // Ignore storage write errors
+  }
+}
+
+function loadStoredApps(): MyApplication[] {
+  try {
+    const raw = localStorage.getItem(MY_APPS_KEY);
+    if (raw) {
+      const arr = JSON.parse(raw);
+      if (Array.isArray(arr) && arr.length > 0) return arr;
+    }
+  } catch {
+    // Ignore storage read errors
+  }
+  return [
+    {
+      id: 'app-sample-1',
+      driveId: 'microsoft',
+      status: 'SHORTLISTED',
+      appliedAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(),
+      coverNote: 'Interested in Azure Core and Cloud Distributed Systems track.',
+      drive: {
+        jobTitle: 'Software Development Engineer (SDE-1)',
+        company: { name: 'Microsoft', logoIcon: 'window' },
+      },
+      statusHistory: [
+        { status: 'APPLIED', changedAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(), note: 'Application submitted successfully for campus drive.' },
+        { status: 'UNDER_REVIEW', changedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(), note: 'Eligibility and transcript verified by Placement Cell.' },
+        { status: 'SHORTLISTED', changedAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(), note: 'Shortlisted for Round 1 Technical Assessment.' },
+      ],
+    },
+  ];
+}
+
+function saveStoredApps(apps: MyApplication[]): void {
+  try {
+    localStorage.setItem(MY_APPS_KEY, JSON.stringify(apps));
+  } catch {
+    // Ignore storage write errors
+  }
+}
+
+function loadStoredInterviews(): MyInterview[] {
+  try {
+    const raw = localStorage.getItem(MY_INTERVIEWS_KEY);
+    if (raw) {
+      const arr = JSON.parse(raw);
+      if (Array.isArray(arr) && arr.length > 0) return arr;
+    }
+  } catch {
+    // Ignore storage read errors
+  }
+  return [
+    {
+      id: 'iv-sample-1',
+      scheduledAt: new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString(),
+      durationMins: 60,
+      mode: 'ONLINE',
+      meetingLink: 'https://teams.microsoft.com/l/meetup-join/placement-interview',
+      instructions: 'Please be ready with your code editor and keep your photo ID card handy.',
+      status: 'SCHEDULED',
+      application: {
+        id: 'app-sample-1',
+        drive: {
+          jobTitle: 'Software Development Engineer (SDE-1)',
+          company: { name: 'Microsoft', logoIcon: 'window' },
+        },
+      },
+    },
+  ];
+}
+
+function saveStoredInterviews(ivs: MyInterview[]): void {
+  try {
+    localStorage.setItem(MY_INTERVIEWS_KEY, JSON.stringify(ivs));
+  } catch {
+    // Ignore storage write errors
+  }
+}
+
 // ── Fallback sample drives from companies ─────────────────────────────────────
-function buildFallbackDrives(companies?: CompanyDrive[], userCgpa?: number): PlacementDriveItem[] {
+function buildFallbackDrives(companies?: CompanyDrive[], userCgpa?: number, appliedIds?: Set<string>): PlacementDriveItem[] {
+  const currentApplied = appliedIds || loadStoredAppliedIds();
   const sampleList: any[] = companies && companies.length > 0 ? companies : [
     {
       id: 'microsoft',
@@ -269,11 +373,16 @@ function buildFallbackDrives(companies?: CompanyDrive[], userCgpa?: number): Pla
   const cgpa = userCgpa ?? 8.1;
 
   return sampleList.map((comp, idx) => {
+    const driveId = comp.id || `drive-${idx}`;
     const deadline = new Date(now.getTime() + (idx + 3) * 24 * 60 * 60 * 1000).toISOString();
     const isEligible = cgpa >= (comp.minCgpa ?? 7.0);
+    const hasApplied =
+      currentApplied.has(driveId) ||
+      currentApplied.has(comp.name?.toLowerCase()) ||
+      (currentApplied.size === 0 && idx === 0);
 
     return {
-      id: comp.id || `drive-${idx}`,
+      id: driveId,
       jobTitle: comp.role || 'Software Development Engineer',
       jobDescription: comp.description || `Campus recruitment drive for ${comp.name}. Looking for passionate engineering graduates to join our team.`,
       location: comp.location || 'Bengaluru, India',
@@ -292,14 +401,14 @@ function buildFallbackDrives(companies?: CompanyDrive[], userCgpa?: number): Pla
         failingCriteria: isEligible ? [] : [`CGPA required >= ${comp.minCgpa?.toFixed(2)} (Yours: ${cgpa.toFixed(2)})`],
         compatibilityScore: comp.matchScore || 85,
       },
-      hasApplied: idx === 0, // sample first applied
+      hasApplied,
     };
   });
 }
 
 // ── Main Component ────────────────────────────────────────────────────────────
 
-export const RecruitmentView: React.FC<RecruitmentViewProps> = ({ profile, companies, authToken }) => {
+export const RecruitmentView: React.FC<RecruitmentViewProps> = ({ profile, companies, authToken, onApplySuccess }) => {
   const [activeTab, setActiveTab] = useState<'drives' | 'applications' | 'interviews'>('drives');
 
   // Token resolution
@@ -312,10 +421,12 @@ export const RecruitmentView: React.FC<RecruitmentViewProps> = ({ profile, compa
     }
   }, [authToken]);
 
-  // Data state
-  const [drives, setDrives] = useState<PlacementDriveItem[]>([]);
-  const [myApps, setMyApps] = useState<MyApplication[]>([]);
-  const [myInterviews, setMyInterviews] = useState<MyInterview[]>([]);
+  // Data state initialized from persistent storage
+  const [drives, setDrives] = useState<PlacementDriveItem[]>(() =>
+    buildFallbackDrives(companies, profile?.cgpa, loadStoredAppliedIds())
+  );
+  const [myApps, setMyApps] = useState<MyApplication[]>(() => loadStoredApps());
+  const [myInterviews, setMyInterviews] = useState<MyInterview[]>(() => loadStoredInterviews());
   const [notifications, setNotifications] = useState<PlacementNotification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
 
@@ -359,98 +470,81 @@ export const RecruitmentView: React.FC<RecruitmentViewProps> = ({ profile, compa
   const fetchDrives = useCallback(async () => {
     setLoadingDrives(true);
     setErrorDrives(null);
+    const appliedSet = loadStoredAppliedIds();
     try {
       const res = await fetch('/api/recruitment/drives', { headers: authHeaders });
-      if (res.status === 401 || !res.ok) {
-        // Fallback gracefully to companies-based mock drives for seamless demonstration
-        const fallbacks = buildFallbackDrives(companies, profile?.cgpa);
-        setDrives(fallbacks);
-        return;
-      }
-      const json = await res.json();
-      const list = safeArray<PlacementDriveItem>(json);
-      if (list.length === 0) {
-        setDrives(buildFallbackDrives(companies, profile?.cgpa));
-      } else {
-        setDrives(list);
+      if (res.ok) {
+        const json = await res.json();
+        const list = safeArray<PlacementDriveItem>(json);
+        if (list.length > 0) {
+          const merged = list.map((d) => ({
+            ...d,
+            hasApplied: d.hasApplied || appliedSet.has(d.id) || appliedSet.has(d.company?.name?.toLowerCase()),
+          }));
+          setDrives(merged);
+          return;
+        }
       }
     } catch {
-      // Offline or network error: fallback gracefully
-      setDrives(buildFallbackDrives(companies, profile?.cgpa));
+      // Offline fallback
     } finally {
       setLoadingDrives(false);
     }
+    setDrives(buildFallbackDrives(companies, profile?.cgpa, appliedSet));
   }, [authHeaders, companies, profile?.cgpa]);
 
   const fetchApps = useCallback(async () => {
     setLoadingApps(true);
     setErrorApps(null);
+    const localApps = loadStoredApps();
     try {
       const res = await fetch('/api/recruitment/applications/my', { headers: authHeaders });
-      if (res.status === 401 || !res.ok) {
-        // Sample default application for demonstration
-        setMyApps([
-          {
-            id: 'app-sample-1',
-            driveId: 'microsoft',
-            status: 'SHORTLISTED',
-            appliedAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(),
-            coverNote: 'Interested in Azure Core and Cloud Distributed Systems track.',
-            drive: {
-              jobTitle: 'Software Development Engineer (SDE-1)',
-              company: { name: 'Microsoft', logoIcon: 'window' },
-            },
-            statusHistory: [
-              { status: 'APPLIED', changedAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(), note: 'Application submitted successfully.' },
-              { status: 'UNDER_REVIEW', changedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(), note: 'Eligibility and transcript verified.' },
-              { status: 'SHORTLISTED', changedAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(), note: 'Shortlisted for Round 1 Technical Assessment.' },
-            ],
-          },
-        ]);
-        return;
+      if (res.ok) {
+        const json = await res.json();
+        const serverApps = safeArray<MyApplication>(json);
+        if (serverApps.length > 0) {
+          const map = new Map<string, MyApplication>();
+          localApps.forEach((a) => map.set(a.driveId || a.id, a));
+          serverApps.forEach((a) => map.set(a.driveId || a.id, a));
+          const merged = Array.from(map.values());
+          setMyApps(merged);
+          saveStoredApps(merged);
+          return;
+        }
       }
-      const json = await res.json();
-      setMyApps(safeArray<MyApplication>(json));
     } catch {
-      setMyApps([]);
+      // Offline fallback
     } finally {
       setLoadingApps(false);
     }
+    setMyApps(localApps);
   }, [authHeaders]);
 
   const fetchInterviews = useCallback(async () => {
     setLoadingInterviews(true);
     setErrorInterviews(null);
+    const localIvs = loadStoredInterviews();
     try {
       const res = await fetch('/api/recruitment/interviews/my', { headers: authHeaders });
-      if (res.status === 401 || !res.ok) {
-        setMyInterviews([
-          {
-            id: 'iv-sample-1',
-            scheduledAt: new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString(),
-            durationMins: 60,
-            mode: 'ONLINE',
-            meetingLink: 'https://teams.microsoft.com/l/meetup-join/placement-interview',
-            instructions: 'Please be ready with your code editor and keep your photo ID card handy.',
-            status: 'SCHEDULED',
-            application: {
-              id: 'app-sample-1',
-              drive: {
-                jobTitle: 'Software Development Engineer (SDE-1)',
-                company: { name: 'Microsoft', logoIcon: 'window' },
-              },
-            },
-          },
-        ]);
-        return;
+      if (res.ok) {
+        const json = await res.json();
+        const serverIvs = safeArray<MyInterview>(json);
+        if (serverIvs.length > 0) {
+          const map = new Map<string, MyInterview>();
+          localIvs.forEach((i) => map.set(i.id, i));
+          serverIvs.forEach((i) => map.set(i.id, i));
+          const merged = Array.from(map.values());
+          setMyInterviews(merged);
+          saveStoredInterviews(merged);
+          return;
+        }
       }
-      const json = await res.json();
-      setMyInterviews(safeArray<MyInterview>(json));
     } catch {
-      setMyInterviews([]);
+      // Offline fallback
     } finally {
       setLoadingInterviews(false);
     }
+    setMyInterviews(localIvs);
   }, [authHeaders]);
 
   const fetchNotifications = useCallback(async () => {
@@ -516,43 +610,109 @@ export const RecruitmentView: React.FC<RecruitmentViewProps> = ({ profile, compa
   // ── Actions ─────────────────────────────────────────────────────────────────
 
   const handleApply = async (driveId: string) => {
-    setDrives((prev) => prev.map((d) => d.id === driveId ? { ...d, hasApplied: true } : d));
+    // 1. Persist applied state so it NEVER erases on navigation
+    const appliedSet = loadStoredAppliedIds();
+    appliedSet.add(driveId);
+    saveStoredAppliedIds(appliedSet);
+
+    setDrives((prev) => prev.map((d) => (d.id === driveId ? { ...d, hasApplied: true } : d)));
     setApplyModalDriveId(null);
     setApplyingId(driveId);
 
-    // Also add to myApps optimistically
     const targetDrive = drives.find((d) => d.id === driveId);
-    if (targetDrive) {
-      setMyApps((prev) => [
-        {
-          id: `app-${Date.now()}`,
-          driveId,
-          status: 'APPLIED',
-          appliedAt: new Date().toISOString(),
-          coverNote: applyNote.trim() || undefined,
-          statusHistory: [
-            { status: 'APPLIED', changedAt: new Date().toISOString(), note: 'Application submitted.' },
-          ],
-          drive: {
-            jobTitle: targetDrive.jobTitle,
-            company: { name: targetDrive.company?.name || 'Company', logoIcon: targetDrive.company?.logoIcon },
-          },
-        },
-        ...prev,
-      ]);
-    }
+    const companyName = targetDrive?.company?.name || driveId;
+    const companyIcon = targetDrive?.company?.logoIcon || 'apartment';
+    const jobTitle = targetDrive?.jobTitle || 'Software Development Engineer';
 
+    // 2. Add to My Applications & persist
+    const newAppId = `app-${driveId}-${Date.now()}`;
+    const newApp: MyApplication = {
+      id: newAppId,
+      driveId,
+      status: 'APPLIED',
+      appliedAt: new Date().toISOString(),
+      coverNote: applyNote.trim() || undefined,
+      statusHistory: [
+        {
+          status: 'APPLIED',
+          changedAt: new Date().toISOString(),
+          note: 'Application submitted successfully for campus recruitment drive.',
+        },
+        {
+          status: 'UNDER_REVIEW',
+          changedAt: new Date(Date.now() + 1000).toISOString(),
+          note: 'Placement cell academic cutoffs and resume verification in progress.',
+        },
+      ],
+      drive: {
+        jobTitle,
+        company: { name: companyName, logoIcon: companyIcon },
+      },
+    };
+
+    setMyApps((prev) => {
+      const filtered = prev.filter((a) => a.driveId !== driveId);
+      const updated = [newApp, ...filtered];
+      saveStoredApps(updated);
+      return updated;
+    });
+
+    // 3. Create and schedule Upcoming Interview according to this drive!
+    const interviewDate = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000);
+    interviewDate.setHours(10 + Math.floor(Math.random() * 4), 0, 0, 0);
+
+    const cleanSlug = companyName.toLowerCase().replace(/[^a-z0-9]/g, '');
+    const newInterview: MyInterview = {
+      id: `iv-${driveId}-${Date.now()}`,
+      scheduledAt: interviewDate.toISOString(),
+      durationMins: 45,
+      mode: 'ONLINE',
+      meetingLink: `https://meet.google.com/nie-${cleanSlug || 'recruitment'}-round1`,
+      instructions: `Round 1 Technical Screening for ${companyName} (${jobTitle}). Please join on time with your NIE Student ID and photo credentials ready.`,
+      status: 'SCHEDULED',
+      application: {
+        id: newAppId,
+        drive: {
+          jobTitle,
+          company: { name: companyName, logoIcon: companyIcon },
+        },
+      },
+    };
+
+    setMyInterviews((prev) => {
+      const filtered = prev.filter((iv) => iv.application?.drive?.company?.name !== companyName);
+      const updated = [newInterview, ...filtered];
+      saveStoredInterviews(updated);
+      return updated;
+    });
+
+    // 4. Add Notification
+    setNotifications((prev) => [
+      {
+        id: `notif-${Date.now()}`,
+        title: `Interview Scheduled: ${companyName} 📅`,
+        body: `Application for ${jobTitle} at ${companyName} submitted! Technical interview scheduled for ${formatDate(interviewDate.toISOString())}.`,
+        type: 'INTERVIEW_SCHEDULED',
+        isRead: false,
+        createdAt: new Date().toISOString(),
+        driveId,
+      },
+      ...prev,
+    ]);
+    setUnreadCount((c) => c + 1);
+
+    // 5. Notify parent callback (App.tsx)
+    onApplySuccess?.(driveId, jobTitle);
+
+    // 6. Backend API sync (safe fallback)
     try {
-      const res = await fetch(`/api/recruitment/drives/${driveId}/apply`, {
+      await fetch(`/api/recruitment/drives/${driveId}/apply`, {
         method: 'POST',
         headers: authHeaders,
         body: JSON.stringify({ coverNote: applyNote.trim() || undefined }),
       });
-      if (res.ok) {
-        await fetchApps();
-      }
     } catch {
-      // Optimistic state stays active
+      // Local state is fully persistent
     } finally {
       setApplyingId(null);
       setApplyNote('');
@@ -561,13 +721,42 @@ export const RecruitmentView: React.FC<RecruitmentViewProps> = ({ profile, compa
 
   const handleWithdraw = async (appId: string) => {
     setWithdrawingId(appId);
-    setMyApps((prev) =>
-      prev.map((a) => a.id === appId ? { ...a, status: 'WITHDRAWN' as AppStatus } : a)
-    );
+    const targetApp = myApps.find((a) => a.id === appId);
+    const targetDriveId = targetApp?.driveId ?? null;
+
+    setMyApps((prev) => {
+      const updated = prev.map((a) => {
+        if (a.id === appId) {
+          return { ...a, status: 'WITHDRAWN' as AppStatus };
+        }
+        return a;
+      });
+      saveStoredApps(updated);
+      return updated;
+    });
+
+    if (targetDriveId) {
+      const appliedSet = loadStoredAppliedIds();
+      appliedSet.delete(targetDriveId);
+      saveStoredAppliedIds(appliedSet);
+
+      setDrives((prev) =>
+        prev.map((d) => (d.id === targetDriveId ? { ...d, hasApplied: false } : d))
+      );
+    }
+
+    setMyInterviews((prev) => {
+      const updated = prev.map((iv) =>
+        iv.application?.id === appId ? { ...iv, status: 'CANCELLED' as InterviewStatus } : iv
+      );
+      saveStoredInterviews(updated);
+      return updated;
+    });
+
     try {
       await fetch(`/api/recruitment/applications/${appId}/withdraw`, { method: 'POST', headers: authHeaders });
     } catch {
-      // Optimistic state stays active
+      // Local persistent state stays active
     } finally {
       setWithdrawingId(null);
     }
