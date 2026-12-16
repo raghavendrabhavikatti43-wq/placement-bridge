@@ -4,6 +4,7 @@ import { CodingProblem, NavigationPath } from '../types';
 import { CODING_PROBLEMS } from '../data/placementData';
 import { filterCodingProblems } from '../server/engines/codingFilters';
 import { DatasetQuestionView, DatasetQuestionItem } from './DatasetQuestionView';
+import { SKILL_LEARNING_CONTENT } from '../data/skillLearningData';
 
 interface CodingPracticePageProps {
   solvedIds: string[];
@@ -204,6 +205,7 @@ export const CodingPracticePage: React.FC<CodingPracticePageProps> = ({
   const [viewMode, setViewMode] = useState<'list' | 'workspace'>('list');
   const [selectedSkillId, setSelectedSkillId] = useState<string | null>(null);
   const [selectedSubdomain, setSelectedSubdomain] = useState<string>('All');
+  const [expandedLessons, setExpandedLessons] = useState<Record<number, boolean>>({ 0: true });
 
   // HackerRank sidebar filters
   const [sidebarStatus, setSidebarStatus] = useState<{ solved: boolean; unsolved: boolean }>({ solved: false, unsolved: false });
@@ -660,16 +662,305 @@ export const CodingPracticePage: React.FC<CodingPracticePageProps> = ({
               </div>
             </div>
 
-            <div className="bg-surface-container-lowest p-12 rounded-2xl border border-surface-container-low min-h-[260px] flex flex-col items-center justify-center gap-4">
-              <button
-                type="button"
-                onClick={() => { setSelectedSkillId(null); setSelectedSubdomain('All'); }}
-                className="py-2 px-4 rounded-xl border border-surface-container-high hover:bg-surface-container-low text-on-surface font-bold text-xs flex items-center justify-center gap-1.5 transition-colors"
-              >
-                <span className="material-symbols-outlined text-[15px]">arrow_back</span>
-                <span>View All Practice Skills</span>
-              </button>
-            </div>
+            {/* Skill Learning Content + Back Button */}
+            {(() => {
+              const content = SKILL_LEARNING_CONTENT[currentSkill.name];
+              if (!content) {
+                return (
+                  <div className="bg-surface-container-lowest p-12 rounded-2xl border border-surface-container-low min-h-[260px] flex flex-col items-center justify-center gap-4">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedSkillId(null);
+                        setSelectedSubdomain('All');
+                      }}
+                      className="py-2 px-4 rounded-xl border border-surface-container-high hover:bg-surface-container-low text-on-surface font-bold text-xs flex items-center justify-center gap-1.5 transition-colors"
+                    >
+                      <span className="material-symbols-outlined text-[15px]">arrow_back</span>
+                      <span>View All Practice Skills</span>
+                    </button>
+                  </div>
+                );
+              }
+              return (
+                <div className="space-y-6">
+                  {/* What it is & How it works */}
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div className="bg-surface-container-lowest p-6 rounded-2xl border border-surface-container-low space-y-3">
+                      <h3 className="text-sm font-black uppercase tracking-wider text-emerald-500">
+                        1. What it is
+                      </h3>
+                      <p className="text-sm text-on-surface-variant leading-relaxed">
+                        {content.whatItIs}
+                      </p>
+                      <h3 className="text-sm font-black uppercase tracking-wider text-emerald-500 pt-2">
+                        2. How it works
+                      </h3>
+                      <p className="text-xs text-on-surface-variant leading-relaxed">
+                        {content.howItWorks.summary}
+                      </p>
+                      {content.howItWorks.table && (
+                        <div className="overflow-x-auto rounded-xl border border-surface-container-low my-2">
+                          <table className="w-full text-left border-collapse text-xs">
+                            <thead>
+                              <tr className="bg-surface-container-low/60 text-on-surface font-bold">
+                                {content.howItWorks.table.headers.map((h, hi) => (
+                                  <th key={hi} className="py-2 px-3 border-b border-surface-container-low">
+                                    {h}
+                                  </th>
+                                ))}
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y divide-surface-container-low text-on-surface-variant">
+                              {content.howItWorks.table.rows.map((row, ri) => (
+                                <tr key={ri}>
+                                  {row.map((cell, ci) => (
+                                    <td key={ci} className="py-1.5 px-3">
+                                      {cell}
+                                    </td>
+                                  ))}
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      )}
+                      {content.howItWorks.keyPoints.length > 0 && (
+                        <ul className="space-y-1.5 text-xs text-on-surface">
+                          {content.howItWorks.keyPoints.map((kp, idx) => (
+                            <li key={idx} className="flex items-start gap-2">
+                              <span className="text-emerald-500 font-bold">•</span>
+                              <span>{kp}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+
+                    {content.howItWorks.exampleCode && (
+                      <div className="bg-surface-container-lowest p-6 rounded-2xl border border-surface-container-low space-y-2">
+                        <div className="text-xs font-black uppercase tracking-wider text-outline">
+                          {content.howItWorks.exampleLabel || 'Core Example'}
+                        </div>
+                        <pre className="p-4 rounded-xl bg-slate-950 text-slate-100 font-mono text-xs overflow-x-auto leading-relaxed">
+                          {content.howItWorks.exampleCode}
+                        </pre>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Lessons */}
+                  <div className="bg-surface-container-lowest p-6 rounded-2xl border border-surface-container-low space-y-4">
+                    <div className="flex items-center justify-between flex-wrap gap-2">
+                      <h3 className="text-sm font-black uppercase tracking-wider text-emerald-500">
+                        Lessons ({content.lessons.length})
+                      </h3>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const allOpen: Record<number, boolean> = {};
+                            content.lessons.forEach((_, i) => {
+                              allOpen[i] = true;
+                            });
+                            setExpandedLessons(allOpen);
+                          }}
+                          className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface transition-colors"
+                        >
+                          Expand All
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setExpandedLessons({})}
+                          className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-surface-container-low hover:bg-surface-container text-outline hover:text-on-surface transition-colors"
+                        >
+                          Collapse All
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="space-y-3">
+                      {content.lessons.map((lesson, idx) => {
+                        const isOpen = !!expandedLessons[idx];
+                        const blocks = lesson.codeBlocks && lesson.codeBlocks.length > 0
+                          ? lesson.codeBlocks
+                          : lesson.code
+                          ? [{ code: lesson.code, output: lesson.output }]
+                          : [];
+
+                        return (
+                          <div
+                            key={idx}
+                            className="rounded-xl bg-surface-container-low/40 border border-surface-container-low overflow-hidden"
+                          >
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setExpandedLessons((prev) => ({ ...prev, [idx]: !prev[idx] }))
+                              }
+                              className="w-full p-4 flex items-center justify-between text-left hover:bg-surface-container-low/60 transition-colors"
+                            >
+                              <h4 className="font-bold text-sm text-on-surface pr-4">{lesson.title}</h4>
+                              <span className="material-symbols-outlined text-outline text-[20px] shrink-0">
+                                {isOpen ? 'expand_less' : 'expand_more'}
+                              </span>
+                            </button>
+
+                            {isOpen && (
+                              <div className="px-4 pb-4 space-y-3 border-t border-surface-container-low/60 pt-3">
+                                <p className="text-xs text-on-surface-variant leading-relaxed">
+                                  {lesson.summary}
+                                </p>
+
+                                {lesson.details && lesson.details.length > 0 && (
+                                  <ul className="space-y-1 text-xs text-on-surface-variant">
+                                    {lesson.details.map((d, di) => (
+                                      <li key={di} className="flex items-start gap-2">
+                                        <span className="text-emerald-500 font-bold">•</span>
+                                        <span>{d}</span>
+                                      </li>
+                                    ))}
+                                  </ul>
+                                )}
+
+                                {lesson.tables && lesson.tables.map((tbl, ti) => (
+                                  <div key={ti} className="overflow-x-auto rounded-lg border border-surface-container-low">
+                                    {tbl.caption && (
+                                      <div className="px-3 py-1.5 text-[11px] font-bold text-outline bg-surface-container-low/40 border-b border-surface-container-low">
+                                        {tbl.caption}
+                                      </div>
+                                    )}
+                                    <table className="w-full text-left border-collapse text-xs">
+                                      <thead>
+                                        <tr className="bg-surface-container-low/60 text-on-surface font-bold">
+                                          {tbl.headers.map((h, hi) => (
+                                            <th key={hi} className="py-2 px-3 border-b border-surface-container-low">
+                                              {h}
+                                            </th>
+                                          ))}
+                                        </tr>
+                                      </thead>
+                                      <tbody className="divide-y divide-surface-container-low text-on-surface-variant">
+                                        {tbl.rows.map((row, ri) => (
+                                          <tr key={ri}>
+                                            {row.map((cell, ci) => (
+                                              <td key={ci} className="py-1.5 px-3">
+                                                {cell}
+                                              </td>
+                                            ))}
+                                          </tr>
+                                        ))}
+                                      </tbody>
+                                    </table>
+                                  </div>
+                                ))}
+
+                                {blocks.map((blk, bi) => (
+                                  <div key={bi} className="space-y-1.5">
+                                    {blk.label && (
+                                      <div className="text-[11px] font-bold text-outline">{blk.label}</div>
+                                    )}
+                                    <pre className="p-3 rounded-lg bg-slate-950 text-slate-100 font-mono text-[11px] overflow-x-auto leading-relaxed">
+                                      {blk.code}
+                                    </pre>
+                                    {blk.output && (
+                                      <div className="rounded-lg bg-slate-900/90 border border-slate-800 px-3 py-2">
+                                        <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-400 mb-1">
+                                          Output
+                                        </div>
+                                        <pre className="font-mono text-[11px] text-slate-200 overflow-x-auto whitespace-pre-wrap">
+                                          {blk.output}
+                                        </pre>
+                                      </div>
+                                    )}
+                                    {blk.note && (
+                                      <p className="text-[11px] text-on-surface-variant italic">{blk.note}</p>
+                                    )}
+                                  </div>
+                                ))}
+
+                                {lesson.commonMistakes && lesson.commonMistakes.length > 0 && (
+                                  <div className="pt-1 text-[11px] text-amber-400/90 space-y-0.5 bg-amber-500/5 border border-amber-500/20 rounded-lg p-3">
+                                    <div className="font-bold">Common mistakes:</div>
+                                    {lesson.commonMistakes.map((m, mi) => (
+                                      <div key={mi}>• {m}</div>
+                                    ))}
+                                  </div>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* More Interview Questions */}
+                  {content.moreInterviewQuestions && content.moreInterviewQuestions.length > 0 && (
+                    <div className="bg-surface-container-lowest p-6 rounded-2xl border border-surface-container-low space-y-3">
+                      <h3 className="text-sm font-black uppercase tracking-wider text-emerald-500">
+                        More Interview Questions ({content.moreInterviewQuestions.length})
+                      </h3>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {content.moreInterviewQuestions.map((iq, idx) => (
+                          <div key={idx} className="p-3 rounded-xl bg-surface-container-low/30 border border-surface-container-low space-y-1">
+                            <div className="text-xs font-bold text-on-surface">
+                              {idx + 1}. {iq.q}
+                            </div>
+                            <div className="text-xs text-on-surface-variant leading-relaxed">{iq.a}</div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* How Challenges Are Solved & Interview Questions */}
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div className="bg-surface-container-lowest p-6 rounded-2xl border border-surface-container-low space-y-3">
+                      <h3 className="text-sm font-black uppercase tracking-wider text-emerald-500">
+                        3. How the challenges are solved
+                      </h3>
+                      <ul className="space-y-2 text-xs text-on-surface-variant">
+                        {content.howChallengesAreSolved.map((item, idx) => (
+                          <li key={idx} className="flex items-start gap-2">
+                            <span className="font-bold text-emerald-500">{idx + 1}.</span>
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div className="bg-surface-container-lowest p-6 rounded-2xl border border-surface-container-low space-y-3">
+                      <h3 className="text-sm font-black uppercase tracking-wider text-emerald-500">
+                        4. Interview questions
+                      </h3>
+                      <div className="space-y-3">
+                        {content.interviewQuestions.map((iq, idx) => (
+                          <div key={idx} className="space-y-0.5">
+                            <div className="text-xs font-bold text-on-surface">{iq.q}</div>
+                            <div className="text-xs text-on-surface-variant">{iq.a}</div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex justify-center pt-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedSkillId(null);
+                        setSelectedSubdomain('All');
+                      }}
+                      className="py-2 px-4 rounded-xl border border-surface-container-high hover:bg-surface-container-low text-on-surface font-bold text-xs flex items-center justify-center gap-1.5 transition-colors"
+                    >
+                      <span className="material-symbols-outlined text-[15px]">arrow_back</span>
+                      <span>View All Practice Skills</span>
+                    </button>
+                  </div>
+                </div>
+              );
+            })()}
           </div>
         ) : (
           /* ============================================================== */
@@ -713,6 +1004,7 @@ export const CodingPracticePage: React.FC<CodingPracticePageProps> = ({
                         setSelectedSubdomain('All');
                         setSidebarDifficulties([]);
                         setSidebarSubdomains([]);
+                        setExpandedLessons({ 0: true });
                       }}
                       className="bg-surface-container-lowest p-5 rounded-2xl border border-surface-container-low hover:border-emerald-500/50 hover:shadow-md transition-all cursor-pointer flex items-center justify-between group"
                     >

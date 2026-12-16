@@ -1029,6 +1029,7 @@ model CodingProblem {
   javaStarter        String?    @default("") @map("java_starter")
   pythonStarter      String?    @default("") @map("python_starter")
   cppStarter         String?    @default("") @map("cpp_starter")
+  cStarter           String?    @default("") @map("c_starter")
   isActive           Boolean    @default(true) @map("is_active")
 
   testCases   CodingTestCase[]

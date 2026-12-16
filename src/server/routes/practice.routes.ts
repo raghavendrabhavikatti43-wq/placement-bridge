@@ -726,6 +726,10 @@ practiceRouter.get(
         description: true,
         constraints: true,
         boilerplate: true,
+        javaStarter: true,
+        pythonStarter: true,
+        cStarter: true,
+        cppStarter: true,
         sampleInput: true,
         sampleOutput: true,
         testCases: {
@@ -766,6 +770,10 @@ practiceRouter.get(
       description: p.description,
       constraints: p.constraints,
       boilerplate: p.boilerplate ?? '',
+      javaStarter: p.javaStarter ?? null,
+      pythonStarter: p.pythonStarter ?? null,
+      cStarter: p.cStarter ?? null,
+      cppStarter: p.cppStarter ?? null,
       schema: null,
       fileName: null,
       sampleTest: p.testCases[0]
@@ -837,6 +845,10 @@ practiceRouter.get(
         language: true,
         description: true,
         boilerplate: true,
+        javaStarter: true,
+        pythonStarter: true,
+        cStarter: true,
+        cppStarter: true,
         schema: true,
         fileName: true,
         testCases: {
@@ -877,6 +889,10 @@ practiceRouter.get(
       language: p.language,
       description: p.description,
       boilerplate: p.boilerplate ?? '',
+      javaStarter: p.javaStarter ?? null,
+      pythonStarter: p.pythonStarter ?? null,
+      cStarter: p.cStarter ?? null,
+      cppStarter: p.cppStarter ?? null,
       schema: p.schema,
       fileName: p.fileName,
       sampleTest: p.testCases[0] ?? null,
@@ -932,7 +948,7 @@ practiceRouter.post(
     const result = await executeDatasetProblem(
       {
         id: prob.id,
-        language: prob.language,
+        language: (typeof req.body?.language === 'string' && req.body.language.trim() ? req.body.language.trim().toUpperCase() : prob.language),
         schema: prob.schema,
         fileName: prob.fileName,
       },
@@ -984,7 +1000,7 @@ practiceRouter.post(
     const result = await executeDatasetProblem(
       {
         id: prob.id,
-        language: prob.language,
+        language: (typeof req.body?.language === 'string' && req.body.language.trim() ? req.body.language.trim().toUpperCase() : prob.language),
         schema: prob.schema,
         fileName: prob.fileName,
       },

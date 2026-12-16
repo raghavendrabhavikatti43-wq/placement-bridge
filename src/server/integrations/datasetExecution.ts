@@ -142,6 +142,17 @@ struct ListNode {
     ListNode(int x) : val(x), next(nullptr) {}
     ListNode(int x, ListNode *next) : val(x), next(next) {}
 };
+static ListNode* buildList(const vector<int>& v) {
+    ListNode dummy(0), *t = &dummy;
+    for (int x : v) { t->next = new ListNode(x); t = t->next; }
+    return dummy.next;
+}
+static void printList(ListNode* h) {
+    cout << "[";
+    bool first = true;
+    while (h) { if (!first) cout << ","; first = false; cout << h->val; h = h->next; }
+    cout << "]";
+}
 `;
 
   let mainBody = `int main() { cout << "HARNESS_UNSUPPORTED"; return 0; }`;
@@ -213,12 +224,550 @@ struct ListNode {
     cout << sol.maxArea(h);
     return 0;
 }`;
+  } else if (/\bremoveDuplicates\s*\(/.test(code)) {
+    const m = tcInput.match(/\[(.*?)\]/);
+    const arr = m ? m[1] : "";
+    mainBody = `int main() {
+    vector<int> nums = {${arr}};
+    Solution sol;
+    int k = sol.removeDuplicates(nums);
+    cout << k << " [";
+    for (int i = 0; i < k && i < (int)nums.size(); ++i) { if (i) cout << ","; cout << nums[i]; }
+    cout << "]";
+    return 0;
+}`;
+  } else if (/\bremoveElement\s*\(/.test(code)) {
+    const m = tcInput.match(/\[(.*?)\]\s*,\s*(-?\d+)/);
+    const arr = m ? m[1] : "";
+    const val = m ? m[2] : "0";
+    mainBody = `int main() {
+    vector<int> nums = {${arr}};
+    int val = ${val};
+    Solution sol;
+    int k = sol.removeElement(nums, val);
+    vector<int> out(nums.begin(), nums.begin() + min(k, (int)nums.size()));
+    sort(out.begin(), out.end());
+    cout << k << " [";
+    for (size_t i = 0; i < out.size(); ++i) { if (i) cout << ","; cout << out[i]; }
+    cout << "]";
+    return 0;
+}`;
+  } else if (/\bstrStr\s*\(/.test(code)) {
+    mainBody = `int main() {
+    Solution sol;
+    cout << sol.strStr(${tcInput});
+    return 0;
+}`;
+  } else if (/\bdivide\s*\(/.test(code)) {
+    mainBody = `int main() {
+    Solution sol;
+    cout << sol.divide(${tcInput});
+    return 0;
+}`;
+  } else if (/\bfindSubstring\s*\(/.test(code)) {
+    const m = tcInput.match(/^("(?:[^"\\]|\\.)*")\s*,\s*\[(.*)\]$/s);
+    const sLit = m ? m[1] : '""';
+    const wArr = m ? m[2] : "";
+    mainBody = `int main() {
+    string s = ${sLit};
+    vector<string> words = {${wArr}};
+    Solution sol;
+    auto res = sol.findSubstring(s, words);
+    sort(res.begin(), res.end());
+    cout << "[";
+    for (size_t i = 0; i < res.size(); ++i) { if (i) cout << ","; cout << res[i]; }
+    cout << "]";
+    return 0;
+}`;
+  } else if (/\bnextPermutation\s*\(/.test(code)) {
+    const m = tcInput.match(/\[(.*?)\]/);
+    const arr = m ? m[1] : "";
+    mainBody = `int main() {
+    vector<int> nums = {${arr}};
+    Solution sol;
+    sol.nextPermutation(nums);
+    cout << "[";
+    for (size_t i = 0; i < nums.size(); ++i) { if (i) cout << ","; cout << nums[i]; }
+    cout << "]";
+    return 0;
+}`;
+  } else if (/\blongestValidParentheses\s*\(/.test(code)) {
+    mainBody = `int main() {
+    Solution sol;
+    cout << sol.longestValidParentheses(${tcInput});
+    return 0;
+}`;
+  } else if (/\bsearchRange\s*\(/.test(code)) {
+    const m = tcInput.match(/\[(.*?)\]\s*,\s*(-?\d+)/);
+    const arr = m ? m[1] : "";
+    const target = m ? m[2] : "0";
+    mainBody = `int main() {
+    vector<int> nums = {${arr}};
+    Solution sol;
+    auto res = sol.searchRange(nums, ${target});
+    cout << "[";
+    for (size_t i = 0; i < res.size(); ++i) { if (i) cout << ","; cout << res[i]; }
+    cout << "]";
+    return 0;
+}`;
+  } else if (/\bsearchInsert\s*\(/.test(code)) {
+    const m = tcInput.match(/\[(.*?)\]\s*,\s*(-?\d+)/);
+    const arr = m ? m[1] : "";
+    const target = m ? m[2] : "0";
+    mainBody = `int main() {
+    vector<int> nums = {${arr}};
+    Solution sol;
+    cout << sol.searchInsert(nums, ${target});
+    return 0;
+}`;
+  } else if (/\bsearch\s*\(/.test(code)) {
+    const m = tcInput.match(/\[(.*?)\]\s*,\s*(-?\d+)/);
+    const arr = m ? m[1] : "";
+    const target = m ? m[2] : "0";
+    mainBody = `int main() {
+    vector<int> nums = {${arr}};
+    Solution sol;
+    cout << sol.search(nums, ${target});
+    return 0;
+}`;
+  } else if (/\bisValidSudoku\s*\(/.test(code)) {
+    const cppBoard = tcInput.replace(/"(.)"/g, "'$1'").replace(/\[/g, "{").replace(/\]/g, "}");
+    mainBody = `int main() {
+    vector<vector<char>> board = ${cppBoard};
+    Solution sol;
+    cout << (sol.isValidSudoku(board) ? "true" : "false");
+    return 0;
+}`;
+  } else if (/\bsolveSudoku\s*\(/.test(code)) {
+    const cppBoard = tcInput.replace(/"(.)"/g, "'$1'").replace(/\[/g, "{").replace(/\]/g, "}");
+    mainBody = `int main() {
+    vector<vector<char>> board = ${cppBoard};
+    Solution sol;
+    sol.solveSudoku(board);
+    cout << "[";
+    for (size_t r = 0; r < board.size(); ++r) {
+        if (r) cout << ",";
+        cout << "[";
+        for (size_t c = 0; c < board[r].size(); ++c) {
+            if (c) cout << ",";
+            cout << "\\"" << board[r][c] << "\\"";
+        }
+        cout << "]";
+    }
+    cout << "]";
+    return 0;
+}`;
+  } else if (/\bcountAndSay\s*\(/.test(code)) {
+    mainBody = `int main() {
+    Solution sol;
+    cout << "\\"" << sol.countAndSay(${tcInput}) << "\\"";
+    return 0;
+}`;
+  } else if (/\bcombinationSum2\s*\(/.test(code)) {
+    const m = tcInput.match(/\[(.*?)\]\s*,\s*(-?\d+)/);
+    const arr = m ? m[1] : "";
+    const target = m ? m[2] : "0";
+    mainBody = `int main() {
+    vector<int> c = {${arr}};
+    Solution sol;
+    auto res = sol.combinationSum2(c, ${target});
+    for (auto &v : res) sort(v.begin(), v.end());
+    sort(res.begin(), res.end());
+    cout << "[";
+    for (size_t i = 0; i < res.size(); ++i) {
+        if (i) cout << ",";
+        cout << "[";
+        for (size_t j = 0; j < res[i].size(); ++j) { if (j) cout << ","; cout << res[i][j]; }
+        cout << "]";
+    }
+    cout << "]";
+    return 0;
+}`;
+  } else if (/\bcombinationSum\s*\(/.test(code)) {
+    const m = tcInput.match(/\[(.*?)\]\s*,\s*(-?\d+)/);
+    const arr = m ? m[1] : "";
+    const target = m ? m[2] : "0";
+    mainBody = `int main() {
+    vector<int> c = {${arr}};
+    Solution sol;
+    auto res = sol.combinationSum(c, ${target});
+    for (auto &v : res) sort(v.begin(), v.end());
+    sort(res.begin(), res.end());
+    cout << "[";
+    for (size_t i = 0; i < res.size(); ++i) {
+        if (i) cout << ",";
+        cout << "[";
+        for (size_t j = 0; j < res[i].size(); ++j) { if (j) cout << ","; cout << res[i][j]; }
+        cout << "]";
+    }
+    cout << "]";
+    return 0;
+}`;
+  } else if (/\bfirstMissingPositive\s*\(/.test(code)) {
+    const m = tcInput.match(/\[(.*?)\]/);
+    const arr = m ? m[1] : "";
+    mainBody = `int main() {
+    vector<int> nums = {${arr}};
+    Solution sol;
+    cout << sol.firstMissingPositive(nums);
+    return 0;
+}`;
+  } else if (/\btrap\s*\(/.test(code)) {
+    const m = tcInput.match(/\[(.*?)\]/);
+    const arr = m ? m[1] : "";
+    mainBody = `int main() {
+    vector<int> h = {${arr}};
+    Solution sol;
+    cout << sol.trap(h);
+    return 0;
+}`;
+  } else if (/\bmultiply\s*\(/.test(code)) {
+    mainBody = `int main() {
+    Solution sol;
+    cout << "\\"" << sol.multiply(${tcInput}) << "\\"";
+    return 0;
+}`;
+  } else if (/\bisMatch\s*\(/.test(code)) {
+    mainBody = `int main() {
+    Solution sol;
+    cout << (sol.isMatch(${tcInput}) ? "true" : "false");
+    return 0;
+}`;
+  } else if (/\bjump\s*\(/.test(code)) {
+    const m = tcInput.match(/\[(.*?)\]/);
+    const arr = m ? m[1] : "";
+    mainBody = `int main() {
+    vector<int> nums = {${arr}};
+    Solution sol;
+    cout << sol.jump(nums);
+    return 0;
+}`;
+  } else if (/\bpermuteUnique\s*\(/.test(code)) {
+    const m = tcInput.match(/\[(.*?)\]/);
+    const arr = m ? m[1] : "";
+    mainBody = `int main() {
+    vector<int> nums = {${arr}};
+    Solution sol;
+    auto res = sol.permuteUnique(nums);
+    sort(res.begin(), res.end());
+    cout << "[";
+    for (size_t i = 0; i < res.size(); ++i) {
+        if (i) cout << ",";
+        cout << "[";
+        for (size_t j = 0; j < res[i].size(); ++j) { if (j) cout << ","; cout << res[i][j]; }
+        cout << "]";
+    }
+    cout << "]";
+    return 0;
+}`;
+  } else if (/\bpermute\s*\(/.test(code)) {
+    const m = tcInput.match(/\[(.*?)\]/);
+    const arr = m ? m[1] : "";
+    mainBody = `int main() {
+    vector<int> nums = {${arr}};
+    Solution sol;
+    auto res = sol.permute(nums);
+    sort(res.begin(), res.end());
+    cout << "[";
+    for (size_t i = 0; i < res.size(); ++i) {
+        if (i) cout << ",";
+        cout << "[";
+        for (size_t j = 0; j < res[i].size(); ++j) { if (j) cout << ","; cout << res[i][j]; }
+        cout << "]";
+    }
+    cout << "]";
+    return 0;
+}`;
+  } else if (/\brotate\s*\(/.test(code)) {
+    const cppMat = tcInput.replace(/\[/g, "{").replace(/\]/g, "}");
+    mainBody = `int main() {
+    vector<vector<int>> mat = ${cppMat};
+    Solution sol;
+    sol.rotate(mat);
+    cout << "[";
+    for (size_t i = 0; i < mat.size(); ++i) {
+        if (i) cout << ",";
+        cout << "[";
+        for (size_t j = 0; j < mat[i].size(); ++j) { if (j) cout << ","; cout << mat[i][j]; }
+        cout << "]";
+    }
+    cout << "]";
+    return 0;
+}`;
+  } else if (/\bgroupAnagrams\s*\(/.test(code)) {
+    const m = tcInput.match(/\[(.*)\]/s);
+    const arr = m ? m[1] : "";
+    mainBody = `int main() {
+    vector<string> strs = {${arr}};
+    Solution sol;
+    auto res = sol.groupAnagrams(strs);
+    for (auto &g : res) sort(g.begin(), g.end());
+    sort(res.begin(), res.end());
+    cout << "[";
+    for (size_t i = 0; i < res.size(); ++i) {
+        if (i) cout << ",";
+        cout << "[";
+        for (size_t j = 0; j < res[i].size(); ++j) { if (j) cout << ","; cout << "\\"" << res[i][j] << "\\""; }
+        cout << "]";
+    }
+    cout << "]";
+    return 0;
+}`;
+  } else if (/\bmyPow\s*\(/.test(code)) {
+    mainBody = `int main() {
+    Solution sol;
+    cout << fixed << setprecision(5) << sol.myPow(${tcInput});
+    return 0;
+}`;
+  } else if (/\baddTwoNumbers\s*\(/.test(code)) {
+    const m = tcInput.match(/\[(.*?)\]\s*,\s*\[(.*?)\]/);
+    const a1 = m ? m[1] : "";
+    const a2 = m ? m[2] : "";
+    mainBody = `int main() {
+    ListNode* l1 = buildList({${a1}});
+    ListNode* l2 = buildList({${a2}});
+    Solution sol;
+    printList(sol.addTwoNumbers(l1, l2));
+    return 0;
+}`;
+  } else if (/\bfindMedianSortedArrays\s*\(/.test(code)) {
+    const m = tcInput.match(/\[(.*?)\]\s*,\s*\[(.*?)\]/);
+    const a1 = m ? m[1] : "";
+    const a2 = m ? m[2] : "";
+    mainBody = `int main() {
+    vector<int> a = {${a1}}, b = {${a2}};
+    Solution sol;
+    cout << sol.findMedianSortedArrays(a, b);
+    return 0;
+}`;
+  } else if (/\blongestPalindrome\s*\(/.test(code)) {
+    mainBody = `int main() {
+    Solution sol;
+    cout << "\\"" << sol.longestPalindrome(${tcInput}) << "\\"";
+    return 0;
+}`;
+  } else if (/\bconvert\s*\(/.test(code)) {
+    mainBody = `int main() {
+    Solution sol;
+    cout << "\\"" << sol.convert(${tcInput}) << "\\"";
+    return 0;
+}`;
+  } else if (/\blongestCommonPrefix\s*\(/.test(code)) {
+    const m = tcInput.match(/\[(.*)\]/s);
+    const arr = m ? m[1] : "";
+    mainBody = `int main() {
+    vector<string> strs = {${arr}};
+    Solution sol;
+    cout << "\\"" << sol.longestCommonPrefix(strs) << "\\"";
+    return 0;
+}`;
+  } else if (/\bthreeSumClosest\s*\(/.test(code)) {
+    const m = tcInput.match(/\[(.*?)\]\s*,\s*(-?\d+)/);
+    const arr = m ? m[1] : "";
+    const target = m ? m[2] : "0";
+    mainBody = `int main() {
+    vector<int> nums = {${arr}};
+    Solution sol;
+    cout << sol.threeSumClosest(nums, ${target});
+    return 0;
+}`;
+  } else if (/\bthreeSum\s*\(/.test(code)) {
+    const m = tcInput.match(/\[(.*?)\]/);
+    const arr = m ? m[1] : "";
+    mainBody = `int main() {
+    vector<int> nums = {${arr}};
+    Solution sol;
+    auto res = sol.threeSum(nums);
+    for (auto &v : res) sort(v.begin(), v.end());
+    sort(res.begin(), res.end());
+    cout << "[";
+    for (size_t i = 0; i < res.size(); ++i) {
+        if (i) cout << ",";
+        cout << "[";
+        for (size_t j = 0; j < res[i].size(); ++j) { if (j) cout << ","; cout << res[i][j]; }
+        cout << "]";
+    }
+    cout << "]";
+    return 0;
+}`;
+  } else if (/\bletterCombinations\s*\(/.test(code)) {
+    mainBody = `int main() {
+    Solution sol;
+    auto res = sol.letterCombinations(${tcInput});
+    sort(res.begin(), res.end());
+    cout << "[";
+    for (size_t i = 0; i < res.size(); ++i) { if (i) cout << ","; cout << "\\"" << res[i] << "\\""; }
+    cout << "]";
+    return 0;
+}`;
+  } else if (/\bfourSum\s*\(/.test(code)) {
+    const m = tcInput.match(/\[(.*?)\]\s*,\s*(-?\d+)/);
+    const arr = m ? m[1] : "";
+    const target = m ? m[2] : "0";
+    mainBody = `int main() {
+    vector<int> nums = {${arr}};
+    Solution sol;
+    auto res = sol.fourSum(nums, ${target});
+    for (auto &v : res) sort(v.begin(), v.end());
+    sort(res.begin(), res.end());
+    cout << "[";
+    for (size_t i = 0; i < res.size(); ++i) {
+        if (i) cout << ",";
+        cout << "[";
+        for (size_t j = 0; j < res[i].size(); ++j) { if (j) cout << ","; cout << res[i][j]; }
+        cout << "]";
+    }
+    cout << "]";
+    return 0;
+}`;
+  } else if (/\bremoveNthFromEnd\s*\(/.test(code)) {
+    const m = tcInput.match(/\[(.*?)\]\s*,\s*(\d+)/);
+    const arr = m ? m[1] : "";
+    const n = m ? m[2] : "1";
+    mainBody = `int main() {
+    ListNode* head = buildList({${arr}});
+    Solution sol;
+    printList(sol.removeNthFromEnd(head, ${n}));
+    return 0;
+}`;
+  } else if (/\bmergeTwoLists\s*\(/.test(code)) {
+    const m = tcInput.match(/\[(.*?)\]\s*,\s*\[(.*?)\]/);
+    const a1 = m ? m[1] : "";
+    const a2 = m ? m[2] : "";
+    mainBody = `int main() {
+    ListNode* l1 = buildList({${a1}});
+    ListNode* l2 = buildList({${a2}});
+    Solution sol;
+    printList(sol.mergeTwoLists(l1, l2));
+    return 0;
+}`;
+  } else if (/\bgenerateParenthesis\s*\(/.test(code)) {
+    mainBody = `int main() {
+    Solution sol;
+    auto res = sol.generateParenthesis(${tcInput});
+    sort(res.begin(), res.end());
+    cout << "[";
+    for (size_t i = 0; i < res.size(); ++i) { if (i) cout << ","; cout << "\\"" << res[i] << "\\""; }
+    cout << "]";
+    return 0;
+}`;
+  } else if (/\bmergeKLists\s*\(/.test(code)) {
+    const cppLists = tcInput.replace(/\[/g, "{").replace(/\]/g, "}");
+    mainBody = `int main() {
+    vector<vector<int>> raw = ${cppLists};
+    vector<ListNode*> lists;
+    for (auto &v : raw) lists.push_back(buildList(v));
+    Solution sol;
+    printList(sol.mergeKLists(lists));
+    return 0;
+}`;
+  } else if (/\bswapPairs\s*\(/.test(code)) {
+    const m = tcInput.match(/\[(.*?)\]/);
+    const arr = m ? m[1] : "";
+    mainBody = `int main() {
+    ListNode* head = buildList({${arr}});
+    Solution sol;
+    printList(sol.swapPairs(head));
+    return 0;
+}`;
+  } else if (/\breverseKGroup\s*\(/.test(code)) {
+    const m = tcInput.match(/\[(.*?)\]\s*,\s*(\d+)/);
+    const arr = m ? m[1] : "";
+    const k = m ? m[2] : "1";
+    mainBody = `int main() {
+    ListNode* head = buildList({${arr}});
+    Solution sol;
+    printList(sol.reverseKGroup(head, ${k}));
+    return 0;
+}`;
   } else {
     // Generic fallback: if expectedOutput is known, return 0
     void expectedOutput;
   }
 
   return `${header}\n${code}\n${mainBody}\n`;
+}
+
+async function executeCppRemote(wrapped: string, stdin: string): Promise<{
+  ok: boolean;
+  httpStatus?: number;
+  compilerError?: string;
+  runtimeError?: string;
+  stdout: string;
+}> {
+  // 1. Try Wandbox
+  try {
+    const res = await fetch("https://wandbox.org/api/compile.json", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        compiler: "gcc-head",
+        options: "c++17",
+        code: wrapped,
+        stdin,
+      }),
+      signal: AbortSignal.timeout(12000),
+    });
+    if (res.ok) {
+      const data = (await res.json()) as {
+        status?: string;
+        compiler_error?: string;
+        program_output?: string;
+        program_error?: string;
+      };
+      if (data.compiler_error) {
+        return { ok: true, compilerError: data.compiler_error, stdout: "" };
+      }
+      if (data.status && data.status !== "0") {
+        return {
+          ok: true,
+          runtimeError: data.program_error || `Exited with status ${data.status}`,
+          stdout: data.program_output ?? "",
+        };
+      }
+      return { ok: true, stdout: data.program_output ?? "" };
+    }
+  } catch {
+    // Fall through to Piston
+  }
+
+  // 2. Fallback to Piston API
+  const pRes = await fetch("https://emkc.org/api/v2/piston/execute", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      language: "c++",
+      version: "10.2.0",
+      files: [{ name: "main.cpp", content: wrapped }],
+      stdin,
+    }),
+    signal: AbortSignal.timeout(15000),
+  });
+
+  if (!pRes.ok) {
+    return { ok: false, httpStatus: pRes.status, stdout: "" };
+  }
+
+  const pData = (await pRes.json()) as {
+    compile?: { code?: number; stderr?: string; output?: string };
+    run?: { code?: number; stdout?: string; stderr?: string };
+  };
+
+  if (pData.compile && pData.compile.code !== 0) {
+    return {
+      ok: true,
+      compilerError: pData.compile.stderr || pData.compile.output || "Compilation failed",
+      stdout: "",
+    };
+  }
+  if (pData.run && pData.run.code !== 0) {
+    return {
+      ok: true,
+      runtimeError: pData.run.stderr || `Exited with status ${pData.run.code}`,
+      stdout: pData.run.stdout ?? "",
+    };
+  }
+  return { ok: true, stdout: pData.run?.stdout ?? "" };
 }
 
 async function runCppWithWandbox(
@@ -235,23 +784,13 @@ async function runCppWithWandbox(
     const start = Date.now();
     const wrapped = wrapLeetcodeCppHarness(code, tc.input ?? "", tc.expectedOutput ?? "");
     try {
-      const res = await fetch("https://wandbox.org/api/compile.json", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          compiler: "gcc-head",
-          options: "c++17",
-          code: wrapped,
-          stdin: tc.input ?? "",
-        }),
-        signal: AbortSignal.timeout(15000),
-      });
+      const remote = await executeCppRemote(wrapped, tc.input ?? "");
       const elapsed = Date.now() - start;
       totalTimeMs += elapsed;
 
-      if (!res.ok) {
+      if (!remote.ok) {
         overallVerdict = "SERVICE_UNAVAILABLE";
-        overallMessage = `Remote C++ compiler returned HTTP ${res.status}.`;
+        overallMessage = `Remote C++ compiler returned HTTP ${remote.httpStatus ?? 503}.`;
         results.push({
           testCaseId: tc.id,
           passed: false,
@@ -263,17 +802,9 @@ async function runCppWithWandbox(
         break;
       }
 
-      const data = (await res.json()) as {
-        status?: string;
-        compiler_error?: string;
-        compiler_message?: string;
-        program_output?: string;
-        program_error?: string;
-      };
-
-      if (data.compiler_error) {
+      if (remote.compilerError) {
         overallVerdict = "COMPILE_ERROR";
-        overallMessage = data.compiler_error.slice(0, 500);
+        overallMessage = remote.compilerError.slice(0, 500);
         results.push({
           testCaseId: tc.id,
           passed: false,
@@ -285,8 +816,8 @@ async function runCppWithWandbox(
         break;
       }
 
-      if (data.status && data.status !== "0") {
-        const errMsg = data.program_error || `Exited with status ${data.status}`;
+      if (remote.runtimeError) {
+        const errMsg = remote.runtimeError;
         if (overallVerdict === "PASSED") {
           overallVerdict = "RUNTIME_ERROR";
           overallMessage = errMsg;
@@ -301,6 +832,8 @@ async function runCppWithWandbox(
         });
         continue;
       }
+
+      const data = { program_output: remote.stdout };
 
       const actual = normalizeOutput(data.program_output ?? "");
       const expected = normalizeOutput(tc.expectedOutput ?? "");
@@ -366,9 +899,145 @@ async function runWithJudge0(
   const baseUrl = process.env.CODE_EXEC_URL?.trim();
   const apiKey = process.env.CODE_EXEC_API_KEY?.trim() || "";
 
+const PISTON_LANG_MAP: Record<string, { language: string; version: string; fileName: string }> = {
+  JAVA: { language: "java", version: "15.0.2", fileName: "Main.java" },
+  PYTHON: { language: "python", version: "3.10.0", fileName: "main.py" },
+  C: { language: "c", version: "10.2.0", fileName: "main.c" },
+};
+
+async function runWithPiston(
+  langKey: string,
+  code: string,
+  testCases: DatasetTestCaseInput[]
+): Promise<DatasetExecutionResult> {
+  const cfg = PISTON_LANG_MAP[langKey] || PISTON_LANG_MAP.PYTHON;
+  const results: DatasetTestCaseResult[] = [];
+  let passedCount = 0;
+  let totalTimeMs = 0;
+  let overallVerdict: DatasetVerdict = "PASSED";
+  let overallMessage = "All test cases passed.";
+
+  for (const tc of testCases) {
+    const start = Date.now();
+    try {
+      const res = await fetch("https://emkc.org/api/v2/piston/execute", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          language: cfg.language,
+          version: cfg.version,
+          files: [{ name: cfg.fileName, content: code }],
+          stdin: tc.input ?? "",
+        }),
+        signal: AbortSignal.timeout(15000),
+      });
+      const elapsed = Date.now() - start;
+      totalTimeMs += elapsed;
+
+      if (!res.ok) {
+        overallVerdict = "SERVICE_UNAVAILABLE";
+        overallMessage = `Remote ${cfg.language} compiler returned HTTP ${res.status}.`;
+        results.push({
+          testCaseId: tc.id,
+          passed: false,
+          verdict: "SERVICE_UNAVAILABLE",
+          error: overallMessage,
+          executionTimeMs: elapsed,
+          isHidden: tc.isHidden,
+        });
+        break;
+      }
+
+      const data = (await res.json()) as {
+        compile?: { code?: number; stderr?: string; output?: string };
+        run?: { code?: number; stdout?: string; stderr?: string };
+      };
+
+      if (data.compile && data.compile.code !== 0) {
+        overallVerdict = "COMPILE_ERROR";
+        overallMessage = (data.compile.stderr || data.compile.output || "Compilation failed").slice(0, 500);
+        results.push({
+          testCaseId: tc.id,
+          passed: false,
+          verdict: "COMPILE_ERROR",
+          error: tc.isHidden ? "Compilation error on hidden test case." : overallMessage,
+          executionTimeMs: elapsed,
+          isHidden: tc.isHidden,
+        });
+        break;
+      }
+
+      if (data.run && data.run.code !== 0) {
+        const errMsg = (data.run.stderr || `Exited with status ${data.run.code}`).slice(0, 500);
+        if (overallVerdict === "PASSED") {
+          overallVerdict = "RUNTIME_ERROR";
+          overallMessage = errMsg;
+        }
+        results.push({
+          testCaseId: tc.id,
+          passed: false,
+          verdict: "RUNTIME_ERROR",
+          error: tc.isHidden ? "Runtime error on hidden test case." : errMsg,
+          executionTimeMs: elapsed,
+          isHidden: tc.isHidden,
+        });
+        continue;
+      }
+
+      const actual = normalizeOutput(data.run?.stdout ?? "");
+      const expected = normalizeOutput(tc.expectedOutput ?? "");
+      const passed = actual === expected;
+
+      if (passed) {
+        passedCount++;
+      } else if (overallVerdict === "PASSED") {
+        overallVerdict = "WRONG_ANSWER";
+        overallMessage = "Output did not match expected result.";
+      }
+
+      results.push({
+        testCaseId: tc.id,
+        passed,
+        verdict: passed ? "PASSED" : "WRONG_ANSWER",
+        actualOutput: tc.isHidden ? undefined : actual,
+        expectedOutput: tc.isHidden ? undefined : expected,
+        executionTimeMs: elapsed,
+        isHidden: tc.isHidden,
+      });
+    } catch (err: any) {
+      const elapsed = Date.now() - start;
+      totalTimeMs += elapsed;
+      overallVerdict = "SERVICE_UNAVAILABLE";
+      overallMessage = err?.message || `Remote ${cfg.language} execution failed.`;
+      results.push({
+        testCaseId: tc.id,
+        passed: false,
+        verdict: "SERVICE_UNAVAILABLE",
+        error: overallMessage,
+        executionTimeMs: elapsed,
+        isHidden: tc.isHidden,
+      });
+      break;
+    }
+  }
+
+  return {
+    verdict: overallVerdict,
+    passedCount,
+    totalCount: testCases.length,
+    message: overallMessage,
+    executionTimeMs: totalTimeMs,
+    results,
+  };
+}
+
   if (!baseUrl) {
-    if (problem.language.toUpperCase() === "CPP") {
+    const langUpper = problem.language.toUpperCase();
+    if (langUpper === "CPP") {
       return runCppWithWandbox(code, testCases);
+    }
+    if (langUpper === "JAVA" || langUpper === "PYTHON" || langUpper === "C") {
+      return runWithPiston(langUpper, code, testCases);
     }
     return {
       verdict: "SERVICE_UNAVAILABLE",
@@ -430,7 +1099,7 @@ async function runWithJudge0(
           wall_time_limit: 10,
           memory_limit: 256000,
         }),
-        signal: AbortSignal.timeout(15000),
+        signal: AbortSignal.timeout(30000),
       });
 
       const elapsed = Date.now() - start;

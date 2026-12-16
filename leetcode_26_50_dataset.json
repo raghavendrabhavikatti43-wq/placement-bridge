@@ -1,0 +1,425 @@
+[
+  {
+    "id": 26,
+    "title": "Remove Duplicates from Sorted Array",
+    "difficulty": "Easy",
+    "topics": "Array, Two Pointers",
+    "description": "Given a non-decreasing sorted integer array, remove duplicates in-place so each distinct value appears once. Return the count of distinct values; the first returned-count positions must contain the unique values in sorted order.",
+    "constraints": "1 <= nums.length <= 3 * 10^4; nums is sorted in non-decreasing order.",
+    "sampleInput": "nums = [1,1,2]",
+    "sampleOutput": "2",
+    "boilerplate": "class Solution {\npublic:\n    int removeDuplicates(vector<int>& nums) {\n        // Write your solution here\n    }\n};",
+    "solution": "class Solution {\npublic:\n    int removeDuplicates(vector<int>& nums) {\n        if (nums.empty()) return 0;\n        int write = 1;\n        for (int read = 1; read < (int)nums.size(); ++read)\n            if (nums[read] != nums[write - 1])\n                nums[write++] = nums[read];\n        return write;\n    }\n};",
+    "testCases": [
+      { "input": "[1,1,2]", "expectedOutput": "2 [1,2]" },
+      { "input": "[0,0,1,1,1,2,2,3,3,4]", "expectedOutput": "5 [0,1,2,3,4]" },
+      { "input": "[5]", "expectedOutput": "1 [5]" }
+    ]
+  },
+  {
+    "id": 27,
+    "title": "Remove Element",
+    "difficulty": "Easy",
+    "topics": "Array, Two Pointers",
+    "description": "Given an integer array and a value, remove every occurrence of that value in-place. Return the number of remaining elements. The order of the remaining elements may be changed.",
+    "constraints": "0 <= nums.length <= 100; values and val are within the stated integer range.",
+    "sampleInput": "nums = [3,2,2,3], val = 3",
+    "sampleOutput": "2",
+    "boilerplate": "class Solution {\npublic:\n    int removeElement(vector<int>& nums, int val) {\n        // Write your solution here\n    }\n};",
+    "solution": "class Solution {\npublic:\n    int removeElement(vector<int>& nums, int val) {\n        int write = 0;\n        for (int x : nums)\n            if (x != val) nums[write++] = x;\n        return write;\n    }\n};",
+    "testCases": [
+      { "input": "[3,2,2,3], 3", "expectedOutput": "2 [2,2]" },
+      { "input": "[0,1,2,2,3,0,4,2], 2", "expectedOutput": "5 [0,0,1,3,4]" },
+      { "input": "[], 1", "expectedOutput": "0 []" }
+    ]
+  },
+  {
+    "id": 28,
+    "title": "Find the Index of the First Occurrence in a String",
+    "difficulty": "Easy",
+    "topics": "String, Two Pointers",
+    "description": "Given a text string and a pattern string, return the index of the first position where the pattern occurs in the text. Return -1 if it does not occur.",
+    "constraints": "1 <= haystack.length, needle.length <= 10^4.",
+    "sampleInput": "haystack = \"sadbutsad\", needle = \"sad\"",
+    "sampleOutput": "0",
+    "boilerplate": "class Solution {\npublic:\n    int strStr(string haystack, string needle) {\n        // Write your solution here\n    }\n};",
+    "solution": "class Solution {\npublic:\n    int strStr(string haystack, string needle) {\n        int n = haystack.size(), m = needle.size();\n        for (int i = 0; i + m <= n; ++i) {\n            int j = 0;\n            while (j < m && haystack[i + j] == needle[j]) ++j;\n            if (j == m) return i;\n        }\n        return -1;\n    }\n};",
+    "testCases": [
+      { "input": "\"sadbutsad\", \"sad\"", "expectedOutput": "0" },
+      { "input": "\"leetcode\", \"leeto\"", "expectedOutput": "-1" },
+      { "input": "\"aaaaa\", \"bba\"", "expectedOutput": "-1" }
+    ]
+  },
+  {
+    "id": 29,
+    "title": "Divide Two Integers",
+    "difficulty": "Medium",
+    "topics": "Math, Bit Manipulation",
+    "description": "Divide two signed integers without using multiplication, division, or modulo operators. Truncate the result toward zero. If the result exceeds the signed 32-bit range, clamp it to the nearest limit.",
+    "constraints": "Both inputs are signed 32-bit integers; divisor is non-zero.",
+    "sampleInput": "dividend = 10, divisor = 3",
+    "sampleOutput": "3",
+    "boilerplate": "class Solution {\npublic:\n    int divide(int dividend, int divisor) {\n        // Write your solution here\n    }\n};",
+    "solution": "class Solution {\npublic:\n    int divide(int dividend, int divisor) {\n        if (dividend == INT_MIN && divisor == -1) return INT_MAX;\n        long long a = llabs((long long)dividend);\n        long long b = llabs((long long)divisor);\n        long long q = 0;\n        for (int bit = 31; bit >= 0; --bit) {\n            if ((a >> bit) >= b) {\n                a -= (b << bit);\n                q += (1LL << bit);\n            }\n        }\n        if ((dividend < 0) != (divisor < 0)) q = -q;\n        return (int)q;\n    }\n};",
+    "testCases": [
+      { "input": "10, 3", "expectedOutput": "3" },
+      { "input": "7, -3", "expectedOutput": "-2" },
+      { "input": "-2147483648, -1", "expectedOutput": "2147483647" }
+    ]
+  },
+  {
+    "id": 30,
+    "title": "Substring with Concatenation of All Words",
+    "difficulty": "Hard",
+    "topics": "String, Hash Table, Sliding Window",
+    "description": "Given a string and a list of equal-length words, find all starting indices where a substring is formed by concatenating every word exactly once, in any order, with no extra characters.",
+    "constraints": "words is non-empty; every word has the same positive length.",
+    "sampleInput": "s = \"barfoothefoobarman\", words = [\"foo\",\"bar\"]",
+    "sampleOutput": "[0,9]",
+    "boilerplate": "class Solution {\npublic:\n    vector<int> findSubstring(string s, vector<string>& words) {\n        // Write your solution here\n    }\n};",
+    "solution": "class Solution {\npublic:\n    vector<int> findSubstring(string s, vector<string>& words) {\n        vector<int> ans;\n        if (words.empty() || words[0].empty()) return ans;\n        int n = s.size(), w = words[0].size(), k = words.size(), total = w * k;\n        if (n < total) return ans;\n        unordered_map<string, int> need;\n        for (auto &x : words) ++need[x];\n        for (int offset = 0; offset < w; ++offset) {\n            unordered_map<string, int> have;\n            int left = offset, count = 0;\n            for (int right = offset; right + w <= n; right += w) {\n                string word = s.substr(right, w);\n                if (!need.count(word)) { have.clear(); count = 0; left = right + w; continue; }\n                ++have[word]; ++count;\n                while (have[word] > need[word]) {\n                    string first = s.substr(left, w);\n                    --have[first]; --count; left += w;\n                }\n                if (count == k) {\n                    ans.push_back(left);\n                    string first = s.substr(left, w);\n                    --have[first]; --count; left += w;\n                }\n            }\n        }\n        sort(ans.begin(), ans.end());\n        return ans;\n    }\n};",
+    "testCases": [
+      { "input": "\"barfoothefoobarman\", [\"foo\",\"bar\"]", "expectedOutput": "[0,9]" },
+      { "input": "\"wordgoodgoodgoodbestword\", [\"word\",\"good\",\"best\",\"good\"]", "expectedOutput": "[8]" },
+      { "input": "\"aaaaaa\", [\"aa\",\"aa\"]", "expectedOutput": "[0,1,2]" }
+    ]
+  },
+  {
+    "id": 31,
+    "title": "Next Permutation",
+    "difficulty": "Medium",
+    "topics": "Array, Two Pointers",
+    "description": "Rearrange the numbers into the next lexicographically greater permutation. If no greater arrangement exists, rearrange the array into ascending order. Modify the array in-place.",
+    "constraints": "1 <= nums.length <= 100.",
+    "sampleInput": "nums = [1,2,3]",
+    "sampleOutput": "[1,3,2]",
+    "boilerplate": "class Solution {\npublic:\n    void nextPermutation(vector<int>& nums) {\n        // Write your solution here\n    }\n};",
+    "solution": "class Solution {\npublic:\n    void nextPermutation(vector<int>& nums) {\n        int i = (int)nums.size() - 2;\n        while (i >= 0 && nums[i] >= nums[i + 1]) --i;\n        if (i >= 0) {\n            int j = nums.size() - 1;\n            while (nums[j] <= nums[i]) --j;\n            swap(nums[i], nums[j]);\n        }\n        reverse(nums.begin() + i + 1, nums.end());\n    }\n};",
+    "testCases": [
+      { "input": "[1,2,3]", "expectedOutput": "[1,3,2]" },
+      { "input": "[3,2,1]", "expectedOutput": "[1,2,3]" },
+      { "input": "[1,1,5]", "expectedOutput": "[1,5,1]" }
+    ]
+  },
+  {
+    "id": 32,
+    "title": "Longest Valid Parentheses",
+    "difficulty": "Hard",
+    "topics": "String, Dynamic Programming, Stack",
+    "description": "Given a string containing only '(' and ')', return the length of its longest contiguous substring that forms a valid parentheses sequence.",
+    "constraints": "0 <= s.length <= 3 * 10^4.",
+    "sampleInput": "s = \")()())\"",
+    "sampleOutput": "4",
+    "boilerplate": "class Solution {\npublic:\n    int longestValidParentheses(string s) {\n        // Write your solution here\n    }\n};",
+    "solution": "class Solution {\npublic:\n    int longestValidParentheses(string s) {\n        stack<int> st;\n        st.push(-1);\n        int best = 0;\n        for (int i = 0; i < (int)s.size(); ++i) {\n            if (s[i] == '(') st.push(i);\n            else {\n                st.pop();\n                if (st.empty()) st.push(i);\n                else best = max(best, i - st.top());\n            }\n        }\n        return best;\n    }\n};",
+    "testCases": [
+      { "input": "\"(()\"", "expectedOutput": "2" },
+      { "input": "\")()())\"", "expectedOutput": "4" },
+      { "input": "\"\"", "expectedOutput": "0" },
+      { "input": "\"()(())\"", "expectedOutput": "6" }
+    ]
+  },
+  {
+    "id": 33,
+    "title": "Search in Rotated Sorted Array",
+    "difficulty": "Medium",
+    "topics": "Array, Binary Search",
+    "description": "An ascending array has been rotated at an unknown pivot. Given a target, return its index or -1 if it is absent. All values are distinct.",
+    "constraints": "1 <= nums.length <= 5000; values are distinct.",
+    "sampleInput": "nums = [4,5,6,7,0,1,2], target = 0",
+    "sampleOutput": "4",
+    "boilerplate": "class Solution {\npublic:\n    int search(vector<int>& nums, int target) {\n        // Write your solution here\n    }\n};",
+    "solution": "class Solution {\npublic:\n    int search(vector<int>& a, int target) {\n        int l = 0, r = a.size() - 1;\n        while (l <= r) {\n            int m = l + (r - l) / 2;\n            if (a[m] == target) return m;\n            if (a[l] <= a[m]) {\n                if (a[l] <= target && target < a[m]) r = m - 1;\n                else l = m + 1;\n            } else {\n                if (a[m] < target && target <= a[r]) l = m + 1;\n                else r = m - 1;\n            }\n        }\n        return -1;\n    }\n};",
+    "testCases": [
+      { "input": "[4,5,6,7,0,1,2], 0", "expectedOutput": "4" },
+      { "input": "[4,5,6,7,0,1,2], 3", "expectedOutput": "-1" },
+      { "input": "[1], 0", "expectedOutput": "-1" }
+    ]
+  },
+  {
+    "id": 34,
+    "title": "Find First and Last Position of Element in Sorted Array",
+    "difficulty": "Medium",
+    "topics": "Array, Binary Search",
+    "description": "Given a non-decreasing sorted array and a target, return the first and last indices where the target appears. Return [-1,-1] if it is absent.",
+    "constraints": "0 <= nums.length <= 10^5; array is sorted.",
+    "sampleInput": "nums = [5,7,7,8,8,10], target = 8",
+    "sampleOutput": "[3,4]",
+    "boilerplate": "class Solution {\npublic:\n    vector<int> searchRange(vector<int>& nums, int target) {\n        // Write your solution here\n    }\n};",
+    "solution": "class Solution {\npublic:\n    vector<int> searchRange(vector<int>& a, int target) {\n        auto lower = lower_bound(a.begin(), a.end(), target);\n        if (lower == a.end() || *lower != target) return {-1, -1};\n        auto upper = upper_bound(a.begin(), a.end(), target);\n        return {(int)(lower - a.begin()), (int)(upper - a.begin()) - 1};\n    }\n};",
+    "testCases": [
+      { "input": "[5,7,7,8,8,10], 8", "expectedOutput": "[3,4]" },
+      { "input": "[5,7,7,8,8,10], 6", "expectedOutput": "[-1,-1]" },
+      { "input": "[], 0", "expectedOutput": "[-1,-1]" }
+    ]
+  },
+  {
+    "id": 35,
+    "title": "Search Insert Position",
+    "difficulty": "Easy",
+    "topics": "Array, Binary Search",
+    "description": "Given a sorted array of distinct integers and a target, return the index where the target is found. If it is absent, return the position where it should be inserted to preserve sorted order.",
+    "constraints": "1 <= nums.length <= 10^4; values are distinct and sorted.",
+    "sampleInput": "nums = [1,3,5,6], target = 5",
+    "sampleOutput": "2",
+    "boilerplate": "class Solution {\npublic:\n    int searchInsert(vector<int>& nums, int target) {\n        // Write your solution here\n    }\n};",
+    "solution": "class Solution {\npublic:\n    int searchInsert(vector<int>& nums, int target) {\n        return lower_bound(nums.begin(), nums.end(), target) - nums.begin();\n    }\n};",
+    "testCases": [
+      { "input": "[1,3,5,6], 5", "expectedOutput": "2" },
+      { "input": "[1,3,5,6], 2", "expectedOutput": "1" },
+      { "input": "[1,3,5,6], 7", "expectedOutput": "4" }
+    ]
+  },
+  {
+    "id": 36,
+    "title": "Valid Sudoku",
+    "difficulty": "Medium",
+    "topics": "Array, Hash Table, Matrix",
+    "description": "Determine whether a partially completed 9 by 9 Sudoku board is valid. Filled cells must not repeat within any row, column, or 3 by 3 sub-box. Empty cells are represented by '.'.",
+    "constraints": "Board has exactly 9 rows and 9 columns; cells are '.' or digits '1' through '9'.",
+    "sampleInput": "board is a 9x9 partially filled Sudoku grid",
+    "sampleOutput": "true",
+    "boilerplate": "class Solution {\npublic:\n    bool isValidSudoku(vector<vector<char>>& board) {\n        // Write your solution here\n    }\n};",
+    "solution": "class Solution {\npublic:\n    bool isValidSudoku(vector<vector<char>>& b) {\n        bool row[9][9]={}, col[9][9]={}, box[9][9]={};\n        for (int r = 0; r < 9; ++r) for (int c = 0; c < 9; ++c) {\n            if (b[r][c] == '.') continue;\n            int d = b[r][c] - '1', k = (r / 3) * 3 + c / 3;\n            if (row[r][d] || col[c][d] || box[k][d]) return false;\n            row[r][d] = col[c][d] = box[k][d] = true;\n        }\n        return true;\n    }\n};",
+    "testCases": [
+      { "input": "[[\"5\",\"3\",\".\",\".\",\"7\",\".\",\".\",\".\",\".\"],[\"6\",\".\",\".\",\"1\",\"9\",\"5\",\".\",\".\",\".\"],[\".\",\"9\",\"8\",\".\",\".\",\".\",\".\",\"6\",\".\"],[\"8\",\".\",\".\",\".\",\"6\",\".\",\".\",\".\",\"3\"],[\"4\",\".\",\".\",\"8\",\".\",\"3\",\".\",\".\",\"1\"],[\"7\",\".\",\".\",\".\",\"2\",\".\",\".\",\".\",\"6\"],[\".\",\"6\",\".\",\".\",\".\",\".\",\"2\",\"8\",\".\"],[\".\",\".\",\".\",\"4\",\"1\",\"9\",\".\",\".\",\"5\"],[\".\",\".\",\".\",\".\",\"8\",\".\",\".\",\"7\",\"9\"]]", "expectedOutput": "true" },
+      { "input": "[[\"8\",\"3\",\".\",\".\",\"7\",\".\",\".\",\".\",\".\"],[\"6\",\".\",\".\",\"1\",\"9\",\"5\",\".\",\".\",\".\"],[\".\",\"9\",\"8\",\".\",\".\",\".\",\".\",\"6\",\".\"],[\"8\",\".\",\".\",\".\",\"6\",\".\",\".\",\".\",\"3\"],[\"4\",\".\",\".\",\"8\",\".\",\"3\",\".\",\".\",\"1\"],[\"7\",\".\",\".\",\".\",\"2\",\".\",\".\",\".\",\"6\"],[\".\",\"6\",\".\",\".\",\".\",\".\",\"2\",\"8\",\".\"],[\".\",\".\",\".\",\"4\",\"1\",\"9\",\".\",\".\",\"5\"],[\".\",\".\",\".\",\".\",\"8\",\".\",\".\",\"7\",\"9\"]]", "expectedOutput": "false" }
+    ]
+  },
+  {
+    "id": 37,
+    "title": "Sudoku Solver",
+    "difficulty": "Hard",
+    "topics": "Array, Backtracking, Matrix",
+    "description": "Complete a partially filled 9 by 9 Sudoku board by filling every empty cell so that each row, column and 3 by 3 box contains digits 1 through 9 exactly once. A valid solution is guaranteed.",
+    "constraints": "Board is 9x9 and has exactly one solution.",
+    "sampleInput": "an incomplete Sudoku board",
+    "sampleOutput": "the same board filled with a valid solution.",
+    "boilerplate": "class Solution {\npublic:\n    void solveSudoku(vector<vector<char>>& board) {\n        // Write your solution here\n    }\n};",
+    "solution": "class Solution {\n    bool solve(vector<vector<char>>& b) {\n        for (int r = 0; r < 9; ++r) for (int c = 0; c < 9; ++c) if (b[r][c] == '.') {\n            for (char d = '1'; d <= '9'; ++d) {\n                bool ok = true;\n                for (int k = 0; k < 9; ++k) if (b[r][k] == d || b[k][c] == d) ok = false;\n                int br = (r / 3) * 3, bc = (c / 3) * 3;\n                for (int i = br; i < br + 3; ++i) for (int j = bc; j < bc + 3; ++j) if (b[i][j] == d) ok = false;\n                if (ok) {\n                    b[r][c] = d;\n                    if (solve(b)) return true;\n                    b[r][c] = '.';\n                }\n            }\n            return false;\n        }\n        return true;\n    }\npublic:\n    void solveSudoku(vector<vector<char>>& board) { solve(board); }\n};",
+    "testCases": [
+      { "input": "[[\"5\",\"3\",\".\",\".\",\"7\",\".\",\".\",\".\",\".\"],[\"6\",\".\",\".\",\"1\",\"9\",\"5\",\".\",\".\",\".\"],[\".\",\"9\",\"8\",\".\",\".\",\".\",\".\",\"6\",\".\"],[\"8\",\".\",\".\",\".\",\"6\",\".\",\".\",\".\",\"3\"],[\"4\",\".\",\".\",\"8\",\".\",\"3\",\".\",\".\",\"1\"],[\"7\",\".\",\".\",\".\",\"2\",\".\",\".\",\".\",\"6\"],[\".\",\"6\",\".\",\".\",\".\",\".\",\"2\",\"8\",\".\"],[\".\",\".\",\".\",\"4\",\"1\",\"9\",\".\",\".\",\"5\"],[\".\",\".\",\".\",\".\",\"8\",\".\",\".\",\"7\",\"9\"]]", "expectedOutput": "[[\"5\",\"3\",\"4\",\"6\",\"7\",\"8\",\"9\",\"1\",\"2\"],[\"6\",\"7\",\"2\",\"1\",\"9\",\"5\",\"3\",\"4\",\"8\"],[\"1\",\"9\",\"8\",\"3\",\"4\",\"2\",\"5\",\"6\",\"7\"],[\"8\",\"5\",\"9\",\"7\",\"6\",\"1\",\"4\",\"2\",\"3\"],[\"4\",\"2\",\"6\",\"8\",\"5\",\"3\",\"7\",\"9\",\"1\"],[\"7\",\"1\",\"3\",\"9\",\"2\",\"4\",\"8\",\"5\",\"6\"],[\"9\",\"6\",\"1\",\"5\",\"3\",\"7\",\"2\",\"8\",\"4\"],[\"2\",\"8\",\"7\",\"4\",\"1\",\"9\",\"6\",\"3\",\"5\"],[\"3\",\"4\",\"5\",\"2\",\"8\",\"6\",\"1\",\"7\",\"9\"]]" }
+    ]
+  },
+  {
+    "id": 38,
+    "title": "Count and Say",
+    "difficulty": "Medium",
+    "topics": "String, Simulation",
+    "description": "Generate the nth term of a sequence. The first term is \"1\". Each next term describes the previous term by counting consecutive groups of identical digits and writing each count followed by its digit.",
+    "constraints": "1 <= n <= 30.",
+    "sampleInput": "n = 4",
+    "sampleOutput": "\"1211\"",
+    "boilerplate": "class Solution {\npublic:\n    string countAndSay(int n) {\n        // Write your solution here\n    }\n};",
+    "solution": "class Solution {\npublic:\n    string countAndSay(int n) {\n        string s = \"1\";\n        for (int step = 2; step <= n; ++step) {\n            string t;\n            for (int i = 0; i < (int)s.size(); ) {\n                int j = i;\n                while (j < (int)s.size() && s[j] == s[i]) ++j;\n                t += to_string(j - i);\n                t += s[i];\n                i = j;\n            }\n            s = t;\n        }\n        return s;\n    }\n};",
+    "testCases": [
+      { "input": "1", "expectedOutput": "\"1\"" },
+      { "input": "4", "expectedOutput": "\"1211\"" },
+      { "input": "5", "expectedOutput": "\"111221\"" }
+    ]
+  },
+  {
+    "id": 39,
+    "title": "Combination Sum",
+    "difficulty": "Medium",
+    "topics": "Array, Backtracking",
+    "description": "Given distinct positive candidate values and a target, return all unique combinations whose values sum to the target. A candidate may be selected more than once.",
+    "constraints": "Candidates are distinct positive integers; target is non-negative.",
+    "sampleInput": "candidates = [2,3,6,7], target = 7",
+    "sampleOutput": "[[2,2,3],[7]]",
+    "boilerplate": "class Solution {\npublic:\n    vector<vector<int>> combinationSum(vector<int>& candidates, int target) {\n        // Write your solution here\n    }\n};",
+    "solution": "class Solution {\n    vector<vector<int>> ans;\n    vector<int> cur;\n    void dfs(vector<int>& a, int start, int rem) {\n        if (rem == 0) { ans.push_back(cur); return; }\n        for (int i = start; i < (int)a.size() && a[i] <= rem; ++i) {\n            cur.push_back(a[i]);\n            dfs(a, i, rem - a[i]);\n            cur.pop_back();\n        }\n    }\npublic:\n    vector<vector<int>> combinationSum(vector<int>& candidates, int target) {\n        sort(candidates.begin(), candidates.end());\n        dfs(candidates, 0, target);\n        return ans;\n    }\n};",
+    "testCases": [
+      { "input": "[2,3,6,7], 7", "expectedOutput": "[[2,2,3],[7]]" },
+      { "input": "[2,3,5], 8", "expectedOutput": "[[2,2,2,2],[2,3,3],[3,5]]" },
+      { "input": "[2], 1", "expectedOutput": "[]" }
+    ]
+  },
+  {
+    "id": 40,
+    "title": "Combination Sum II",
+    "difficulty": "Medium",
+    "topics": "Array, Backtracking",
+    "description": "Given candidate values that may contain duplicates and a target, return all unique combinations that sum to the target. Each array element can be used at most once.",
+    "constraints": "1 <= candidates.length <= 100; each candidate is positive.",
+    "sampleInput": "candidates = [10,1,2,7,6,1,5], target = 8",
+    "sampleOutput": "[[1,1,6],[1,2,5],[1,7],[2,6]]",
+    "boilerplate": "class Solution {\npublic:\n    vector<vector<int>> combinationSum2(vector<int>& candidates, int target) {\n        // Write your solution here\n    }\n};",
+    "solution": "class Solution {\n    vector<vector<int>> ans;\n    vector<int> cur;\n    void dfs(vector<int>& a, int start, int rem) {\n        if (rem == 0) { ans.push_back(cur); return; }\n        for (int i = start; i < (int)a.size() && a[i] <= rem; ++i) {\n            if (i > start && a[i] == a[i - 1]) continue;\n            cur.push_back(a[i]);\n            dfs(a, i + 1, rem - a[i]);\n            cur.pop_back();\n        }\n    }\npublic:\n    vector<vector<int>> combinationSum2(vector<int>& candidates, int target) {\n        sort(candidates.begin(), candidates.end());\n        dfs(candidates, 0, target);\n        return ans;\n    }\n};",
+    "testCases": [
+      { "input": "[10,1,2,7,6,1,5], 8", "expectedOutput": "[[1,1,6],[1,2,5],[1,7],[2,6]]" },
+      { "input": "[2,5,2,1,2], 5", "expectedOutput": "[[1,2,2],[5]]" },
+      { "input": "[1], 2", "expectedOutput": "[]" }
+    ]
+  },
+  {
+    "id": 41,
+    "title": "First Missing Positive",
+    "difficulty": "Hard",
+    "topics": "Array, Hash Table",
+    "description": "Given an unsorted integer array, return the smallest positive integer that does not appear in it. The algorithm must use linear time and constant extra space.",
+    "constraints": "1 <= nums.length <= 10^5; values may be negative, zero or positive.",
+    "sampleInput": "nums = [1,2,0]",
+    "sampleOutput": "3",
+    "boilerplate": "class Solution {\npublic:\n    int firstMissingPositive(vector<int>& nums) {\n        // Write your solution here\n    }\n};",
+    "solution": "class Solution {\npublic:\n    int firstMissingPositive(vector<int>& a) {\n        int n = a.size();\n        for (int i = 0; i < n; ++i) {\n            while (a[i] >= 1 && a[i] <= n && a[a[i] - 1] != a[i])\n                swap(a[i], a[a[i] - 1]);\n        }\n        for (int i = 0; i < n; ++i) if (a[i] != i + 1) return i + 1;\n        return n + 1;\n    }\n};",
+    "testCases": [
+      { "input": "[1,2,0]", "expectedOutput": "3" },
+      { "input": "[3,4,-1,1]", "expectedOutput": "2" },
+      { "input": "[7,8,9,11,12]", "expectedOutput": "1" }
+    ]
+  },
+  {
+    "id": 42,
+    "title": "Trapping Rain Water",
+    "difficulty": "Hard",
+    "topics": "Array, Two Pointers, Dynamic Programming",
+    "description": "Given non-negative bar heights representing an elevation map, calculate how much rainwater can be trapped between the bars after raining.",
+    "constraints": "1 <= height.length <= 2 * 10^4; heights are non-negative.",
+    "sampleInput": "height = [0,1,0,2,1,0,1,3,2,1,2,1]",
+    "sampleOutput": "6",
+    "boilerplate": "class Solution {\npublic:\n    int trap(vector<int>& height) {\n        // Write your solution here\n    }\n};",
+    "solution": "class Solution {\npublic:\n    int trap(vector<int>& h) {\n        int l = 0, r = h.size() - 1, leftMax = 0, rightMax = 0, water = 0;\n        while (l < r) {\n            if (h[l] < h[r]) {\n                leftMax = max(leftMax, h[l]);\n                water += leftMax - h[l];\n                ++l;\n            } else {\n                rightMax = max(rightMax, h[r]);\n                water += rightMax - h[r];\n                --r;\n            }\n        }\n        return water;\n    }\n};",
+    "testCases": [
+      { "input": "[0,1,0,2,1,0,1,3,2,1,2,1]", "expectedOutput": "6" },
+      { "input": "[4,2,0,3,2,5]", "expectedOutput": "9" },
+      { "input": "[1,2,3,4]", "expectedOutput": "0" }
+    ]
+  },
+  {
+    "id": 43,
+    "title": "Multiply Strings",
+    "difficulty": "Medium",
+    "topics": "String, Math",
+    "description": "Given two non-negative integers represented as decimal strings, return their product as a decimal string. Do not convert the entire inputs into built-in integer types.",
+    "constraints": "Each input contains digits only; leading zeroes may occur.",
+    "sampleInput": "num1 = \"123\", num2 = \"456\"",
+    "sampleOutput": "\"56088\"",
+    "boilerplate": "class Solution {\npublic:\n    string multiply(string num1, string num2) {\n        // Write your solution here\n    }\n};",
+    "solution": "class Solution {\npublic:\n    string multiply(string a, string b) {\n        if (a == \"0\" || b == \"0\") return \"0\";\n        int m = a.size(), n = b.size();\n        vector<int> v(m + n, 0);\n        for (int i = m - 1; i >= 0; --i) for (int j = n - 1; j >= 0; --j) {\n            int p = (a[i] - '0') * (b[j] - '0') + v[i + j + 1];\n            v[i + j + 1] = p % 10;\n            v[i + j] += p / 10;\n        }\n        string ans;\n        for (int x : v) if (!ans.empty() || x) ans += char('0' + x);\n        return ans.empty() ? \"0\" : ans;\n    }\n};",
+    "testCases": [
+      { "input": "\"2\", \"3\"", "expectedOutput": "\"6\"" },
+      { "input": "\"123\", \"456\"", "expectedOutput": "\"56088\"" },
+      { "input": "\"000\", \"12345\"", "expectedOutput": "\"0\"" }
+    ]
+  },
+  {
+    "id": 44,
+    "title": "Wildcard Matching",
+    "difficulty": "Hard",
+    "topics": "String, Dynamic Programming, Greedy",
+    "description": "Given a text and a pattern containing '?' and '*', determine whether the entire text matches the pattern. '?' matches one character; '*' matches any sequence, including an empty sequence.",
+    "constraints": "Pattern contains lowercase letters, '?' and '*'.",
+    "sampleInput": "s = \"adceb\", p = \"*a*b\"",
+    "sampleOutput": "true",
+    "boilerplate": "class Solution {\npublic:\n    bool isMatch(string s, string p) {\n        // Write your solution here\n    }\n};",
+    "solution": "class Solution {\npublic:\n    bool isMatch(string s, string p) {\n        int i = 0, j = 0, star = -1, match = 0;\n        while (i < (int)s.size()) {\n            if (j < (int)p.size() && (p[j] == '?' || p[j] == s[i])) { ++i; ++j; }\n            else if (j < (int)p.size() && p[j] == '*') { star = j++; match = i; }\n            else if (star != -1) { j = star + 1; i = ++match; }\n            else return false;\n        }\n        while (j < (int)p.size() && p[j] == '*') ++j;\n        return j == (int)p.size();\n    }\n};",
+    "testCases": [
+      { "input": "\"aa\", \"a\"", "expectedOutput": "false" },
+      { "input": "\"aa\", \"*\"", "expectedOutput": "true" },
+      { "input": "\"adceb\", \"*a*b\"", "expectedOutput": "true" },
+      { "input": "\"acdcb\", \"a*c?b\"", "expectedOutput": "false" }
+    ]
+  },
+  {
+    "id": 45,
+    "title": "Jump Game II",
+    "difficulty": "Medium",
+    "topics": "Array, Greedy, Dynamic Programming",
+    "description": "Given an array where each value is the maximum forward distance from that position, return the minimum number of jumps needed to reach the final index. The final index is reachable.",
+    "constraints": "1 <= nums.length <= 10^4; the last index is reachable.",
+    "sampleInput": "nums = [2,3,1,1,4]",
+    "sampleOutput": "2",
+    "boilerplate": "class Solution {\npublic:\n    int jump(vector<int>& nums) {\n        // Write your solution here\n    }\n};",
+    "solution": "class Solution {\npublic:\n    int jump(vector<int>& nums) {\n        int jumps = 0, currentEnd = 0, farthest = 0;\n        for (int i = 0; i < (int)nums.size() - 1; ++i) {\n            farthest = max(farthest, i + nums[i]);\n            if (i == currentEnd) {\n                ++jumps;\n                currentEnd = farthest;\n            }\n        }\n        return jumps;\n    }\n};",
+    "testCases": [
+      { "input": "[2,3,1,1,4]", "expectedOutput": "2" },
+      { "input": "[2,3,0,1,4]", "expectedOutput": "2" },
+      { "input": "[0]", "expectedOutput": "0" }
+    ]
+  },
+  {
+    "id": 46,
+    "title": "Permutations",
+    "difficulty": "Medium",
+    "topics": "Array, Backtracking",
+    "description": "Given an array of distinct integers, return every possible ordering of its elements.",
+    "constraints": "1 <= nums.length <= 6; all values are distinct.",
+    "sampleInput": "nums = [1,2,3]",
+    "sampleOutput": "all 6 permutations",
+    "boilerplate": "class Solution {\npublic:\n    vector<vector<int>> permute(vector<int>& nums) {\n        // Write your solution here\n    }\n};",
+    "solution": "class Solution {\n    vector<vector<int>> ans;\n    vector<int> cur;\n    vector<bool> used;\n    void dfs(vector<int>& a) {\n        if (cur.size() == a.size()) { ans.push_back(cur); return; }\n        for (int i = 0; i < (int)a.size(); ++i) if (!used[i]) {\n            used[i] = true; cur.push_back(a[i]);\n            dfs(a);\n            cur.pop_back(); used[i] = false;\n        }\n    }\npublic:\n    vector<vector<int>> permute(vector<int>& nums) {\n        used.assign(nums.size(), false);\n        dfs(nums); return ans;\n    }\n};",
+    "testCases": [
+      { "input": "[1]", "expectedOutput": "[[1]]" },
+      { "input": "[1,2]", "expectedOutput": "[[1,2],[2,1]]" },
+      { "input": "[1,2,3]", "expectedOutput": "[[1,2,3],[1,3,2],[2,1,3],[2,3,1],[3,1,2],[3,2,1]]" }
+    ]
+  },
+  {
+    "id": 47,
+    "title": "Permutations II",
+    "difficulty": "Medium",
+    "topics": "Array, Backtracking, Sorting",
+    "description": "Given an array that may contain duplicate values, return all distinct permutations without repeating the same arrangement.",
+    "constraints": "1 <= nums.length <= 8.",
+    "sampleInput": "nums = [1,1,2]",
+    "sampleOutput": "[[1,1,2],[1,2,1],[2,1,1]]",
+    "boilerplate": "class Solution {\npublic:\n    vector<vector<int>> permuteUnique(vector<int>& nums) {\n        // Write your solution here\n    }\n};",
+    "solution": "class Solution {\n    vector<vector<int>> ans;\n    vector<int> cur;\n    vector<bool> used;\n    void dfs(vector<int>& a) {\n        if (cur.size() == a.size()) { ans.push_back(cur); return; }\n        for (int i = 0; i < (int)a.size(); ++i) {\n            if (used[i]) continue;\n            if (i > 0 && a[i] == a[i - 1] && !used[i - 1]) continue;\n            used[i] = true; cur.push_back(a[i]);\n            dfs(a);\n            cur.pop_back(); used[i] = false;\n        }\n    }\npublic:\n    vector<vector<int>> permuteUnique(vector<int>& nums) {\n        sort(nums.begin(), nums.end());\n        used.assign(nums.size(), false);\n        dfs(nums); return ans;\n    }\n};",
+    "testCases": [
+      { "input": "[1,1,2]", "expectedOutput": "[[1,1,2],[1,2,1],[2,1,1]]" },
+      { "input": "[1,1]", "expectedOutput": "[[1,1]]" }
+    ]
+  },
+  {
+    "id": 48,
+    "title": "Rotate Image",
+    "difficulty": "Medium",
+    "topics": "Array, Matrix",
+    "description": "Given an n by n matrix representing an image, rotate it 90 degrees clockwise in-place. Do not create another matrix for the result.",
+    "constraints": "n == matrix.length == matrix[i].length.",
+    "sampleInput": "[[1,2,3],[4,5,6],[7,8,9]]",
+    "sampleOutput": "[[7,4,1],[8,5,2],[9,6,3]]",
+    "boilerplate": "class Solution {\npublic:\n    void rotate(vector<vector<int>>& matrix) {\n        // Write your solution here\n    }\n};",
+    "solution": "class Solution {\npublic:\n    void rotate(vector<vector<int>>& a) {\n        int n = a.size();\n        for (int i = 0; i < n; ++i)\n            for (int j = i + 1; j < n; ++j)\n                swap(a[i][j], a[j][i]);\n        for (auto &row : a) reverse(row.begin(), row.end());\n    }\n};",
+    "testCases": [
+      { "input": "[[1]]", "expectedOutput": "[[1]]" },
+      { "input": "[[1,2],[3,4]]", "expectedOutput": "[[3,1],[4,2]]" },
+      { "input": "[[1,2,3],[4,5,6],[7,8,9]]", "expectedOutput": "[[7,4,1],[8,5,2],[9,6,3]]" }
+    ]
+  },
+  {
+    "id": 49,
+    "title": "Group Anagrams",
+    "difficulty": "Medium",
+    "topics": "Array, String, Hash Table, Sorting",
+    "description": "Given a list of strings, group together words that are anagrams of one another. The order of groups and words within a group does not matter.",
+    "constraints": "1 <= strs.length <= 10^4; strings contain lowercase English letters.",
+    "sampleInput": "strs = [\"eat\",\"tea\",\"tan\",\"ate\",\"nat\",\"bat\"]",
+    "sampleOutput": "groups containing [\"eat\",\"tea\",\"ate\"], [\"tan\",\"nat\"], and [\"bat\"]",
+    "boilerplate": "class Solution {\npublic:\n    vector<vector<string>> groupAnagrams(vector<string>& strs) {\n        // Write your solution here\n    }\n};",
+    "solution": "class Solution {\npublic:\n    vector<vector<string>> groupAnagrams(vector<string>& strs) {\n        unordered_map<string, vector<string>> groups;\n        for (auto &s : strs) {\n            string key = s;\n            sort(key.begin(), key.end());\n            groups[key].push_back(s);\n        }\n        vector<vector<string>> ans;\n        for (auto &entry : groups) ans.push_back(entry.second);\n        return ans;\n    }\n};",
+    "testCases": [
+      { "input": "[\"eat\",\"tea\",\"tan\",\"ate\",\"nat\",\"bat\"]", "expectedOutput": "[[\"ate\",\"eat\",\"tea\"],[\"bat\"],[\"nat\",\"tan\"]]" },
+      { "input": "[\"\"]", "expectedOutput": "[[\"\"]]" },
+      { "input": "[\"a\"]", "expectedOutput": "[[\"a\"]]" }
+    ]
+  },
+  {
+    "id": 50,
+    "title": "Pow(x, n)",
+    "difficulty": "Medium",
+    "topics": "Math, Recursion",
+    "description": "Implement exponentiation to calculate x raised to the integer power n. The exponent may be negative.",
+    "constraints": "-100.0 < x < 100.0; n is a signed 32-bit integer.",
+    "sampleInput": "x = 2.0, n = 10",
+    "sampleOutput": "1024.0",
+    "boilerplate": "class Solution {\npublic:\n    double myPow(double x, int n) {\n        // Write your solution here\n    }\n};",
+    "solution": "class Solution {\npublic:\n    double myPow(double x, int n) {\n        long long p = n;\n        if (p < 0) { x = 1.0 / x; p = -p; }\n        double ans = 1.0;\n        while (p > 0) {\n            if (p & 1) ans *= x;\n            x *= x;\n            p >>= 1;\n        }\n        return ans;\n    }\n};",
+    "testCases": [
+      { "input": "2.0, 10", "expectedOutput": "1024.00000" },
+      { "input": "2.1, 3", "expectedOutput": "9.26100" },
+      { "input": "2.0, -2", "expectedOutput": "0.25000" }
+    ]
+  }
+]

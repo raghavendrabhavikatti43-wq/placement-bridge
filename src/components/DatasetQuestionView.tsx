@@ -23,6 +23,10 @@ export interface DatasetQuestionItem {
   language: string;
   description: string;
   boilerplate: string;
+  javaStarter?: string | null;
+  pythonStarter?: string | null;
+  cStarter?: string | null;
+  cppStarter?: string | null;
   schema: string | null;
   fileName: string | null;
   sampleTest: {
@@ -79,22 +83,68 @@ const VERDICT_BADGE: Record<string, { label: string; cls: string }> = {
   },
 };
 
+const LANG_OPTIONS = [
+  { key: "JAVA", label: "Java" },
+  { key: "PYTHON", label: "Python 3" },
+  { key: "C", label: "C" },
+  { key: "CPP", label: "C++17" },
+] as const;
+
+type EditorLang = (typeof LANG_OPTIONS)[number]["key"];
+
+function getStarterForLang(q: DatasetQuestionItem, lang: EditorLang): string {
+  if (lang === "JAVA" && q.javaStarter) return q.javaStarter;
+  if (lang === "PYTHON" && q.pythonStarter) return q.pythonStarter;
+  if (lang === "C" && q.cStarter) return q.cStarter;
+  if (lang === "CPP" && q.cppStarter) return q.cppStarter;
+  return q.boilerplate;
+}
+
 export const DatasetQuestionView: React.FC<DatasetQuestionViewProps> = ({
   question,
   onBack,
   onSolved,
 }) => {
-  const [code, setCode] = useState(question.boilerplate);
+  const hasMultiLang = Boolean(
+    question.javaStarter || question.pythonStarter || question.cStarter || question.cppStarter
+  );
+  const defaultLang: EditorLang =
+    question.language?.toUpperCase() === "JAVA"
+      ? "JAVA"
+      : question.language?.toUpperCase() === "PYTHON"
+      ? "PYTHON"
+      : question.language?.toUpperCase() === "C"
+      ? "C"
+      : "CPP";
+
+  const [selectedLang, setSelectedLang] = useState<EditorLang>(defaultLang);
+  const [code, setCode] = useState(() => getStarterForLang(question, defaultLang));
   const [isRunning, setIsRunning] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [execResult, setExecResult] = useState<DatasetExecutionResponse | null>(null);
   const [apiError, setApiError] = useState<string | null>(null);
 
   useEffect(() => {
-    setCode(question.boilerplate);
+    const nextLang: EditorLang =
+      question.language?.toUpperCase() === "JAVA"
+        ? "JAVA"
+        : question.language?.toUpperCase() === "PYTHON"
+        ? "PYTHON"
+        : question.language?.toUpperCase() === "C"
+        ? "C"
+        : "CPP";
+    setSelectedLang(nextLang);
+    setCode(getStarterForLang(question, nextLang));
     setExecResult(null);
     setApiError(null);
-  }, [question.id, question.boilerplate]);
+  }, [question.id, question.boilerplate, question.language]);
+
+  const handleSelectLang = (lang: EditorLang) => {
+    setSelectedLang(lang);
+    setCode(getStarterForLang(question, lang));
+    setExecResult(null);
+    setApiError(null);
+  };
 
   const handleRun = async () => {
     setIsRunning(true);
@@ -104,7 +154,7 @@ export const DatasetQuestionView: React.FC<DatasetQuestionViewProps> = ({
         `/api/practice/coding/dataset/${question.id}/run`,
         {
           method: "POST",
-          body: JSON.stringify({ code }),
+          body: JSON.stringify({ code, language: hasMultiLang ? selectedLang : question.language }),
         }
       );
       setExecResult(res);
@@ -123,7 +173,7 @@ export const DatasetQuestionView: React.FC<DatasetQuestionViewProps> = ({
         `/api/practice/coding/dataset/${question.id}/submit`,
         {
           method: "POST",
-          body: JSON.stringify({ code }),
+          body: JSON.stringify({ code, language: hasMultiLang ? selectedLang : question.language }),
         }
       );
       setExecResult(res);
@@ -235,12 +285,36 @@ export const DatasetQuestionView: React.FC<DatasetQuestionViewProps> = ({
 
         {/* Right: Editor & Results */}
         <div className="bg-surface-container-lowest border border-surface-container-low rounded-2xl p-5 space-y-3 flex flex-col">
+          {hasMultiLang && (
+            <div className="flex items-center gap-1.5 p-1 rounded-xl bg-surface-container-low/60 border border-surface-container-low">
+              {LANG_OPTIONS.map((opt) => {
+                const active = selectedLang === opt.key;
+                return (
+                  <button
+                    key={opt.key}
+                    type="button"
+                    onClick={() => handleSelectLang(opt.key)}
+                    className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-bold transition-all ${
+                      active
+                        ? "bg-emerald-600 text-white shadow-sm"
+                        : "text-outline hover:text-on-surface hover:bg-surface-container-low"
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-outline">
-              {question.fileName || `Solution (${question.language})`}
+              {question.fileName || `Solution (${hasMultiLang ? selectedLang : question.language})`}
             </span>
             <button
-              onClick={() => setCode(question.boilerplate)}
+              onClick={() =>
+                setCode(hasMultiLang ? getStarterForLang(question, selectedLang) : question.boilerplate)
+              }
               className="text-xs font-semibold text-outline hover:text-on-surface"
             >
               Reset Boilerplate
