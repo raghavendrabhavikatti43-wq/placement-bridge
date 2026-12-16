@@ -3,6 +3,7 @@ import Editor from '@monaco-editor/react';
 import { CodingProblem, NavigationPath } from '../types';
 import { CODING_PROBLEMS } from '../data/placementData';
 import { filterCodingProblems } from '../server/engines/codingFilters';
+import { DatasetQuestionView, DatasetQuestionItem } from './DatasetQuestionView';
 
 interface CodingPracticePageProps {
   solvedIds: string[];
@@ -319,41 +320,63 @@ export const CodingPracticePage: React.FC<CodingPracticePageProps> = ({
     return PRACTICE_SKILLS.find((s) => s.id === selectedSkillId) || null;
   }, [selectedSkillId]);
 
-  const skillChallenges = useMemo(() => {
+  const [skillStats, setSkillStats] = useState<Record<string, { totalCount: number; solvedCount: number }>>({});
+  const [directoryQuestions, setDirectoryQuestions] = useState<Array<DatasetQuestionItem & { topic?: string }>>([]);
+  const [datasetQuestions, setDatasetQuestions] = useState<DatasetQuestionItem[]>([]);
+  const [datasetLoading, setDatasetLoading] = useState(false);
+  const [activeDatasetQuestion, setActiveDatasetQuestion] = useState<DatasetQuestionItem | null>(null);
+
+  const refreshSkillStats = () => {
+    fetch('/api/practice/skills', { credentials: 'include' })
+      .then((r) => r.json())
+      .then((res) => {
+        const data = res?.data ?? res;
+        const map: Record<string, { totalCount: number; solvedCount: number }> = {};
+        for (const s of data?.skills || []) {
+          map[s.skill] = { totalCount: s.totalCount, solvedCount: s.solvedCount };
+        }
+        setSkillStats(map);
+      })
+      .catch(() => {});
+  };
+
+  useEffect(() => {
+    refreshSkillStats();
+    fetch('/api/practice/directory', { credentials: 'include' })
+      .then((r) => r.json())
+      .then((res) => {
+        const data = res?.data ?? res;
+        setDirectoryQuestions(data?.questions || []);
+      })
+      .catch(() => {});
+  }, []);
+
+  const skillChallenges = useMemo((): CodingProblem[] => {
     if (!currentSkill) return [];
-    return CODING_PROBLEMS.filter((p) => {
-      // 1. Skill filter
-      if (!currentSkill.filter(p)) return false;
+    // Cleared for custom dataset — datasetQuestions is used instead
+    return [];
+  }, [currentSkill]);
 
-      // 2. Subdomain tab filter
-      if (selectedSubdomain !== 'All') {
-        const matchesSub =
-          p.topic.toLowerCase().includes(selectedSubdomain.toLowerCase()) ||
-          p.badge.toLowerCase().includes(selectedSubdomain.toLowerCase());
-        if (!matchesSub) return false;
-      }
-
-      // 3. Sidebar status
-      const isSolved = solvedIds.includes(p.id);
-      if (sidebarStatus.solved && !sidebarStatus.unsolved && !isSolved) return false;
-      if (sidebarStatus.unsolved && !sidebarStatus.solved && isSolved) return false;
-
-      // 4. Sidebar difficulty
-      if (sidebarDifficulties.length > 0 && !sidebarDifficulties.includes(p.difficulty)) return false;
-
-      // 5. Sidebar subdomains
-      if (sidebarSubdomains.length > 0) {
-        const matchesSubdomain = sidebarSubdomains.some(
-          (sub) =>
-            p.topic.toLowerCase().includes(sub.toLowerCase()) ||
-            p.badge.toLowerCase().includes(sub.toLowerCase())
-        );
-        if (!matchesSubdomain) return false;
-      }
-
-      return true;
-    });
-  }, [currentSkill, selectedSubdomain, sidebarStatus, sidebarDifficulties, sidebarSubdomains, solvedIds]);
+  useEffect(() => {
+    setActiveDatasetQuestion(null);
+    if (!currentSkill) {
+      setDatasetQuestions([]);
+      return;
+    }
+    setDatasetLoading(true);
+    fetch(`/api/practice/skills/${encodeURIComponent(currentSkill.name)}/questions`, {
+      credentials: 'include',
+    })
+      .then((r) => r.json())
+      .then((res) => {
+        const data = res?.data ?? res;
+        setDatasetQuestions(data?.questions || []);
+      })
+      .catch(() => {
+        setDatasetQuestions([]);
+      })
+      .finally(() => setDatasetLoading(false));
+  }, [currentSkill?.name]);
 
   // Statistics
   const totalCount = CODING_PROBLEMS.length;
@@ -637,225 +660,15 @@ export const CodingPracticePage: React.FC<CodingPracticePageProps> = ({
               </div>
             </div>
 
-            {/* Subdomain Filter Chips */}
-            <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
-              {currentSkill.subdomains.map((sub) => (
-                <button
-                  key={sub}
-                  type="button"
-                  onClick={() => setSelectedSubdomain(sub)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap shrink-0 ${
-                    selectedSubdomain === sub
-                      ? 'bg-secondary text-on-secondary shadow-xs'
-                      : 'bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container hover:text-on-surface border border-surface-container-low'
-                  }`}
-                >
-                  {sub}
-                </button>
-              ))}
-            </div>
-
-            {/* Main 2-Column Grid (Challenges List + Filter Sidebar) */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-              {/* Left Column: Challenge Cards (8 Cols) */}
-              <div className="lg:col-span-8 space-y-4">
-                {skillChallenges.length === 0 ? (
-                  <div className="bg-surface-container-lowest p-12 rounded-2xl border border-surface-container-low text-center space-y-3">
-                    <span className="material-symbols-outlined text-4xl text-outline/50">inbox</span>
-                    <h3 className="font-bold text-on-surface">No challenges found</h3>
-                    <p className="text-xs text-outline max-w-sm mx-auto">
-                      No challenges in {currentSkill.name} match your selected filters. Try unchecking some filters or selecting &quot;All&quot;.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSelectedSubdomain('All');
-                        setSidebarStatus({ solved: false, unsolved: false });
-                        setSidebarDifficulties([]);
-                        setSidebarSubdomains([]);
-                      }}
-                      className="px-3 py-1.5 rounded-lg bg-secondary text-on-secondary text-xs font-bold"
-                    >
-                      Reset Filters
-                    </button>
-                  </div>
-                ) : (
-                  skillChallenges.map((prob) => {
-                    const isSolved = solvedIds.includes(prob.id);
-                    const globalIdx = CODING_PROBLEMS.findIndex((p) => p.id === prob.id);
-
-                    return (
-                      <div
-                        key={prob.id}
-                        className="bg-surface-container-lowest p-6 rounded-2xl border border-surface-container-low hover:border-emerald-500/40 hover:shadow-sm transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-                      >
-                        <div className="space-y-1.5 flex-1 min-w-0">
-                          <h3
-                            onClick={() => {
-                              setActiveIndex(globalIdx !== -1 ? globalIdx : 0);
-                              setViewMode('workspace');
-                              setVerdict(null);
-                            }}
-                            className="text-lg font-extrabold text-on-surface hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer"
-                          >
-                            {prob.title}
-                          </h3>
-
-                          <div className="flex items-center gap-2 text-xs text-outline flex-wrap font-medium">
-                            <span
-                              className={`font-bold ${
-                                prob.difficulty === 'Easy'
-                                  ? 'text-emerald-600 dark:text-emerald-400'
-                                  : prob.difficulty === 'Medium'
-                                  ? 'text-amber-500 dark:text-amber-400'
-                                  : 'text-rose-500 dark:text-rose-400'
-                              }`}
-                            >
-                              {prob.difficulty}
-                            </span>
-                            <span>•</span>
-                            <span>Problem Solving (Basic)</span>
-                            <span>•</span>
-                            <span>Max Score: 10</span>
-                            <span>•</span>
-                            <span>
-                              Success Rate: {prob.difficulty === 'Easy' ? '97.56%' : prob.difficulty === 'Medium' ? '74.20%' : '48.15%'}
-                            </span>
-                            {isSolved && (
-                              <>
-                                <span>•</span>
-                                <span className="text-emerald-600 font-bold flex items-center gap-0.5">
-                                  <span className="material-symbols-outlined text-[14px]">check_circle</span>
-                                  Solved
-                                </span>
-                              </>
-                            )}
-                          </div>
-
-                          <p className="text-xs text-on-surface-variant line-clamp-2 mt-1 leading-relaxed">
-                            {prob.description}
-                          </p>
-                        </div>
-
-                        <div className="flex items-center gap-3 shrink-0 self-start sm:self-center">
-                          <button
-                            type="button"
-                            onClick={() => toggleBookmark(prob.id)}
-                            className={`p-2 rounded-xl transition-colors ${
-                              bookmarks.includes(prob.id)
-                                ? 'text-amber-400 bg-amber-400/10'
-                                : 'text-outline hover:text-on-surface hover:bg-surface-container-low'
-                            }`}
-                            title="Bookmark challenge"
-                          >
-                            <span className="material-symbols-outlined text-[20px]">
-                              {bookmarks.includes(prob.id) ? 'star' : 'star_border'}
-                            </span>
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setActiveIndex(globalIdx !== -1 ? globalIdx : 0);
-                              setViewMode('workspace');
-                              setVerdict(null);
-                            }}
-                            className="px-5 py-2.5 rounded-lg bg-[#007a3d] hover:bg-[#006030] text-white font-bold text-xs tracking-wide transition-all shadow-sm flex items-center gap-1.5"
-                          >
-                            <span>Solve Challenge</span>
-                            <span className="material-symbols-outlined text-[16px]">chevron_right</span>
-                          </button>
-                        </div>
-                      </div>
-                    );
-                  })
-                )}
-              </div>
-
-              {/* Right Column: HackerRank Filter Sidebar (4 Cols) */}
-              <div className="lg:col-span-4 space-y-6 bg-surface-container-lowest p-5 rounded-2xl border border-surface-container-low text-xs sticky top-4">
-                {/* STATUS */}
-                <div className="space-y-2.5">
-                  <h4 className="font-bold uppercase tracking-wider text-outline text-[11px]">STATUS</h4>
-                  <div className="space-y-2">
-                    <label className="flex items-center gap-2.5 cursor-pointer text-on-surface">
-                      <input
-                        type="checkbox"
-                        checked={sidebarStatus.solved}
-                        onChange={(e) => setSidebarStatus((prev) => ({ ...prev, solved: e.target.checked }))}
-                        className="rounded border-surface-container-high text-emerald-600 focus:ring-0"
-                      />
-                      <span>Solved</span>
-                    </label>
-                    <label className="flex items-center gap-2.5 cursor-pointer text-on-surface">
-                      <input
-                        type="checkbox"
-                        checked={sidebarStatus.unsolved}
-                        onChange={(e) => setSidebarStatus((prev) => ({ ...prev, unsolved: e.target.checked }))}
-                        className="rounded border-surface-container-high text-emerald-600 focus:ring-0"
-                      />
-                      <span>Unsolved</span>
-                    </label>
-                  </div>
-                </div>
-
-                <div className="border-t border-surface-container-low pt-4 space-y-2.5">
-                  <h4 className="font-bold uppercase tracking-wider text-outline text-[11px]">DIFFICULTY</h4>
-                  <div className="space-y-2">
-                    {['Easy', 'Medium', 'Hard'].map((diff) => (
-                      <label key={diff} className="flex items-center gap-2.5 cursor-pointer text-on-surface">
-                        <input
-                          type="checkbox"
-                          checked={sidebarDifficulties.includes(diff)}
-                          onChange={(e) => {
-                            if (e.target.checked) setSidebarDifficulties((prev) => [...prev, diff]);
-                            else setSidebarDifficulties((prev) => prev.filter((d) => d !== diff));
-                          }}
-                          className="rounded border-surface-container-high text-emerald-600 focus:ring-0"
-                        />
-                        <span>{diff}</span>
-                      </label>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="border-t border-surface-container-low pt-4 space-y-2.5">
-                  <h4 className="font-bold uppercase tracking-wider text-outline text-[11px]">SUBDOMAINS</h4>
-                  <div className="space-y-2 max-h-64 overflow-y-auto pr-1 scrollbar-thin">
-                    {currentSkill.subdomains
-                      .filter((s) => s !== 'All')
-                      .map((sub) => (
-                        <label key={sub} className="flex items-center gap-2.5 cursor-pointer text-on-surface">
-                          <input
-                            type="checkbox"
-                            checked={sidebarSubdomains.includes(sub)}
-                            onChange={(e) => {
-                              if (e.target.checked) setSidebarSubdomains((prev) => [...prev, sub]);
-                              else setSidebarSubdomains((prev) => prev.filter((s) => s !== sub));
-                            }}
-                            className="rounded border-surface-container-high text-emerald-600 focus:ring-0"
-                          />
-                          <span>{sub}</span>
-                        </label>
-                      ))}
-                  </div>
-                </div>
-
-                {/* Back to all skills button */}
-                <div className="border-t border-surface-container-low pt-4">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedSkillId(null);
-                      setSelectedSubdomain('All');
-                    }}
-                    className="w-full py-2 px-3 rounded-xl border border-surface-container-high hover:bg-surface-container-low text-on-surface font-bold text-xs flex items-center justify-center gap-1.5 transition-colors"
-                  >
-                    <span className="material-symbols-outlined text-[15px]">arrow_back</span>
-                    <span>View All Practice Skills</span>
-                  </button>
-                </div>
-              </div>
+            <div className="bg-surface-container-lowest p-12 rounded-2xl border border-surface-container-low min-h-[260px] flex flex-col items-center justify-center gap-4">
+              <button
+                type="button"
+                onClick={() => { setSelectedSkillId(null); setSelectedSubdomain('All'); }}
+                className="py-2 px-4 rounded-xl border border-surface-container-high hover:bg-surface-container-low text-on-surface font-bold text-xs flex items-center justify-center gap-1.5 transition-colors"
+              >
+                <span className="material-symbols-outlined text-[15px]">arrow_back</span>
+                <span>View All Practice Skills</span>
+              </button>
             </div>
           </div>
         ) : (
@@ -863,72 +676,25 @@ export const CodingPracticePage: React.FC<CodingPracticePageProps> = ({
           /* VIEW B: PRACTICE SKILLS GRID & MOCK INTERVIEWS (Images 1 & 4)  */
           /* ============================================================== */
           <div className="space-y-8">
-            {/* Top AI-Powered Mock Interviews Section (Image 4) */}
-            <div className="bg-surface-container-lowest p-6 rounded-2xl border border-surface-container-low space-y-4">
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h2 className="text-xl font-black text-on-surface tracking-tight">AI-powered Mock Interviews</h2>
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400">
-                      No Mock Interview Credits Available
-                    </span>
-                  </div>
-                  <p className="text-xs text-on-surface-variant mt-1">
-                    Ace your next job interview by practicing with AI-powered mock interviews.{' '}
-                    <button
-                      type="button"
-                      onClick={() => onNavigate('interview-prep')}
-                      className="text-secondary font-bold hover:underline ml-1"
-                    >
-                      Know More
-                    </button>
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-1.5 self-end md:self-center">
-                  <span className="h-2 w-2 rounded-full bg-emerald-600" />
-                  <span className="h-2 w-2 rounded-full bg-surface-container-high" />
-                  <span className="h-2 w-2 rounded-full bg-surface-container-high" />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                {MOCK_INTERVIEWS.map((track) => (
-                  <div
-                    key={track.id}
-                    onClick={() => onNavigate('interview-prep')}
-                    className="p-4 rounded-xl border border-surface-container-low bg-surface-container-low/30 hover:border-secondary/40 hover:bg-surface-container-low transition-all cursor-pointer flex flex-col justify-between gap-4 group"
-                  >
-                    <div className="space-y-1.5">
-                      <h3 className="font-extrabold text-sm text-on-surface group-hover:text-secondary transition-colors">
-                        {track.title}
-                      </h3>
-                      <p className="text-[11px] text-on-surface-variant leading-relaxed line-clamp-3">
-                        {track.description}
-                      </p>
-                    </div>
-
-                    <div className="flex items-center justify-between pt-2 border-t border-surface-container-low/60 text-[11px] text-outline">
-                      <span className="flex items-center gap-1">
-                        <span className="material-symbols-outlined text-[14px]">schedule</span>
-                        <span>{track.duration}</span>
-                      </span>
-
-                      <span className="p-1 rounded bg-surface-container-high/40 text-outline">
-                        <span className="material-symbols-outlined text-[14px]">lock</span>
-                      </span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
+            {activeDatasetQuestion ? (
+              <DatasetQuestionView
+                question={activeDatasetQuestion}
+                onBack={() => setActiveDatasetQuestion(null)}
+                onSolved={(qid) => {
+                  setDirectoryQuestions((prev) =>
+                    prev.map((q) => (q.id === qid ? { ...q, solved: true } : q))
+                  );
+                  setActiveDatasetQuestion((prev) => (prev ? { ...prev, solved: true } : null));
+                }}
+              />
+            ) : (
+            <>
             {/* Practice Skills 11 Blocks Grid (Image 1) */}
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <h2 className="text-xl font-black text-on-surface tracking-tight">Practice Skills</h2>
-                  <p className="text-xs text-outline mt-0.5">Select any skill block below to explore curated challenges, test suites, and subdomains.</p>
+                  <h2 className="text-xl font-black text-on-surface tracking-tight">Learn Skills</h2>
+                  <p className="text-xs text-outline mt-0.5">Select any skill block below to explore the information and learn the skills</p>
                 </div>
                 <span className="text-xs font-semibold text-secondary">
                   {PRACTICE_SKILLS.length} Skill Tracks
@@ -937,8 +703,8 @@ export const CodingPracticePage: React.FC<CodingPracticePageProps> = ({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {PRACTICE_SKILLS.map((skill) => {
-                  const matchCount = CODING_PROBLEMS.filter(skill.filter).length;
-                  const solvedInSkill = CODING_PROBLEMS.filter(skill.filter).filter((p) => solvedIds.includes(p.id)).length;
+                  const matchCount = skillStats[skill.name]?.totalCount ?? 0;
+                  const solvedInSkill = skillStats[skill.name]?.solvedCount ?? 0;
                   return (
                     <div
                       key={skill.id}
@@ -968,7 +734,7 @@ export const CodingPracticePage: React.FC<CodingPracticePageProps> = ({
                             {skill.name}
                           </h3>
                           <p className="text-[11px] text-outline truncate max-w-[200px]">
-                            {matchCount} Challenges • {solvedInSkill} Solved
+                            Explore to learn
                           </p>
                         </div>
                       </div>
@@ -1014,7 +780,76 @@ export const CodingPracticePage: React.FC<CodingPracticePageProps> = ({
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-surface-container-low text-xs">
-                    {filteredProblems.map((p, idx) => {
+                    {directoryQuestions
+                      .filter(
+                        (dq) =>
+                          !searchQuery.trim() ||
+                          dq.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                          (dq.topic || '').toLowerCase().includes(searchQuery.toLowerCase())
+                      )
+                      .map((dq) => {
+                        const diffLabel =
+                          dq.difficulty === 'EASY'
+                            ? 'Easy'
+                            : dq.difficulty === 'MEDIUM'
+                            ? 'Medium'
+                            : 'Hard';
+                        const acceptance =
+                          dq.difficulty === 'EASY'
+                            ? '97.5%'
+                            : dq.difficulty === 'MEDIUM'
+                            ? '74.2%'
+                            : '48.1%';
+
+                        return (
+                          <tr
+                            key={dq.id}
+                            onClick={() => setActiveDatasetQuestion(dq)}
+                            className="hover:bg-surface-container-low/60 cursor-pointer transition-colors group"
+                          >
+                            <td className="py-3 px-4 text-center">
+                              {dq.solved ? (
+                                <span className="material-symbols-outlined text-emerald-600 text-base">
+                                  check_circle
+                                </span>
+                              ) : (
+                                <span className="text-outline/40 font-mono text-sm">—</span>
+                              )}
+                            </td>
+                            <td className="py-3 px-4 font-bold text-on-surface group-hover:text-emerald-600 transition-colors">
+                              {dq.externalQuestionId}. {dq.title}
+                            </td>
+                            <td className="py-3 px-4">
+                              <span
+                                className={`px-2 py-0.5 rounded text-[11px] font-bold ${
+                                  dq.difficulty === 'EASY'
+                                    ? 'bg-emerald-500/15 text-emerald-500'
+                                    : dq.difficulty === 'MEDIUM'
+                                    ? 'bg-amber-500/15 text-amber-500'
+                                    : 'bg-rose-500/15 text-rose-500'
+                                }`}
+                              >
+                                {diffLabel}
+                              </span>
+                            </td>
+                            <td className="py-3 px-4 text-outline font-mono">{acceptance}</td>
+                            <td className="py-3 px-4 text-outline">{dq.topic || 'Algorithms'}</td>
+                            <td className="py-3 px-4 text-center">
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setActiveDatasetQuestion(dq);
+                                }}
+                                className="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold"
+                              >
+                                Solve
+                              </button>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    {false && filteredProblems.map((p, idx) => {
                       const isSolved = solvedIds.includes(p.id);
                       const isAttempted = attemptedIds.includes(p.id);
                       const globalIdx = CODING_PROBLEMS.findIndex((orig) => orig.id === p.id);
@@ -1086,6 +921,8 @@ export const CodingPracticePage: React.FC<CodingPracticePageProps> = ({
                 </table>
               </div>
             </div>
+            </>
+            )}
           </div>
         )}
       </div>

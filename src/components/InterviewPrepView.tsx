@@ -215,6 +215,59 @@ export const InterviewPrepView: React.FC<InterviewPrepViewProps> = ({ profile })
 
   return (
     <div className="w-full space-y-16 py-4 animate-in fade-in duration-300">
+      {/* AI-Powered Mock Interviews Section */}
+      <div className="bg-surface-container-lowest p-6 rounded-2xl border border-surface-container-low space-y-4">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
+          <div>
+            <div className="flex items-center gap-2">
+              <h2 className="text-xl font-black text-on-surface tracking-tight">AI-powered Mock Interviews</h2>
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                No Mock Interview Credits Available
+              </span>
+            </div>
+            <p className="text-xs text-on-surface-variant mt-1">
+              Ace your next job interview by practicing with AI-powered mock interviews.
+            </p>
+          </div>
+          <div className="flex items-center gap-1.5 self-end md:self-center">
+            <span className="h-2 w-2 rounded-full bg-emerald-600" />
+            <span className="h-2 w-2 rounded-full bg-surface-container-high" />
+            <span className="h-2 w-2 rounded-full bg-surface-container-high" />
+          </div>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {[
+            { id: 'tech', title: 'Technical Screen', description: 'Practice a recruiter screening to identify gaps in CS fundamentals, role fit, and interview readiness.', duration: '30 mins' },
+            { id: 'coding', title: 'Coding', description: 'Solve algorithmic and data structure problems designed to test your problem-solving skills.', duration: '60 mins' },
+            { id: 'sysdesign', title: 'System Design', description: 'Improve your ability to design scalable systems and clearly justify architectural decisions.', duration: '60 mins' },
+            { id: 'aifluency', title: 'AI Fluency', description: 'Demonstrate your ability to build with AI and use AI tools to solve problems and improve your workflow.', duration: '30 mins' },
+          ].map((track) => (
+            <div
+              key={track.id}
+              className="p-4 rounded-xl border border-surface-container-low bg-surface-container-low/30 hover:border-secondary/40 hover:bg-surface-container-low transition-all cursor-pointer flex flex-col justify-between gap-4 group"
+            >
+              <div className="space-y-1.5">
+                <h3 className="font-extrabold text-sm text-on-surface group-hover:text-secondary transition-colors">
+                  {track.title}
+                </h3>
+                <p className="text-[11px] text-on-surface-variant leading-relaxed line-clamp-3">
+                  {track.description}
+                </p>
+              </div>
+              <div className="flex items-center justify-between pt-2 border-t border-surface-container-low/60 text-[11px] text-outline">
+                <span className="flex items-center gap-1">
+                  <span className="material-symbols-outlined text-[14px]">schedule</span>
+                  <span>{track.duration}</span>
+                </span>
+                <span className="p-1 rounded bg-surface-container-high/40 text-outline">
+                  <span className="material-symbols-outlined text-[14px]">lock</span>
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
       {/* =========================================================================
           SECTION 1: HERO SECTION (Reference: Image 1)
           ========================================================================= */}

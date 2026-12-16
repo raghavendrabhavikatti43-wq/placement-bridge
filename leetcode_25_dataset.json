@@ -1,0 +1,435 @@
+[
+  {
+    "id": 1,
+    "title": "Two Sum",
+    "difficulty": "Easy",
+    "topics": "Array, Hash Table",
+    "description": "Given an integer array and a target value, return the two distinct indices whose values add up to the target. Exactly one valid pair is guaranteed.",
+    "constraints": "2 <= nums.size() <= 10^4; values and target fit in signed 32-bit integers.",
+    "sampleInput": "nums = [2,7,11,15], target = 9",
+    "sampleOutput": "[0,1]",
+    "boilerplate": "class Solution {\npublic:\n    vector<int> twoSum(vector<int>& nums, int target) {\n        // Write your solution here\n    }\n};",
+    "solution": "class Solution {\npublic:\n    vector<int> twoSum(vector<int>& nums, int target) {\n        unordered_map<int,int> seen;\n        for (int i = 0; i < (int)nums.size(); ++i) {\n            int need = target - nums[i];\n            if (seen.count(need)) return {seen[need], i};\n            seen[nums[i]] = i;\n        }\n        return {};\n    }\n};",
+    "testCases": [
+      { "input": "[2,7,11,15], 9", "expectedOutput": "[0,1]" },
+      { "input": "[3,2,4], 6", "expectedOutput": "[1,2]" },
+      { "input": "[3,3], 6", "expectedOutput": "[0,1]" },
+      { "input": "[-1,5,8], 4", "expectedOutput": "[0,1]" }
+    ]
+  },
+  {
+    "id": 2,
+    "title": "Add Two Numbers",
+    "difficulty": "Medium",
+    "topics": "Linked List, Math",
+    "description": "Two non-empty linked lists store non-negative integers in reverse digit order. Add the represented numbers and return the sum in the same linked-list format.",
+    "constraints": "Each list has at least one node; digits are from 0 to 9.",
+    "sampleInput": "l1 = [2,4,3], l2 = [5,6,4]",
+    "sampleOutput": "[7,0,8]",
+    "boilerplate": "class Solution {\npublic:\n    ListNode* addTwoNumbers(ListNode* l1, ListNode* l2) {\n        // Write your solution here\n    }\n};",
+    "solution": "class Solution {\npublic:\n    ListNode* addTwoNumbers(ListNode* l1, ListNode* l2) {\n        ListNode dummy(0), *tail = &dummy;\n        int carry = 0;\n        while (l1 || l2 || carry) {\n            int sum = carry;\n            if (l1) { sum += l1->val; l1 = l1->next; }\n            if (l2) { sum += l2->val; l2 = l2->next; }\n            carry = sum / 10;\n            tail->next = new ListNode(sum % 10);\n            tail = tail->next;\n        }\n        return dummy.next;\n    }\n};",
+    "testCases": [
+      { "input": "[2,4,3], [5,6,4]", "expectedOutput": "[7,0,8]" },
+      { "input": "[0], [0]", "expectedOutput": "[0]" },
+      { "input": "[9,9,9], [1]", "expectedOutput": "[0,0,0,1]" }
+    ]
+  },
+  {
+    "id": 3,
+    "title": "Longest Substring Without Repeating Characters",
+    "difficulty": "Medium",
+    "topics": "String, Sliding Window, Hash Table",
+    "description": "Given a string, find the length of its longest contiguous substring in which no character appears more than once.",
+    "constraints": "0 <= s.length() <= 5 * 10^4.",
+    "sampleInput": "s = \"abcabcbb\"",
+    "sampleOutput": "3",
+    "boilerplate": "class Solution {\npublic:\n    int lengthOfLongestSubstring(string s) {\n        // Write your solution here\n    }\n};",
+    "solution": "class Solution {\npublic:\n    int lengthOfLongestSubstring(string s) {\n        vector<int> last(256, -1);\n        int left = 0, best = 0;\n        for (int right = 0; right < (int)s.size(); ++right) {\n            unsigned char c = s[right];\n            left = max(left, last[c] + 1);\n            last[c] = right;\n            best = max(best, right - left + 1);\n        }\n        return best;\n    }\n};",
+    "testCases": [
+      { "input": "\"abcabcbb\"", "expectedOutput": "3" },
+      { "input": "\"bbbbb\"", "expectedOutput": "1" },
+      { "input": "\"pwwkew\"", "expectedOutput": "3" },
+      { "input": "\"\"", "expectedOutput": "0" }
+    ]
+  },
+  {
+    "id": 4,
+    "title": "Median of Two Sorted Arrays",
+    "difficulty": "Hard",
+    "topics": "Array, Binary Search",
+    "description": "Given two individually sorted arrays, return the median of the combined sorted data without explicitly merging the arrays.",
+    "constraints": "At least one array is non-empty; both arrays are sorted in non-decreasing order.",
+    "sampleInput": "nums1 = [1,3], nums2 = [2]",
+    "sampleOutput": "2.0",
+    "boilerplate": "class Solution {\npublic:\n    double findMedianSortedArrays(vector<int>& a, vector<int>& b) {\n        // Write your solution here\n    }\n};",
+    "solution": "class Solution {\npublic:\n    double findMedianSortedArrays(vector<int>& a, vector<int>& b) {\n        if (a.size() > b.size()) return findMedianSortedArrays(b, a);\n        int m=a.size(), n=b.size(), lo=0, hi=m;\n        while (lo<=hi) {\n            int i=(lo+hi)/2, j=(m+n+1)/2-i;\n            int al = (i==0 ? INT_MIN : a[i-1]);\n            int ar = (i==m ? INT_MAX : a[i]);\n            int bl = (j==0 ? INT_MIN : b[j-1]);\n            int br = (j==n ? INT_MAX : b[j]);\n            if (al<=br && bl<=ar) {\n                if ((m+n)%2) return max(al,bl);\n                return (max(al,bl)+(double)min(ar,br))/2.0;\n            }\n            if (al>br) hi=i-1; else lo=i+1;\n        }\n        return 0.0;\n    }\n};",
+    "testCases": [
+      { "input": "[1,3], [2]", "expectedOutput": "2.0" },
+      { "input": "[1,2], [3,4]", "expectedOutput": "2.5" },
+      { "input": "[], [5]", "expectedOutput": "5.0" }
+    ]
+  },
+  {
+    "id": 5,
+    "title": "Longest Palindromic Substring",
+    "difficulty": "Medium",
+    "topics": "String, Two Pointers",
+    "description": "Given a string, return any longest contiguous substring that reads identically from left to right and right to left.",
+    "constraints": "1 <= s.length() <= 1000.",
+    "sampleInput": "s = \"babad\"",
+    "sampleOutput": "\"bab\"",
+    "boilerplate": "class Solution {\npublic:\n    string longestPalindrome(string s) {\n        // Write your solution here\n    }\n};",
+    "solution": "class Solution {\npublic:\n    string longestPalindrome(string s) {\n        int start=0, best=0, n=s.size();\n        auto expand = [&](int l, int r) {\n            while (l>=0 && r<n && s[l]==s[r]) { --l; ++r; }\n            if (r-l-1 > best) { best=r-l-1; start=l+1; }\n        };\n        for (int i=0;i<n;++i) { expand(i,i); expand(i,i+1); }\n        return s.substr(start,best);\n    }\n};",
+    "testCases": [
+      { "input": "\"babad\"", "expectedOutput": "\"bab\"" },
+      { "input": "\"cbbd\"", "expectedOutput": "\"bb\"" },
+      { "input": "\"a\"", "expectedOutput": "\"a\"" },
+      { "input": "\"racecar\"", "expectedOutput": "\"racecar\"" }
+    ]
+  },
+  {
+    "id": 6,
+    "title": "Zigzag Conversion",
+    "difficulty": "Medium",
+    "topics": "String",
+    "description": "Write a string in a zigzag pattern across a requested number of rows, then read the rows from top to bottom.",
+    "constraints": "1 <= s.length() <= 1000; numRows >= 1.",
+    "sampleInput": "s = \"PAYPALISHIRING\", numRows = 3",
+    "sampleOutput": "\"PAHNAPLSIIGYIR\"",
+    "boilerplate": "class Solution {\npublic:\n    string convert(string s, int numRows) {\n        // Write your solution here\n    }\n};",
+    "solution": "class Solution {\npublic:\n    string convert(string s, int numRows) {\n        if (numRows==1 || numRows >= (int)s.size()) return s;\n        vector<string> rows(min(numRows,(int)s.size()));\n        int r=0, dir=1;\n        for (char c:s) {\n            rows[r]+=c;\n            if (r==0) dir=1;\n            else if (r==numRows-1) dir=-1;\n            r+=dir;\n        }\n        string ans;\n        for (auto &row:rows) ans+=row;\n        return ans;\n    }\n};",
+    "testCases": [
+      { "input": "\"PAYPALISHIRING\", 3", "expectedOutput": "\"PAHNAPLSIIGYIR\"" },
+      { "input": "\"ABC\", 1", "expectedOutput": "\"ABC\"" },
+      { "input": "\"PAYPALISHIRING\", 4", "expectedOutput": "\"PINALSIGYAHRPI\"" },
+      { "input": "\"AB\", 3", "expectedOutput": "\"AB\"" }
+    ]
+  },
+  {
+    "id": 7,
+    "title": "Reverse Integer",
+    "difficulty": "Medium",
+    "topics": "Math",
+    "description": "Reverse the decimal digits of a signed 32-bit integer. If the reversed value is outside the signed 32-bit range, return zero.",
+    "constraints": "-2^31 <= x <= 2^31-1.",
+    "sampleInput": "x = -123",
+    "sampleOutput": "-321",
+    "boilerplate": "class Solution {\npublic:\n    int reverse(int x) {\n        // Write your solution here\n    }\n};",
+    "solution": "class Solution {\npublic:\n    int reverse(int x) {\n        long long ans=0;\n        while (x!=0) {\n            int d=x%10; x/=10;\n            ans=ans*10+d;\n            if (ans<INT_MIN || ans>INT_MAX) return 0;\n        }\n        return (int)ans;\n    }\n};",
+    "testCases": [
+      { "input": "-123", "expectedOutput": "-321" },
+      { "input": "120", "expectedOutput": "21" },
+      { "input": "1534236469", "expectedOutput": "0" }
+    ]
+  },
+  {
+    "id": 8,
+    "title": "String to Integer (atoi)",
+    "difficulty": "Medium",
+    "topics": "String, Parsing",
+    "description": "Convert a string to a 32-bit signed integer. Ignore leading spaces, read an optional sign and consecutive digits, stop at the first non-digit, and clamp overflow.",
+    "constraints": "Input may contain spaces, signs, digits and other characters.",
+    "sampleInput": "s = \"   -42abc\"",
+    "sampleOutput": "-42",
+    "boilerplate": "class Solution {\npublic:\n    int myAtoi(string s) {\n        // Write your solution here\n    }\n};",
+    "solution": "class Solution {\npublic:\n    int myAtoi(string s) {\n        int i=0,n=s.size(),sign=1;\n        while (i<n && s[i]==' ') ++i;\n        if (i<n && (s[i]=='+' || s[i]=='-')) {\n            if (s[i++]=='-') sign=-1;\n        }\n        long long val=0;\n        while (i<n && isdigit((unsigned char)s[i])) {\n            val=val*10+(s[i++]-'0');\n            long long x=val*sign;\n            if (x>INT_MAX) return INT_MAX;\n            if (x<INT_MIN) return INT_MIN;\n        }\n        return (int)(val*sign);\n    }\n};",
+    "testCases": [
+      { "input": "\"   -42abc\"", "expectedOutput": "-42" },
+      { "input": "\"42\"", "expectedOutput": "42" },
+      { "input": "\"words 987\"", "expectedOutput": "0" },
+      { "input": "\"-91283472332\"", "expectedOutput": "-2147483648" }
+    ]
+  },
+  {
+    "id": 9,
+    "title": "Palindrome Number",
+    "difficulty": "Easy",
+    "topics": "Math",
+    "description": "Determine whether an integer reads the same forward and backward in decimal notation. Negative values are not palindromes.",
+    "constraints": "-2^31 <= x <= 2^31-1.",
+    "sampleInput": "x = 121",
+    "sampleOutput": "true",
+    "boilerplate": "class Solution {\npublic:\n    bool isPalindrome(int x) {\n        // Write your solution here\n    }\n};",
+    "solution": "class Solution {\npublic:\n    bool isPalindrome(int x) {\n        if (x<0 || (x%10==0 && x!=0)) return false;\n        int rev=0;\n        while (x>rev) { rev=rev*10+x%10; x/=10; }\n        return x==rev || x==rev/10;\n    }\n};",
+    "testCases": [
+      { "input": "121", "expectedOutput": "true" },
+      { "input": "-121", "expectedOutput": "false" },
+      { "input": "10", "expectedOutput": "false" }
+    ]
+  },
+  {
+    "id": 10,
+    "title": "Regular Expression Matching",
+    "difficulty": "Hard",
+    "topics": "String, Dynamic Programming",
+    "description": "Given a text and a pattern containing '.' and '*', decide whether the entire text matches the pattern. A dot matches one character; a star repeats the preceding pattern element zero or more times.",
+    "constraints": "Matching must cover the entire text and entire pattern. The pattern is assumed valid.",
+    "sampleInput": "s = \"aa\", p = \"a*\"",
+    "sampleOutput": "true",
+    "boilerplate": "class Solution {\npublic:\n    bool isMatch(string s, string p) {\n        // Write your solution here\n    }\n};",
+    "solution": "class Solution {\npublic:\n    bool isMatch(string s, string p) {\n        int m=s.size(), n=p.size();\n        vector<vector<char>> dp(m+1, vector<char>(n+1,false));\n        dp[0][0]=true;\n        for (int j=2;j<=n;++j)\n            if (p[j-1]=='*') dp[0][j]=dp[0][j-2];\n        for (int i=1;i<=m;++i) for (int j=1;j<=n;++j) {\n            if (p[j-1]=='.' || p[j-1]==s[i-1]) dp[i][j]=dp[i-1][j-1];\n            else if (p[j-1]=='*') {\n                dp[i][j]=dp[i][j-2];\n                char prev=p[j-2];\n                if (prev=='.' || prev==s[i-1]) dp[i][j]=dp[i][j] || dp[i-1][j];\n            }\n        }\n        return dp[m][n];\n    }\n};",
+    "testCases": [
+      { "input": "\"aa\", \"a*\"", "expectedOutput": "true" },
+      { "input": "\"aa\", \"a\"", "expectedOutput": "false" },
+      { "input": "\"ab\", \".*\"", "expectedOutput": "true" }
+    ]
+  },
+  {
+    "id": 11,
+    "title": "Container With Most Water",
+    "difficulty": "Medium",
+    "topics": "Array, Two Pointers, Greedy",
+    "description": "Given vertical line heights at consecutive positions, choose two lines that form a container holding the greatest possible amount of water.",
+    "constraints": "2 <= height.size() <= 10^5; heights are non-negative.",
+    "sampleInput": "height = [1,8,6,2,5,4,8,3,7]",
+    "sampleOutput": "49",
+    "boilerplate": "class Solution {\npublic:\n    int maxArea(vector<int>& height) {\n        // Write your solution here\n    }\n};",
+    "solution": "class Solution {\npublic:\n    int maxArea(vector<int>& h) {\n        int l=0,r=h.size()-1,ans=0;\n        while (l<r) {\n            ans=max(ans,(r-l)*min(h[l],h[r]));\n            if (h[l]<h[r]) ++l; else --r;\n        }\n        return ans;\n    }\n};",
+    "testCases": [
+      { "input": "[1,8,6,2,5,4,8,3,7]", "expectedOutput": "49" },
+      { "input": "[1,1]", "expectedOutput": "1" },
+      { "input": "[4,3,2,1,4]", "expectedOutput": "16" },
+      { "input": "[1,2,1]", "expectedOutput": "2" }
+    ]
+  },
+  {
+    "id": 12,
+    "title": "Integer to Roman",
+    "difficulty": "Medium",
+    "topics": "String, Math",
+    "description": "Convert a positive integer into its Roman numeral representation using the standard subtractive forms such as IV, IX, XL, XC, CD and CM.",
+    "constraints": "1 <= num <= 3999.",
+    "sampleInput": "num = 1994",
+    "sampleOutput": "\"MCMXCIV\"",
+    "boilerplate": "class Solution {\npublic:\n    string intToRoman(int num) {\n        // Write your solution here\n    }\n};",
+    "solution": "class Solution {\npublic:\n    string intToRoman(int num) {\n        vector<pair<int,string>> v={{1000,\"M\"},{900,\"CM\"},{500,\"D\"},{400,\"CD\"},{100,\"C\"},{90,\"XC\"},{50,\"L\"},{40,\"XL\"},{10,\"X\"},{9,\"IX\"},{5,\"V\"},{4,\"IV\"},{1,\"I\"}};\n        string ans;\n        for (auto &p:v) while (num>=p.first) { ans+=p.second; num-=p.first; }\n        return ans;\n    }\n};",
+    "testCases": [
+      { "input": "1994", "expectedOutput": "\"MCMXCIV\"" },
+      { "input": "3", "expectedOutput": "\"III\"" },
+      { "input": "58", "expectedOutput": "\"LVIII\"" },
+      { "input": "3999", "expectedOutput": "\"MMMCMXCIX\"" }
+    ]
+  },
+  {
+    "id": 13,
+    "title": "Roman to Integer",
+    "difficulty": "Easy",
+    "topics": "String, Hash Table",
+    "description": "Convert a valid Roman numeral into its integer value. A smaller symbol placed before a larger symbol is subtracted; otherwise, symbol values are added.",
+    "constraints": "Input is a valid Roman numeral representing a value from 1 to 3999.",
+    "sampleInput": "s = \"MCMXCIV\"",
+    "sampleOutput": "1994",
+    "boilerplate": "class Solution {\npublic:\n    int romanToInt(string s) {\n        // Write your solution here\n    }\n};",
+    "solution": "class Solution {\npublic:\n    int romanToInt(string s) {\n        unordered_map<char,int> val={{'I',1},{'V',5},{'X',10},{'L',50},{'C',100},{'D',500},{'M',1000}};\n        int ans=0;\n        for (int i=0;i<(int)s.size();++i) {\n            if (i+1<(int)s.size() && val[s[i]]<val[s[i+1]]) ans-=val[s[i]];\n            else ans+=val[s[i]];\n        }\n        return ans;\n    }\n};",
+    "testCases": [
+      { "input": "\"MCMXCIV\"", "expectedOutput": "1994" },
+      { "input": "\"III\"", "expectedOutput": "3" },
+      { "input": "\"LVIII\"", "expectedOutput": "58" }
+    ]
+  },
+  {
+    "id": 14,
+    "title": "Longest Common Prefix",
+    "difficulty": "Easy",
+    "topics": "String",
+    "description": "Given a list of strings, return the longest prefix that appears at the beginning of every string. Return an empty string if no prefix is shared.",
+    "constraints": "1 <= strs.size() <= 200; strings contain lowercase English letters.",
+    "sampleInput": "strs = [\"flower\",\"flow\",\"flight\"]",
+    "sampleOutput": "\"fl\"",
+    "boilerplate": "class Solution {\npublic:\n    string longestCommonPrefix(vector<string>& strs) {\n        // Write your solution here\n    }\n};",
+    "solution": "class Solution {\npublic:\n    string longestCommonPrefix(vector<string>& strs) {\n        if (strs.empty()) return \"\";\n        for (int i=0;i<(int)strs[0].size();++i) {\n            char c=strs[0][i];\n            for (int j=1;j<(int)strs.size();++j)\n                if (i>=(int)strs[j].size() || strs[j][i]!=c)\n                    return strs[0].substr(0,i);\n        }\n        return strs[0];\n    }\n};",
+    "testCases": [
+      { "input": "[\"flower\",\"flow\",\"flight\"]", "expectedOutput": "\"fl\"" },
+      { "input": "[\"dog\",\"racecar\",\"car\"]", "expectedOutput": "\"\"" },
+      { "input": "[\"alone\"]", "expectedOutput": "\"alone\"" }
+    ]
+  },
+  {
+    "id": 15,
+    "title": "3Sum",
+    "difficulty": "Medium",
+    "topics": "Array, Sorting, Two Pointers",
+    "description": "Return all unique triplets of distinct array positions whose values sum to zero. The output must not contain duplicate triplets.",
+    "constraints": "3 <= nums.size() <= 3000.",
+    "sampleInput": "nums = [-1,0,1,2,-1,-4]",
+    "sampleOutput": "[[-1,-1,2],[-1,0,1]]",
+    "boilerplate": "class Solution {\npublic:\n    vector<vector<int>> threeSum(vector<int>& nums) {\n        // Write your solution here\n    }\n};",
+    "solution": "class Solution {\npublic:\n    vector<vector<int>> threeSum(vector<int>& a) {\n        sort(a.begin(),a.end());\n        vector<vector<int>> ans;\n        for (int i=0;i<(int)a.size();++i) {\n            if (i && a[i]==a[i-1]) continue;\n            int l=i+1,r=a.size()-1;\n            while (l<r) {\n                long long s=(long long)a[i]+a[l]+a[r];\n                if (s<0) ++l;\n                else if (s>0) --r;\n                else {\n                    ans.push_back({a[i],a[l],a[r]});\n                    int x=a[l],y=a[r];\n                    while (l<r && a[l]==x) ++l;\n                    while (l<r && a[r]==y) --r;\n                }\n            }\n        }\n        return ans;\n    }\n};",
+    "testCases": [
+      { "input": "[-1,0,1,2,-1,-4]", "expectedOutput": "[[-1,-1,2],[-1,0,1]]" },
+      { "input": "[0,1,1]", "expectedOutput": "[]" },
+      { "input": "[0,0,0]", "expectedOutput": "[[0,0,0]]" }
+    ]
+  },
+  {
+    "id": 16,
+    "title": "3Sum Closest",
+    "difficulty": "Medium",
+    "topics": "Array, Sorting, Two Pointers",
+    "description": "Choose three values from the array whose sum is closest to a given target, and return that sum. The closest result is unique.",
+    "constraints": "At least three values are provided.",
+    "sampleInput": "nums = [-1,2,1,-4], target = 1",
+    "sampleOutput": "2",
+    "boilerplate": "class Solution {\npublic:\n    int threeSumClosest(vector<int>& nums, int target) {\n        // Write your solution here\n    }\n};",
+    "solution": "class Solution {\npublic:\n    int threeSumClosest(vector<int>& a, int target) {\n        sort(a.begin(),a.end());\n        int best=a[0]+a[1]+a[2];\n        for (int i=0;i+2<(int)a.size();++i) {\n            int l=i+1,r=a.size()-1;\n            while (l<r) {\n                int s=a[i]+a[l]+a[r];\n                if (abs(s-target)<abs(best-target)) best=s;\n                if (s<target) ++l;\n                else if (s>target) --r;\n                else return s;\n            }\n        }\n        return best;\n    }\n};",
+    "testCases": [
+      { "input": "[-1,2,1,-4], 1", "expectedOutput": "2" },
+      { "input": "[0,0,0], 1", "expectedOutput": "0" },
+      { "input": "[1,1,1,0], -100", "expectedOutput": "2" }
+    ]
+  },
+  {
+    "id": 17,
+    "title": "Letter Combinations of a Phone Number",
+    "difficulty": "Medium",
+    "topics": "String, Backtracking",
+    "description": "Given a string of digits from 2 through 9, generate every possible letter string represented by the phone keypad mapping. Return an empty list for empty input.",
+    "constraints": "0 <= digits.length() <= 4; digits contain only 2 through 9.",
+    "sampleInput": "digits = \"23\"",
+    "sampleOutput": "[\"ad\",\"ae\",\"af\",\"bd\",\"be\",\"bf\",\"cd\",\"ce\",\"cf\"]",
+    "boilerplate": "class Solution {\npublic:\n    vector<string> letterCombinations(string digits) {\n        // Write your solution here\n    }\n};",
+    "solution": "class Solution {\npublic:\n    vector<string> letterCombinations(string digits) {\n        if (digits.empty()) return {};\n        vector<string> mp={\"\",\"\",\"abc\",\"def\",\"ghi\",\"jkl\",\"mno\",\"pqrs\",\"tuv\",\"wxyz\"};\n        vector<string> ans; string cur;\n        function<void(int)> dfs = [&](int i) {\n            if (i==(int)digits.size()) { ans.push_back(cur); return; }\n            for (char c:mp[digits[i]-'0']) {\n                cur.push_back(c); dfs(i+1); cur.pop_back();\n            }\n        };\n        dfs(0); return ans;\n    }\n};",
+    "testCases": [
+      { "input": "\"23\"", "expectedOutput": "[\"ad\",\"ae\",\"af\",\"bd\",\"be\",\"bf\",\"cd\",\"ce\",\"cf\"]" },
+      { "input": "\"\"", "expectedOutput": "[]" },
+      { "input": "\"2\"", "expectedOutput": "[\"a\",\"b\",\"c\"]" }
+    ]
+  },
+  {
+    "id": 18,
+    "title": "4Sum",
+    "difficulty": "Medium",
+    "topics": "Array, Sorting, Two Pointers",
+    "description": "Return every unique quadruplet of values from four distinct positions whose sum equals the target.",
+    "constraints": "1 <= nums.size() <= 200; use a wide integer type for sum calculations.",
+    "sampleInput": "nums = [1,0,-1,0,-2,2], target = 0",
+    "sampleOutput": "[[-2,-1,1,2],[-2,0,0,2],[-1,0,0,1]]",
+    "boilerplate": "class Solution {\npublic:\n    vector<vector<int>> fourSum(vector<int>& nums, int target) {\n        // Write your solution here\n    }\n};",
+    "solution": "class Solution {\npublic:\n    vector<vector<int>> fourSum(vector<int>& a, int target) {\n        sort(a.begin(),a.end());\n        vector<vector<int>> ans; int n=a.size();\n        for (int i=0;i<n-3;++i) {\n            if (i && a[i]==a[i-1]) continue;\n            for (int j=i+1;j<n-2;++j) {\n                if (j>i+1 && a[j]==a[j-1]) continue;\n                int l=j+1,r=n-1;\n                while (l<r) {\n                    long long s=(long long)a[i]+a[j]+a[l]+a[r];\n                    if (s<target) ++l;\n                    else if (s>target) --r;\n                    else {\n                        ans.push_back({a[i],a[j],a[l],a[r]});\n                        int x=a[l],y=a[r];\n                        while (l<r && a[l]==x) ++l;\n                        while (l<r && a[r]==y) --r;\n                    }\n                }\n            }\n        }\n        return ans;\n    }\n};",
+    "testCases": [
+      { "input": "[1,0,-1,0,-2,2], 0", "expectedOutput": "[[-2,-1,1,2],[-2,0,0,2],[-1,0,0,1]]" },
+      { "input": "[2,2,2,2,2], 8", "expectedOutput": "[[2,2,2,2]]" },
+      { "input": "[0,0,0,0], 1", "expectedOutput": "[]" }
+    ]
+  },
+  {
+    "id": 19,
+    "title": "Remove Nth Node From End of List",
+    "difficulty": "Medium",
+    "topics": "Linked List, Two Pointers",
+    "description": "Remove the node that is n positions from the end of a singly linked list and return the updated head.",
+    "constraints": "The list length is at least n.",
+    "sampleInput": "head = [1,2,3,4,5], n = 2",
+    "sampleOutput": "[1,2,3,5]",
+    "boilerplate": "class Solution {\npublic:\n    ListNode* removeNthFromEnd(ListNode* head, int n) {\n        // Write your solution here\n    }\n};",
+    "solution": "class Solution {\npublic:\n    ListNode* removeNthFromEnd(ListNode* head, int n) {\n        ListNode dummy(0); dummy.next=head;\n        ListNode *fast=&dummy, *slow=&dummy;\n        for (int i=0;i<n;++i) fast=fast->next;\n        while (fast->next) { fast=fast->next; slow=slow->next; }\n        ListNode* del=slow->next;\n        slow->next=del->next;\n        delete del;\n        return dummy.next;\n    }\n};",
+    "testCases": [
+      { "input": "[1,2,3,4,5], 2", "expectedOutput": "[1,2,3,5]" },
+      { "input": "[1], 1", "expectedOutput": "[]" },
+      { "input": "[1,2], 1", "expectedOutput": "[1]" }
+    ]
+  },
+  {
+    "id": 20,
+    "title": "Valid Parentheses",
+    "difficulty": "Easy",
+    "topics": "String, Stack",
+    "description": "Given a string containing only bracket characters, determine whether every opening bracket is closed by the correct type in the correct order.",
+    "constraints": "0 <= s.length() <= 10^4.",
+    "sampleInput": "s = \"()[]{}\"",
+    "sampleOutput": "true",
+    "boilerplate": "class Solution {\npublic:\n    bool isValid(string s) {\n        // Write your solution here\n    }\n};",
+    "solution": "class Solution {\npublic:\n    bool isValid(string s) {\n        stack<char> st;\n        for (char c:s) {\n            if (c=='(' || c=='[' || c=='{') st.push(c);\n            else {\n                if (st.empty()) return false;\n                char t=st.top(); st.pop();\n                if ((c==')' && t!='(') || (c==']' && t!='[') || (c=='}' && t!='{')) return false;\n            }\n        }\n        return st.empty();\n    }\n};",
+    "testCases": [
+      { "input": "\"()[]{}\"", "expectedOutput": "true" },
+      { "input": "\"()\"", "expectedOutput": "true" },
+      { "input": "\"(]\"", "expectedOutput": "false" },
+      { "input": "\"([)]\"", "expectedOutput": "false" }
+    ]
+  },
+  {
+    "id": 21,
+    "title": "Merge Two Sorted Lists",
+    "difficulty": "Easy",
+    "topics": "Linked List, Recursion",
+    "description": "Given the heads of two sorted linked lists, combine their nodes into one sorted linked list and return its head.",
+    "constraints": "Both lists may be empty; values are sorted in non-decreasing order.",
+    "sampleInput": "list1 = [1,2,4], list2 = [1,3,4]",
+    "sampleOutput": "[1,1,2,3,4,4]",
+    "boilerplate": "class Solution {\npublic:\n    ListNode* mergeTwoLists(ListNode* list1, ListNode* list2) {\n        // Write your solution here\n    }\n};",
+    "solution": "class Solution {\npublic:\n    ListNode* mergeTwoLists(ListNode* a, ListNode* b) {\n        ListNode dummy(0), *tail=&dummy;\n        while (a && b) {\n            if (a->val<=b->val) { tail->next=a; a=a->next; }\n            else { tail->next=b; b=b->next; }\n            tail=tail->next;\n        }\n        tail->next=a ? a : b;\n        return dummy.next;\n    }\n};",
+    "testCases": [
+      { "input": "[1,2,4], [1,3,4]", "expectedOutput": "[1,1,2,3,4,4]" },
+      { "input": "[], []", "expectedOutput": "[]" },
+      { "input": "[], [0]", "expectedOutput": "[0]" }
+    ]
+  },
+  {
+    "id": 22,
+    "title": "Generate Parentheses",
+    "difficulty": "Medium",
+    "topics": "String, Backtracking",
+    "description": "Generate all strings containing n pairs of parentheses that are correctly balanced and properly nested.",
+    "constraints": "1 <= n <= 8.",
+    "sampleInput": "n = 3",
+    "sampleOutput": "[\"((()))\",\"(()())\",\"(())()\",\"()(())\",\"()()()\"]",
+    "boilerplate": "class Solution {\npublic:\n    vector<string> generateParenthesis(int n) {\n        // Write your solution here\n    }\n};",
+    "solution": "class Solution {\npublic:\n    vector<string> generateParenthesis(int n) {\n        vector<string> ans; string cur;\n        function<void(int,int)> dfs = [&](int open,int close) {\n            if ((int)cur.size()==2*n) { ans.push_back(cur); return; }\n            if (open<n) { cur+='('; dfs(open+1,close); cur.pop_back(); }\n            if (close<open) { cur+=')'; dfs(open,close+1); cur.pop_back(); }\n        };\n        dfs(0,0); return ans;\n    }\n};",
+    "testCases": [
+      { "input": "3", "expectedOutput": "[\"((()))\",\"(()())\",\"(())()\",\"()(())\",\"()()()\"]" },
+      { "input": "1", "expectedOutput": "[\"()\"]" },
+      { "input": "2", "expectedOutput": "[\"(())\",\"()()\"]" }
+    ]
+  },
+  {
+    "id": 23,
+    "title": "Merge k Sorted Lists",
+    "difficulty": "Hard",
+    "topics": "Linked List, Heap, Divide and Conquer",
+    "description": "Given an array of k sorted linked-list heads, merge all nodes into one sorted linked list.",
+    "constraints": "0 <= k <= 10^4; total number of nodes is bounded by the platform.",
+    "sampleInput": "lists = [[1,4,5],[1,3,4],[2,6]]",
+    "sampleOutput": "[1,1,2,3,4,4,5,6]",
+    "boilerplate": "class Solution {\npublic:\n    ListNode* mergeKLists(vector<ListNode*>& lists) {\n        // Write your solution here\n    }\n};",
+    "solution": "class Solution {\n    struct Cmp {\n        bool operator()(ListNode* a, ListNode* b) const { return a->val > b->val; }\n    };\npublic:\n    ListNode* mergeKLists(vector<ListNode*>& lists) {\n        priority_queue<ListNode*,vector<ListNode*>,Cmp> pq;\n        for (auto p:lists) if (p) pq.push(p);\n        ListNode dummy(0), *tail=&dummy;\n        while (!pq.empty()) {\n            auto node=pq.top(); pq.pop();\n            tail->next=node; tail=node;\n            if (node->next) pq.push(node->next);\n        }\n        tail->next=nullptr;\n        return dummy.next;\n    }\n};",
+    "testCases": [
+      { "input": "[[1,4,5],[1,3,4],[2,6]]", "expectedOutput": "[1,1,2,3,4,4,5,6]" },
+      { "input": "[]", "expectedOutput": "[]" },
+      { "input": "[[]]", "expectedOutput": "[]" }
+    ]
+  },
+  {
+    "id": 24,
+    "title": "Swap Nodes in Pairs",
+    "difficulty": "Medium",
+    "topics": "Linked List, Recursion",
+    "description": "Swap each adjacent pair of nodes in a singly linked list by changing links, not by exchanging node values. An unpaired final node remains in place.",
+    "constraints": "0 <= number of nodes <= 100.",
+    "sampleInput": "head = [1,2,3,4]",
+    "sampleOutput": "[2,1,4,3]",
+    "boilerplate": "class Solution {\npublic:\n    ListNode* swapPairs(ListNode* head) {\n        // Write your solution here\n    }\n};",
+    "solution": "class Solution {\npublic:\n    ListNode* swapPairs(ListNode* head) {\n        ListNode dummy(0); dummy.next=head;\n        ListNode* prev=&dummy;\n        while (prev->next && prev->next->next) {\n            ListNode* a=prev->next;\n            ListNode* b=prev->next->next;\n            a->next=b->next;\n            b->next=a;\n            prev->next=b;\n            prev=a;\n        }\n        return dummy.next;\n    }\n};",
+    "testCases": [
+      { "input": "[1,2,3,4]", "expectedOutput": "[2,1,4,3]" },
+      { "input": "[]", "expectedOutput": "[]" },
+      { "input": "[1]", "expectedOutput": "[1]" }
+    ]
+  },
+  {
+    "id": 25,
+    "title": "Reverse Nodes in k-Group",
+    "difficulty": "Hard",
+    "topics": "Linked List, Recursion",
+    "description": "Reverse the nodes of a linked list in consecutive groups of size k. If the final group has fewer than k nodes, leave that group unchanged.",
+    "constraints": "1 <= k <= number of nodes may be smaller than k; node values must not be changed.",
+    "sampleInput": "head = [1,2,3,4,5], k = 2",
+    "sampleOutput": "[2,1,4,3,5]",
+    "boilerplate": "class Solution {\npublic:\n    ListNode* reverseKGroup(ListNode* head, int k) {\n        // Write your solution here\n    }\n};",
+    "solution": "class Solution {\npublic:\n    ListNode* reverseKGroup(ListNode* head, int k) {\n        ListNode dummy(0); dummy.next=head;\n        ListNode* groupPrev=&dummy;\n        while (true) {\n            ListNode* kth=groupPrev;\n            for (int i=0;i<k && kth;++i) kth=kth->next;\n            if (!kth) break;\n            ListNode* groupNext=kth->next;\n            ListNode* prev=groupNext;\n            ListNode* cur=groupPrev->next;\n            while (cur!=groupNext) {\n                ListNode* nxt=cur->next;\n                cur->next=prev;\n                prev=cur;\n                cur=nxt;\n            }\n            ListNode* oldHead=groupPrev->next;\n            groupPrev->next=kth;\n            groupPrev=oldHead;\n        }\n        return dummy.next;\n    }\n};",
+    "testCases": [
+      { "input": "[1,2,3,4,5], 2", "expectedOutput": "[2,1,4,3,5]" },
+      { "input": "[1,2,3,4,5], 3", "expectedOutput": "[3,2,1,4,5]" },
+      { "input": "[1,2], 3", "expectedOutput": "[1,2]" }
+    ]
+  }
+]

@@ -1005,37 +1005,48 @@ model CodingLanguage {
 }
 
 model CodingProblem {
-  id            String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  slug          String?    @unique
-  title         String     @unique
-  badge         String?    @default("Campus OA")
-  description   String
-  difficulty    Difficulty
-  topic         String
-  complexity    String?    @default("O(N)")
-  inputFormat   String     @map("input_format")
-  outputFormat  String     @map("output_format")
-  sampleInput   String     @map("sample_input")
-  sampleOutput  String     @map("sample_output")
-  constraints   String
-  hint          String?
-  javaStarter   String?    @default("") @map("java_starter")
-  pythonStarter String?    @default("") @map("python_starter")
-  cppStarter    String?    @default("") @map("cpp_starter")
-  isActive      Boolean    @default(true) @map("is_active")
+  id                 String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug               String?    @unique
+  skill              String?
+  externalQuestionId Int?       @map("external_question_id")
+  title              String     @unique
+  badge              String?    @default("Campus OA")
+  description        String
+  difficulty         Difficulty
+  topic              String
+  language           String?    @default("python")
+  boilerplate        String?    @default("")
+  solution           String?    @default("")
+  schema             String?
+  fileName           String?    @map("file_name")
+  complexity         String?    @default("O(N)")
+  inputFormat        String     @map("input_format")
+  outputFormat       String     @map("output_format")
+  sampleInput        String     @map("sample_input")
+  sampleOutput       String     @map("sample_output")
+  constraints        String
+  hint               String?
+  javaStarter        String?    @default("") @map("java_starter")
+  pythonStarter      String?    @default("") @map("python_starter")
+  cppStarter         String?    @default("") @map("cpp_starter")
+  isActive           Boolean    @default(true) @map("is_active")
 
   testCases   CodingTestCase[]
   submissions CodingSubmission[]
 
+  @@unique([skill, externalQuestionId], map: "coding_problems_skill_ext_id_uq")
   @@index([topic, difficulty], map: "coding_problems_topic_diff_idx")
+  @@index([skill], map: "coding_problems_skill_idx")
   @@map("coding_problems")
 }
 
 model CodingTestCase {
   id             String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   problemId      String  @map("problem_id") @db.Uuid
-  input          String
-  expectedOutput String  @map("expected_output")
+  input          String  @default("")
+  expectedOutput String  @default("") @map("expected_output")
+  setup          String?
+  testCode       String? @map("test_code")
   isHidden       Boolean @default(true) @map("is_hidden")
 
   problem CodingProblem @relation(fields: [problemId], references: [id], onDelete: Cascade)

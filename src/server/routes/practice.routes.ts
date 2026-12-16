@@ -10,6 +10,7 @@ import {
   type QuizQuestionForScoring,
 } from '../engines/quizScoring.ts';
 import { executeInTrustedSandbox, runProblemCode } from '../integrations/codeExecution.ts';
+import { executeDatasetProblem } from '../integrations/datasetExecution.ts';
 import { generateAiInterviewFeedback } from '../integrations/gemini.ts';
 import {
   authenticate,
@@ -703,6 +704,315 @@ practiceRouter.get(
       executionEnabled,
       mode: executionEnabled ? 'SANDBOX' : 'PRACTICE',
     });
+  })
+);
+
+practiceRouter.get(
+  '/directory',
+  optionalAuthenticate,
+  asyncHandler(async (req: AuthenticatedRequest, res) => {
+    const studentId = req.auth?.studentId;
+    const problems = await prisma.codingProblem.findMany({
+      where: { skill: null, isActive: true },
+      orderBy: { externalQuestionId: 'asc' },
+      select: {
+        id: true,
+        slug: true,
+        externalQuestionId: true,
+        title: true,
+        difficulty: true,
+        topic: true,
+        language: true,
+        description: true,
+        constraints: true,
+        boilerplate: true,
+        sampleInput: true,
+        sampleOutput: true,
+        testCases: {
+          where: { isHidden: false },
+          take: 1,
+          select: {
+            id: true,
+            input: true,
+            expectedOutput: true,
+          },
+        },
+      },
+    });
+
+    const solvedSet = new Set<string>();
+    if (studentId && problems.length > 0) {
+      const passedSubs = await prisma.codingSubmission.findMany({
+        where: {
+          studentId,
+          status: 'PASSED',
+          problemId: { in: problems.map((p) => p.id) },
+        },
+        select: { problemId: true },
+        distinct: ['problemId'],
+      });
+      for (const s of passedSubs) solvedSet.add(s.problemId);
+    }
+
+    const questions = problems.map((p) => ({
+      id: p.id,
+      slug: p.slug,
+      skill: 'All Problems Directory',
+      externalQuestionId: p.externalQuestionId ?? 0,
+      title: p.title,
+      difficulty: p.difficulty,
+      topic: p.topic,
+      language: p.language || 'CPP',
+      description: p.description,
+      constraints: p.constraints,
+      boilerplate: p.boilerplate ?? '',
+      schema: null,
+      fileName: null,
+      sampleTest: p.testCases[0]
+        ? {
+            id: p.testCases[0].id,
+            input: p.sampleInput || p.testCases[0].input,
+            expectedOutput: p.sampleOutput || p.testCases[0].expectedOutput,
+            setup: null,
+            testCode: null,
+          }
+        : null,
+      solved: solvedSet.has(p.id),
+    }));
+
+    return sendSuccess(res, { questions });
+  })
+);
+
+practiceRouter.get(
+  '/skills',
+  optionalAuthenticate,
+  asyncHandler(async (req: AuthenticatedRequest, res) => {
+    const studentId = req.auth?.studentId;
+    const problems = await prisma.codingProblem.findMany({
+      where: { skill: { not: null }, isActive: true },
+      select: { id: true, skill: true },
+    });
+
+    const solvedProblemIds = new Set<string>();
+    if (studentId) {
+      const passedSubs = await prisma.codingSubmission.findMany({
+        where: { studentId, status: 'PASSED' },
+        select: { problemId: true },
+        distinct: ['problemId'],
+      });
+      for (const s of passedSubs) solvedProblemIds.add(s.problemId);
+    }
+
+    const skillMap = new Map<string, { skill: string; totalCount: number; solvedCount: number }>();
+    for (const p of problems) {
+      if (!p.skill) continue;
+      const entry = skillMap.get(p.skill) ?? { skill: p.skill, totalCount: 0, solvedCount: 0 };
+      entry.totalCount += 1;
+      if (solvedProblemIds.has(p.id)) entry.solvedCount += 1;
+      skillMap.set(p.skill, entry);
+    }
+
+    return sendSuccess(res, { skills: Array.from(skillMap.values()) });
+  })
+);
+
+practiceRouter.get(
+  '/skills/:skill/questions',
+  optionalAuthenticate,
+  asyncHandler(async (req: AuthenticatedRequest, res) => {
+    const skill = decodeURIComponent(String(req.params.skill));
+    const studentId = req.auth?.studentId;
+
+    const problems = await prisma.codingProblem.findMany({
+      where: { skill, isActive: true },
+      orderBy: { externalQuestionId: 'asc' },
+      select: {
+        id: true,
+        slug: true,
+        skill: true,
+        externalQuestionId: true,
+        title: true,
+        difficulty: true,
+        language: true,
+        description: true,
+        boilerplate: true,
+        schema: true,
+        fileName: true,
+        testCases: {
+          where: { isHidden: false },
+          take: 1,
+          select: {
+            id: true,
+            input: true,
+            expectedOutput: true,
+            setup: true,
+            testCode: true,
+          },
+        },
+      },
+    });
+
+    const solvedSet = new Set<string>();
+    if (studentId && problems.length > 0) {
+      const passedSubs = await prisma.codingSubmission.findMany({
+        where: {
+          studentId,
+          status: 'PASSED',
+          problemId: { in: problems.map((p) => p.id) },
+        },
+        select: { problemId: true },
+        distinct: ['problemId'],
+      });
+      for (const s of passedSubs) solvedSet.add(s.problemId);
+    }
+
+    const questions = problems.map((p) => ({
+      id: p.id,
+      slug: p.slug,
+      skill: p.skill,
+      externalQuestionId: p.externalQuestionId,
+      title: p.title,
+      difficulty: p.difficulty,
+      language: p.language,
+      description: p.description,
+      boilerplate: p.boilerplate ?? '',
+      schema: p.schema,
+      fileName: p.fileName,
+      sampleTest: p.testCases[0] ?? null,
+      solved: solvedSet.has(p.id),
+    }));
+
+    return sendSuccess(res, { skill, questions });
+  })
+);
+
+practiceRouter.post(
+  '/coding/dataset/:id/run',
+  optionalAuthenticate,
+  asyncHandler(async (req: AuthenticatedRequest, res) => {
+    const idOrSlug = String(req.params.id);
+    const code = typeof req.body?.code === 'string' ? req.body.code : '';
+    if (!code.trim()) {
+      throw new AppError(400, 'EMPTY_CODE', 'Code cannot be empty.');
+    }
+
+    const prob = await prisma.codingProblem.findFirst({
+      where: UUID_REGEX.test(idOrSlug)
+        ? { OR: [{ id: idOrSlug }, { slug: idOrSlug }] }
+        : { slug: idOrSlug },
+      select: {
+        id: true,
+        language: true,
+        schema: true,
+        fileName: true,
+        testCases: {
+          where: { isHidden: false },
+          take: 1,
+          select: {
+            id: true,
+            input: true,
+            expectedOutput: true,
+            setup: true,
+            testCode: true,
+            isHidden: true,
+          },
+        },
+      },
+    });
+
+    if (!prob) throw new AppError(404, 'PROBLEM_NOT_FOUND', 'Coding problem not found.');
+    if (!prob.language) throw new AppError(400, 'MISSING_LANGUAGE', 'Problem language is not configured.');
+
+    const sampleTests = prob.testCases;
+    if (sampleTests.length === 0) {
+      throw new AppError(400, 'NO_SAMPLE_TEST', 'No sample test case found for this problem.');
+    }
+
+    const result = await executeDatasetProblem(
+      {
+        id: prob.id,
+        language: prob.language,
+        schema: prob.schema,
+        fileName: prob.fileName,
+      },
+      code,
+      sampleTests
+    );
+
+    return sendSuccess(res, result, 'Sample test executed');
+  })
+);
+
+practiceRouter.post(
+  '/coding/dataset/:id/submit',
+  authenticate,
+  requireRole('STUDENT'),
+  asyncHandler(async (req: AuthenticatedRequest, res) => {
+    const studentId = req.auth!.studentId!;
+    const idOrSlug = String(req.params.id);
+    const code = typeof req.body?.code === 'string' ? req.body.code : '';
+    if (!code.trim()) {
+      throw new AppError(400, 'EMPTY_CODE', 'Code cannot be empty.');
+    }
+
+    const prob = await prisma.codingProblem.findFirst({
+      where: UUID_REGEX.test(idOrSlug)
+        ? { OR: [{ id: idOrSlug }, { slug: idOrSlug }] }
+        : { slug: idOrSlug },
+      select: {
+        id: true,
+        language: true,
+        schema: true,
+        fileName: true,
+        testCases: {
+          select: {
+            id: true,
+            input: true,
+            expectedOutput: true,
+            setup: true,
+            testCode: true,
+            isHidden: true,
+          },
+        },
+      },
+    });
+
+    if (!prob) throw new AppError(404, 'PROBLEM_NOT_FOUND', 'Coding problem not found.');
+    if (!prob.language) throw new AppError(400, 'MISSING_LANGUAGE', 'Problem language is not configured.');
+
+    const result = await executeDatasetProblem(
+      {
+        id: prob.id,
+        language: prob.language,
+        schema: prob.schema,
+        fileName: prob.fileName,
+      },
+      code,
+      prob.testCases
+    );
+
+    const dbStatus: 'PASSED' | 'FAILED' = result.verdict === 'PASSED' ? 'PASSED' : 'FAILED';
+
+    if (result.verdict !== 'SERVICE_UNAVAILABLE') {
+      const langs = await prisma.codingLanguage.findMany();
+      const matchedLang =
+        langs.find((l) => l.key.toLowerCase() === prob.language!.toLowerCase()) ?? langs[0];
+
+      if (matchedLang) {
+        await prisma.codingSubmission.create({
+          data: {
+            studentId,
+            problemId: prob.id,
+            languageId: matchedLang.id,
+            sourceCode: code,
+            status: dbStatus,
+          },
+        });
+      }
+    }
+
+    return sendSuccess(res, result, 'Submission evaluated');
   })
 );
 

@@ -1,0 +1,1597 @@
+[
+  {
+    "skill": "Algorithms",
+    "questions": [
+      {
+        "id": 1,
+        "title": "Parcel Weight Search",
+        "difficulty": "Easy",
+        "description": "Line 1 has sorted integers, line 2 a target. Print the index of the target, or -1.",
+        "language": "python",
+        "boilerplate": "def solve(a, k):\n    # TODO: write your code here\n    pass\n\na = list(map(int, input().split()))\nk = int(input())\nprint(solve(a, k))",
+        "solution": "def solve(a, k):\n    lo, hi = 0, len(a) - 1\n    while lo <= hi:\n        m = (lo + hi) // 2\n        if a[m] == k: return m\n        if a[m] < k: lo = m + 1\n        else: hi = m - 1\n    return -1\n\na = list(map(int, input().split()))\nk = int(input())\nprint(solve(a, k))",
+        "testCases": [
+          { "input": "2 5 9 14\n9", "expectedOutput": "2" },
+          { "input": "1 3 5\n4", "expectedOutput": "-1" },
+          { "input": "7\n7", "expectedOutput": "0" }
+        ]
+      },
+      {
+        "id": 2,
+        "title": "Exam Score Sorter",
+        "difficulty": "Easy",
+        "description": "Sort the scores ascending using merge sort and print the list.",
+        "language": "python",
+        "boilerplate": "def solve(a):\n    # TODO: write your code here\n    pass\n\nprint(solve(list(map(int, input().split()))))",
+        "solution": "def solve(a):\n    if len(a) < 2: return a\n    m = len(a) // 2\n    l, r = solve(a[:m]), solve(a[m:])\n    out, i, j = [], 0, 0\n    while i < len(l) and j < len(r):\n        if l[i] <= r[j]: out.append(l[i]); i += 1\n        else: out.append(r[j]); j += 1\n    return out + l[i:] + r[j:]\n\nprint(solve(list(map(int, input().split()))))",
+        "testCases": [
+          { "input": "5 2 9 1", "expectedOutput": "[1, 2, 5, 9]" },
+          { "input": "3 3 1", "expectedOutput": "[1, 3, 3]" },
+          { "input": "-1 -5 0", "expectedOutput": "[-5, -1, 0]" }
+        ]
+      },
+      {
+        "id": 3,
+        "title": "Best Sales Streak",
+        "difficulty": "Medium",
+        "description": "Given daily profit/loss values, print the maximum sum of any non-empty contiguous streak.",
+        "language": "python",
+        "boilerplate": "def solve(a):\n    # TODO: write your code here\n    pass\n\nprint(solve(list(map(int, input().split()))))",
+        "solution": "def solve(a):\n    best = cur = a[0]\n    for x in a[1:]:\n        cur = max(x, cur + x)\n        best = max(best, cur)\n    return best\n\nprint(solve(list(map(int, input().split()))))",
+        "testCases": [
+          { "input": "3 -4 5 2 -1", "expectedOutput": "7" },
+          { "input": "-3 -1 -2", "expectedOutput": "-1" },
+          { "input": "1 2 3", "expectedOutput": "6" }
+        ]
+      },
+      {
+        "id": 4,
+        "title": "Elevator Trips",
+        "difficulty": "Easy",
+        "description": "Line 1 has person weights, line 2 the limit. An elevator holds at most 2 people within the limit. Print the minimum trips (every weight <= limit).",
+        "language": "python",
+        "boilerplate": "def solve(a, k):\n    # TODO: write your code here\n    pass\n\na = list(map(int, input().split()))\nk = int(input())\nprint(solve(a, k))",
+        "solution": "def solve(a, k):\n    a.sort()\n    i, j, t = 0, len(a) - 1, 0\n    while i <= j:\n        if a[i] + a[j] <= k: i += 1\n        j -= 1; t += 1\n    return t\n\na = list(map(int, input().split()))\nk = int(input())\nprint(solve(a, k))",
+        "testCases": [
+          { "input": "70 50 80 50\n100", "expectedOutput": "3" },
+          { "input": "40 60\n100", "expectedOutput": "1" },
+          { "input": "90 90 90\n100", "expectedOutput": "3" }
+        ]
+      },
+      {
+        "id": 5,
+        "title": "Longest Unique Playlist",
+        "difficulty": "Medium",
+        "description": "A string represents songs (one character each). Print the length of the longest run with no repeated song.",
+        "language": "python",
+        "boilerplate": "def solve(s):\n    # TODO: write your code here\n    pass\n\nprint(solve(input()))",
+        "solution": "def solve(s):\n    seen, start, best = {}, 0, 0\n    for i, c in enumerate(s):\n        if c in seen and seen[c] >= start: start = seen[c] + 1\n        seen[c] = i\n        best = max(best, i - start + 1)\n    return best\n\nprint(solve(input()))",
+        "testCases": [
+          { "input": "abcad", "expectedOutput": "4" },
+          { "input": "zzzz", "expectedOutput": "1" },
+          { "input": "abba", "expectedOutput": "2" }
+        ]
+      },
+      {
+        "id": 6,
+        "title": "Staircase Painter",
+        "difficulty": "Easy",
+        "description": "You can paint 1, 2 or 3 steps per stroke. Print the number of ways to paint n steps.",
+        "language": "python",
+        "boilerplate": "def solve(n):\n    # TODO: write your code here\n    pass\n\nprint(solve(int(input())))",
+        "solution": "def solve(n):\n    a, b, c = 1, 0, 0\n    for _ in range(n):\n        a, b, c = a + b + c, a, b\n    return a\n\nprint(solve(int(input())))",
+        "testCases": [
+          { "input": "3", "expectedOutput": "4" },
+          { "input": "5", "expectedOutput": "13" },
+          { "input": "1", "expectedOutput": "1" }
+        ]
+      },
+      {
+        "id": 7,
+        "title": "Toll Road Minimum",
+        "difficulty": "Medium",
+        "description": "Line 1 has tolls for each checkpoint. From a checkpoint you may jump 1 or 2 ahead. You start on the first and must end on the last. Print the minimum total toll.",
+        "language": "python",
+        "boilerplate": "def solve(a):\n    # TODO: write your code here\n    pass\n\nprint(solve(list(map(int, input().split()))))",
+        "solution": "def solve(a):\n    p, c = float('inf'), a[0]\n    for x in a[1:]:\n        p, c = c, min(p, c) + x\n    return c\n\nprint(solve(list(map(int, input().split()))))",
+        "testCases": [
+          { "input": "1 100 1 1", "expectedOutput": "3" },
+          { "input": "5", "expectedOutput": "5" },
+          { "input": "2 3 4", "expectedOutput": "6" }
+        ]
+      },
+      {
+        "id": 8,
+        "title": "Meeting Room Planner",
+        "difficulty": "Medium",
+        "description": "Input: start-end pairs like `1-3 2-4 3-5`. Print the maximum number of non-overlapping meetings (one may start when another ends).",
+        "language": "python",
+        "boilerplate": "def solve(s):\n    # TODO: write your code here\n    pass\n\nprint(solve(input()))",
+        "solution": "def solve(s):\n    iv = sorted((tuple(map(int, x.split('-'))) for x in s.split()), key=lambda t: t[1])\n    n, end = 0, -1\n    for a, b in iv:\n        if a >= end: n += 1; end = b\n    return n\n\nprint(solve(input()))",
+        "testCases": [
+          { "input": "1-3 2-4 3-5", "expectedOutput": "2" },
+          { "input": "1-2 2-3 3-4", "expectedOutput": "3" },
+          { "input": "1-10 2-3 4-5", "expectedOutput": "2" }
+        ]
+      },
+      {
+        "id": 9,
+        "title": "Secret Message Shift",
+        "difficulty": "Easy",
+        "description": "Line 1 is lowercase text, line 2 is k. Shift every letter forward k places, wrapping z to a.",
+        "language": "python",
+        "boilerplate": "def solve(s, k):\n    # TODO: write your code here\n    pass\n\ns = input()\nk = int(input())\nprint(solve(s, k))",
+        "solution": "def solve(s, k):\n    return ''.join(chr((ord(c) - 97 + k) % 26 + 97) for c in s)\n\ns = input()\nk = int(input())\nprint(solve(s, k))",
+        "testCases": [
+          { "input": "abc\n2", "expectedOutput": "cde" },
+          { "input": "xyz\n3", "expectedOutput": "abc" },
+          { "input": "hello\n26", "expectedOutput": "hello" }
+        ]
+      },
+      {
+        "id": 10,
+        "title": "Coin Vending Machine",
+        "difficulty": "Hard",
+        "description": "Line 1 has coin values, line 2 an amount. Print the fewest coins that make the amount, or -1.",
+        "language": "python",
+        "boilerplate": "def solve(a, k):\n    # TODO: write your code here\n    pass\n\na = list(map(int, input().split()))\nk = int(input())\nprint(solve(a, k))",
+        "solution": "def solve(a, k):\n    dp = [0] + [float('inf')] * k\n    for v in range(1, k + 1):\n        for c in a:\n            if c <= v: dp[v] = min(dp[v], dp[v - c] + 1)\n    return dp[k] if dp[k] != float('inf') else -1\n\na = list(map(int, input().split()))\nk = int(input())\nprint(solve(a, k))",
+        "testCases": [
+          { "input": "1 3 4\n6", "expectedOutput": "2" },
+          { "input": "5 10\n3", "expectedOutput": "-1" },
+          { "input": "2 5\n11", "expectedOutput": "4" }
+        ]
+      }
+    ]
+  },
+  {
+    "skill": "Data Structures",
+    "questions": [
+      {
+        "id": 1,
+        "title": "HTML Tag Balancer",
+        "difficulty": "Easy",
+        "description": "Input: space-separated tokens such as `div p /p /div`. Print True if every tag closes in the correct order.",
+        "language": "python",
+        "boilerplate": "def solve(s):\n    # TODO: write your code here\n    pass\n\nprint(solve(input()))",
+        "solution": "def solve(s):\n    st = []\n    for t in s.split():\n        if t[0] == '/':\n            if not st or st.pop() != t[1:]: return False\n        else: st.append(t)\n    return not st\n\nprint(solve(input()))",
+        "testCases": [
+          { "input": "div p /p /div", "expectedOutput": "True" },
+          { "input": "div p /div /p", "expectedOutput": "False" },
+          { "input": "ul li /li", "expectedOutput": "False" }
+        ]
+      },
+      {
+        "id": 2,
+        "title": "Ticket Queue",
+        "difficulty": "Easy",
+        "description": "Commands separated by commas: `add NAME` or `serve`. Print the names still waiting, space separated, or EMPTY.",
+        "language": "python",
+        "boilerplate": "def solve(s):\n    # TODO: write your code here\n    pass\n\nprint(solve(input()))",
+        "solution": "def solve(s):\n    from collections import deque\n    q = deque()\n    for c in s.split(','):\n        if c.startswith('add '): q.append(c[4:])\n        elif q: q.popleft()\n    return ' '.join(q) or 'EMPTY'\n\nprint(solve(input()))",
+        "testCases": [
+          { "input": "add ram,add sita,serve", "expectedOutput": "sita" },
+          { "input": "add a,serve,serve", "expectedOutput": "EMPTY" },
+          { "input": "add a,add b", "expectedOutput": "a b" }
+        ]
+      },
+      {
+        "id": 3,
+        "title": "Most Ordered Dish",
+        "difficulty": "Easy",
+        "description": "Input: space-separated dish names. Print the most frequent one (ties: alphabetically first).",
+        "language": "python",
+        "boilerplate": "def solve(s):\n    # TODO: write your code here\n    pass\n\nprint(solve(input()))",
+        "solution": "def solve(s):\n    from collections import Counter\n    c = Counter(s.split())\n    return min(c, key=lambda x: (-c[x], x))\n\nprint(solve(input()))",
+        "testCases": [
+          { "input": "dosa idli dosa", "expectedOutput": "dosa" },
+          { "input": "tea coffee", "expectedOutput": "coffee" },
+          { "input": "poha", "expectedOutput": "poha" }
+        ]
+      },
+      {
+        "id": 4,
+        "title": "Temperature Alert",
+        "difficulty": "Medium",
+        "description": "For each day, print how many days you must wait for a warmer temperature (0 if never).",
+        "language": "python",
+        "boilerplate": "def solve(a):\n    # TODO: write your code here\n    pass\n\nprint(solve(list(map(int, input().split()))))",
+        "solution": "def solve(a):\n    res, st = [0] * len(a), []\n    for i, x in enumerate(a):\n        while st and a[st[-1]] < x:\n            j = st.pop(); res[j] = i - j\n        st.append(i)\n    return res\n\nprint(solve(list(map(int, input().split()))))",
+        "testCases": [
+          { "input": "30 32 31 35", "expectedOutput": "[1, 2, 1, 0]" },
+          { "input": "40 30", "expectedOutput": "[0, 0]" },
+          { "input": "10 20 30", "expectedOutput": "[1, 1, 0]" }
+        ]
+      },
+      {
+        "id": 5,
+        "title": "Top K Scores",
+        "difficulty": "Medium",
+        "description": "Line 1 has scores, line 2 is k. Using a heap, print the k highest scores in descending order.",
+        "language": "python",
+        "boilerplate": "def solve(a, k):\n    # TODO: write your code here\n    pass\n\na = list(map(int, input().split()))\nk = int(input())\nprint(solve(a, k))",
+        "solution": "def solve(a, k):\n    import heapq\n    return heapq.nlargest(k, a)\n\na = list(map(int, input().split()))\nk = int(input())\nprint(solve(a, k))",
+        "testCases": [
+          { "input": "5 1 9 3\n2", "expectedOutput": "[9, 5]" },
+          { "input": "4 4 2\n3", "expectedOutput": "[4, 4, 2]" },
+          { "input": "7\n1", "expectedOutput": "[7]" }
+        ]
+      },
+      {
+        "id": 6,
+        "title": "Reverse Train Coaches",
+        "difficulty": "Medium",
+        "description": "Build a singly linked list from the coach numbers, reverse it in place, and print the values.",
+        "language": "python",
+        "boilerplate": "def solve(a):\n    # TODO: write your code here\n    pass\n\nprint(solve(list(map(int, input().split()))))",
+        "solution": "def solve(a):\n    class N:\n        def __init__(self, v, n): self.v, self.n = v, n\n    h = None\n    for x in reversed(a): h = N(x, h)\n    p = None\n    while h: h.n, p, h = p, h, h.n\n    out = []\n    while p: out.append(p.v); p = p.n\n    return out\n\nprint(solve(list(map(int, input().split()))))",
+        "testCases": [
+          { "input": "1 2 3", "expectedOutput": "[3, 2, 1]" },
+          { "input": "9", "expectedOutput": "[9]" },
+          { "input": "4 8", "expectedOutput": "[8, 4]" }
+        ]
+      },
+      {
+        "id": 7,
+        "title": "Family Tree Height",
+        "difficulty": "Medium",
+        "description": "Input: a parent array, where value i is the parent index of node i and -1 is the root. Print the number of levels.",
+        "language": "python",
+        "boilerplate": "def solve(a):\n    # TODO: write your code here\n    pass\n\nprint(solve(list(map(int, input().split()))))",
+        "solution": "def solve(a):\n    def d(i): return 1 if a[i] == -1 else 1 + d(a[i])\n    return max(d(i) for i in range(len(a)))\n\nprint(solve(list(map(int, input().split()))))",
+        "testCases": [
+          { "input": "-1 0 0 1", "expectedOutput": "3" },
+          { "input": "-1", "expectedOutput": "1" },
+          { "input": "-1 0 1 2", "expectedOutput": "4" }
+        ]
+      },
+      {
+        "id": 8,
+        "title": "Friend Circles",
+        "difficulty": "Hard",
+        "description": "Line 1: friend pairs like `0-1 1-2 3-4`, line 2: number of people n. Using union-find, print how many separate circles exist.",
+        "language": "python",
+        "boilerplate": "def solve(s, n):\n    # TODO: write your code here\n    pass\n\ns = input()\nn = int(input())\nprint(solve(s, n))",
+        "solution": "def solve(s, n):\n    p = list(range(n))\n    def f(x):\n        while p[x] != x: p[x] = p[p[x]]; x = p[x]\n        return x\n    for e in s.split():\n        a, b = map(int, e.split('-'))\n        if f(a) != f(b): p[f(a)] = f(b); n -= 1\n    return n\n\ns = input()\nn = int(input())\nprint(solve(s, n))",
+        "testCases": [
+          { "input": "0-1 1-2 3-4\n5", "expectedOutput": "2" },
+          { "input": "0-1\n4", "expectedOutput": "3" },
+          { "input": "0-1 1-0\n2", "expectedOutput": "1" }
+        ]
+      },
+      {
+        "id": 9,
+        "title": "Autocomplete Counter",
+        "difficulty": "Hard",
+        "description": "Line 1: words, line 2: a prefix. Build a trie and print how many words start with the prefix.",
+        "language": "python",
+        "boilerplate": "def solve(s, p):\n    # TODO: write your code here\n    pass\n\nprint(solve(input(), input()))",
+        "solution": "def solve(s, p):\n    root = {'#': 0}\n    for w in s.split():\n        node = root; node['#'] += 1\n        for c in w:\n            node = node.setdefault(c, {'#': 0}); node['#'] += 1\n    node = root\n    for c in p:\n        if c not in node: return 0\n        node = node[c]\n    return node['#']\n\nprint(solve(input(), input()))",
+        "testCases": [
+          { "input": "car cart care dog\ncar", "expectedOutput": "3" },
+          { "input": "apple ape\nap", "expectedOutput": "2" },
+          { "input": "cat\nz", "expectedOutput": "0" }
+        ]
+      },
+      {
+        "id": 10,
+        "title": "Common Students",
+        "difficulty": "Easy",
+        "description": "Two lines of roll numbers (space separated). Using sets, print the numbers present in both, sorted.",
+        "language": "python",
+        "boilerplate": "def solve(x, y):\n    # TODO: write your code here\n    pass\n\nprint(solve(input(), input()))",
+        "solution": "def solve(x, y):\n    return ' '.join(map(str, sorted(set(map(int, x.split())) & set(map(int, y.split()))))) or 'NONE'\n\nprint(solve(input(), input()))",
+        "testCases": [
+          { "input": "1 4 7\n7 1 9", "expectedOutput": "1 7" },
+          { "input": "2 3\n5", "expectedOutput": "NONE" },
+          { "input": "8 8\n8", "expectedOutput": "8" }
+        ]
+      }
+    ]
+  },
+  {
+    "skill": "Mathematics",
+    "questions": [
+      {
+        "id": 1,
+        "title": "Prime Locker",
+        "difficulty": "Easy",
+        "description": "Print True if locker number n is prime, otherwise False.",
+        "language": "python",
+        "boilerplate": "def solve(n):\n    # TODO: write your code here\n    pass\n\nprint(solve(int(input())))",
+        "solution": "def solve(n):\n    return n > 1 and all(n % d for d in range(2, int(n ** 0.5) + 1))\n\nprint(solve(int(input())))",
+        "testCases": [
+          { "input": "17", "expectedOutput": "True" },
+          { "input": "1", "expectedOutput": "False" },
+          { "input": "49", "expectedOutput": "False" }
+        ]
+      },
+      {
+        "id": 2,
+        "title": "Synchronized Lights",
+        "difficulty": "Easy",
+        "description": "Two lights blink every a and b seconds. Print after how many seconds they blink together.",
+        "language": "python",
+        "boilerplate": "def solve(a, b):\n    # TODO: write your code here\n    pass\n\na, b = map(int, input().split())\nprint(solve(a, b))",
+        "solution": "def solve(a, b):\n    from math import gcd\n    return a * b // gcd(a, b)\n\na, b = map(int, input().split())\nprint(solve(a, b))",
+        "testCases": [
+          { "input": "4 6", "expectedOutput": "12" },
+          { "input": "5 7", "expectedOutput": "35" },
+          { "input": "9 9", "expectedOutput": "9" }
+        ]
+      },
+      {
+        "id": 3,
+        "title": "Digital Root",
+        "difficulty": "Easy",
+        "description": "Repeatedly add the digits of n until one digit remains. Print it.",
+        "language": "python",
+        "boilerplate": "def solve(n):\n    # TODO: write your code here\n    pass\n\nprint(solve(int(input())))",
+        "solution": "def solve(n):\n    while n > 9: n = sum(map(int, str(n)))\n    return n\n\nprint(solve(int(input())))",
+        "testCases": [
+          { "input": "987", "expectedOutput": "6" },
+          { "input": "5", "expectedOutput": "5" },
+          { "input": "0", "expectedOutput": "0" }
+        ]
+      },
+      {
+        "id": 4,
+        "title": "Trailing Zeros",
+        "difficulty": "Medium",
+        "description": "Print the number of trailing zeros in n! without computing n!.",
+        "language": "python",
+        "boilerplate": "def solve(n):\n    # TODO: write your code here\n    pass\n\nprint(solve(int(input())))",
+        "solution": "def solve(n):\n    c = 0\n    while n: n //= 5; c += n\n    return c\n\nprint(solve(int(input())))",
+        "testCases": [
+          { "input": "10", "expectedOutput": "2" },
+          { "input": "25", "expectedOutput": "6" },
+          { "input": "4", "expectedOutput": "0" }
+        ]
+      },
+      {
+        "id": 5,
+        "title": "Fast Power Mod",
+        "difficulty": "Medium",
+        "description": "Input `a b`. Print a^b mod 1000000007 using binary exponentiation.",
+        "language": "python",
+        "boilerplate": "def solve(a, b):\n    # TODO: write your code here\n    pass\n\na, b = map(int, input().split())\nprint(solve(a, b))",
+        "solution": "def solve(a, b):\n    r, m = 1, 10**9 + 7\n    a %= m\n    while b:\n        if b & 1: r = r * a % m\n        a = a * a % m; b >>= 1\n    return r\n\na, b = map(int, input().split())\nprint(solve(a, b))",
+        "testCases": [
+          { "input": "2 10", "expectedOutput": "1024" },
+          { "input": "3 0", "expectedOutput": "1" },
+          { "input": "10 9", "expectedOutput": "1000000000" }
+        ]
+      },
+      {
+        "id": 6,
+        "title": "Divisor Count",
+        "difficulty": "Easy",
+        "description": "Print how many positive divisors n has, in O(sqrt n).",
+        "language": "python",
+        "boilerplate": "def solve(n):\n    # TODO: write your code here\n    pass\n\nprint(solve(int(input())))",
+        "solution": "def solve(n):\n    c, d = 0, 1\n    while d * d <= n:\n        if n % d == 0: c += 1 if d * d == n else 2\n        d += 1\n    return c\n\nprint(solve(int(input())))",
+        "testCases": [
+          { "input": "12", "expectedOutput": "6" },
+          { "input": "16", "expectedOutput": "5" },
+          { "input": "1", "expectedOutput": "1" }
+        ]
+      },
+      {
+        "id": 7,
+        "title": "Team Selection",
+        "difficulty": "Medium",
+        "description": "Input `n r`. Print the number of ways to choose r players from n.",
+        "language": "python",
+        "boilerplate": "def solve(n, r):\n    # TODO: write your code here\n    pass\n\na, b = map(int, input().split())\nprint(solve(a, b))",
+        "solution": "def solve(n, r):\n    if r > n: return 0\n    res = 1\n    for i in range(1, r + 1): res = res * (n - r + i) // i\n    return res\n\na, b = map(int, input().split())\nprint(solve(a, b))",
+        "testCases": [
+          { "input": "5 2", "expectedOutput": "10" },
+          { "input": "10 10", "expectedOutput": "1" },
+          { "input": "3 5", "expectedOutput": "0" }
+        ]
+      },
+      {
+        "id": 8,
+        "title": "Median Salary",
+        "difficulty": "Easy",
+        "description": "Print the median of the salaries, with one decimal place.",
+        "language": "python",
+        "boilerplate": "def solve(a):\n    # TODO: write your code here\n    pass\n\nprint(solve(list(map(int, input().split()))))",
+        "solution": "def solve(a):\n    a.sort(); n = len(a)\n    return f\"{(a[(n - 1) // 2] + a[n // 2]) / 2:.1f}\"\n\nprint(solve(list(map(int, input().split()))))",
+        "testCases": [
+          { "input": "30 10 20", "expectedOutput": "20.0" },
+          { "input": "1 2 3 4", "expectedOutput": "2.5" },
+          { "input": "8", "expectedOutput": "8.0" }
+        ]
+      },
+      {
+        "id": 9,
+        "title": "Base Converter",
+        "difficulty": "Medium",
+        "description": "Input `n b` (2 <= b <= 16). Print non-negative n written in base b, uppercase.",
+        "language": "python",
+        "boilerplate": "def solve(n, b):\n    # TODO: write your code here\n    pass\n\na, b = map(int, input().split())\nprint(solve(a, b))",
+        "solution": "def solve(n, b):\n    if n == 0: return '0'\n    s = ''\n    while n: s = '0123456789ABCDEF'[n % b] + s; n //= b\n    return s\n\na, b = map(int, input().split())\nprint(solve(a, b))",
+        "testCases": [
+          { "input": "255 16", "expectedOutput": "FF" },
+          { "input": "10 2", "expectedOutput": "1010" },
+          { "input": "0 8", "expectedOutput": "0" }
+        ]
+      },
+      {
+        "id": 10,
+        "title": "Plot Area",
+        "difficulty": "Hard",
+        "description": "Input: polygon corners in order, like `0 0 4 0 4 3`. Print the area with 2 decimals (shoelace formula).",
+        "language": "python",
+        "boilerplate": "def solve(a):\n    # TODO: write your code here\n    pass\n\nprint(solve(list(map(int, input().split()))))",
+        "solution": "def solve(a):\n    p = list(zip(a[::2], a[1::2]))\n    s = sum(x1 * y2 - x2 * y1 for (x1, y1), (x2, y2) in zip(p, p[1:] + p[:1]))\n    return f\"{abs(s) / 2:.2f}\"\n\nprint(solve(list(map(int, input().split()))))",
+        "testCases": [
+          { "input": "0 0 4 0 4 3", "expectedOutput": "6.00" },
+          { "input": "0 0 2 0 2 2 0 2", "expectedOutput": "4.00" },
+          { "input": "0 0 1 0 0 1", "expectedOutput": "0.50" }
+        ]
+      }
+    ]
+  },
+  {
+    "skill": "Artificial Intelligence",
+    "questions": [
+      {
+        "id": 1,
+        "title": "Manhattan Heuristic",
+        "difficulty": "Easy",
+        "description": "Input: `x1 y1 x2 y2`. Print the Manhattan distance used as an A* heuristic.",
+        "language": "python",
+        "boilerplate": "def solve(a):\n    # TODO: write your code here\n    pass\n\nprint(solve(list(map(int, input().split()))))",
+        "solution": "def solve(a):\n    return abs(a[0] - a[2]) + abs(a[1] - a[3])\n\nprint(solve(list(map(int, input().split()))))",
+        "testCases": [
+          { "input": "0 0 3 4", "expectedOutput": "7" },
+          { "input": "2 2 2 2", "expectedOutput": "0" },
+          { "input": "-1 5 1 1", "expectedOutput": "6" }
+        ]
+      },
+      {
+        "id": 2,
+        "title": "Robot Maze BFS",
+        "difficulty": "Medium",
+        "description": "Input: grid rows separated by `/`, where . is free and # is a wall. Print the fewest moves from top-left to bottom-right, or -1.",
+        "language": "python",
+        "boilerplate": "def solve(s):\n    # TODO: write your code here\n    pass\n\nprint(solve(input()))",
+        "solution": "def solve(s):\n    g = s.split('/'); R, C = len(g), len(g[0])\n    if g[0][0] == '#': return -1\n    q, seen = [(0, 0, 0)], {(0, 0)}\n    for r, c, d in q:\n        if (r, c) == (R - 1, C - 1): return d\n        for y, x in ((r+1, c), (r-1, c), (r, c+1), (r, c-1)):\n            if 0 <= y < R and 0 <= x < C and g[y][x] == '.' and (y, x) not in seen:\n                seen.add((y, x)); q.append((y, x, d + 1))\n    return -1\n\nprint(solve(input()))",
+        "testCases": [
+          { "input": "../..", "expectedOutput": "2" },
+          { "input": ".#/#.", "expectedOutput": "-1" },
+          { "input": ".../##./...", "expectedOutput": "4" }
+        ]
+      },
+      {
+        "id": 3,
+        "title": "Minimax Game",
+        "difficulty": "Hard",
+        "description": "Input: 2^d leaf scores of a full binary game tree. The root is MAX and levels alternate. Print the root value.",
+        "language": "python",
+        "boilerplate": "def solve(a):\n    # TODO: write your code here\n    pass\n\nprint(solve(list(map(int, input().split()))))",
+        "solution": "def solve(a):\n    def go(v, mx):\n        if len(v) == 1: return v[0]\n        m = len(v) // 2\n        return (max if mx else min)(go(v[:m], not mx), go(v[m:], not mx))\n    return go(a, True)\n\nprint(solve(list(map(int, input().split()))))",
+        "testCases": [
+          { "input": "3 5 2 9", "expectedOutput": "3" },
+          { "input": "7", "expectedOutput": "7" },
+          { "input": "1 2", "expectedOutput": "2" }
+        ]
+      },
+      {
+        "id": 4,
+        "title": "Nearest Neighbour Classifier",
+        "difficulty": "Medium",
+        "description": "Line 1: training points `value:label`, line 2: a query value. Print the label of the closest point (1-NN; ties go to the first).",
+        "language": "python",
+        "boilerplate": "def solve(s, q):\n    # TODO: write your code here\n    pass\n\nprint(solve(input(), input()))",
+        "solution": "def solve(s, q):\n    pts = [p.split(':') for p in s.split()]\n    return min(pts, key=lambda p: abs(float(p[0]) - float(q)))[1]\n\nprint(solve(input(), input()))",
+        "testCases": [
+          { "input": "1:cat 10:dog\n3", "expectedOutput": "cat" },
+          { "input": "1:cat 10:dog\n8", "expectedOutput": "dog" },
+          { "input": "2:a 4:b\n3", "expectedOutput": "a" }
+        ]
+      },
+      {
+        "id": 5,
+        "title": "Model Accuracy",
+        "difficulty": "Easy",
+        "description": "Line 1: actual labels, line 2: predicted labels. Print accuracy as a percentage with 1 decimal.",
+        "language": "python",
+        "boilerplate": "def solve(x, y):\n    # TODO: write your code here\n    pass\n\nprint(solve(input(), input()))",
+        "solution": "def solve(x, y):\n    a, b = x.split(), y.split()\n    return f\"{100 * sum(i == j for i, j in zip(a, b)) / len(a):.1f}\"\n\nprint(solve(input(), input()))",
+        "testCases": [
+          { "input": "1 0 1 1\n1 0 0 1", "expectedOutput": "75.0" },
+          { "input": "1 1\n1 1", "expectedOutput": "100.0" },
+          { "input": "0 1 0\n1 0 1", "expectedOutput": "0.0" }
+        ]
+      },
+      {
+        "id": 6,
+        "title": "Min Max Normalizer",
+        "difficulty": "Easy",
+        "description": "Scale the feature values to the range 0..1, rounded to 2 decimals. If all are equal, return zeros.",
+        "language": "python",
+        "boilerplate": "def solve(a):\n    # TODO: write your code here\n    pass\n\nprint(solve(list(map(int, input().split()))))",
+        "solution": "def solve(a):\n    lo, hi = min(a), max(a)\n    return [round((x - lo) / (hi - lo), 2) if hi != lo else 0.0 for x in a]\n\nprint(solve(list(map(int, input().split()))))",
+        "testCases": [
+          { "input": "10 20 30", "expectedOutput": "[0.0, 0.5, 1.0]" },
+          { "input": "5 5", "expectedOutput": "[0.0, 0.0]" },
+          { "input": "0 1 3", "expectedOutput": "[0.0, 0.33, 1.0]" }
+        ]
+      },
+      {
+        "id": 7,
+        "title": "ReLU Neuron",
+        "difficulty": "Easy",
+        "description": "Input: `x1 x2 w1 w2 b` (integers). Print the output of a neuron with ReLU activation.",
+        "language": "python",
+        "boilerplate": "def solve(a):\n    # TODO: write your code here\n    pass\n\nprint(solve(list(map(int, input().split()))))",
+        "solution": "def solve(a):\n    x1, x2, w1, w2, b = a\n    return max(0, x1*w1 + x2*w2 + b)\n\nprint(solve(list(map(int, input().split()))))",
+        "testCases": [
+          { "input": "1 2 3 4 0", "expectedOutput": "11" },
+          { "input": "1 1 -5 1 1", "expectedOutput": "0" },
+          { "input": "0 0 9 9 7", "expectedOutput": "7" }
+        ]
+      },
+      {
+        "id": 8,
+        "title": "K Means Assignment",
+        "difficulty": "Medium",
+        "description": "Line 1: points, line 2: centroids (1D integers). Print the index of the nearest centroid for each point.",
+        "language": "python",
+        "boilerplate": "def solve(x, y):\n    # TODO: write your code here\n    pass\n\nprint(solve(input(), input()))",
+        "solution": "def solve(x, y):\n    c = list(map(int, y.split()))\n    return [min(range(len(c)), key=lambda i: abs(c[i] - p)) for p in map(int, x.split())]\n\nprint(solve(input(), input()))",
+        "testCases": [
+          { "input": "1 2 9\n0 10", "expectedOutput": "[0, 0, 1]" },
+          { "input": "5\n4 100", "expectedOutput": "[0]" },
+          { "input": "50 1\n0 40", "expectedOutput": "[1, 0]" }
+        ]
+      },
+      {
+        "id": 9,
+        "title": "Spam Word Scorer",
+        "difficulty": "Medium",
+        "description": "Line 1: spam keywords, line 2: a message. Print SPAM if at least 30% of the message words are keywords, else HAM.",
+        "language": "python",
+        "boilerplate": "def solve(k, m):\n    # TODO: write your code here\n    pass\n\nprint(solve(input(), input()))",
+        "solution": "def solve(k, m):\n    keys, w = set(k.lower().split()), m.lower().split()\n    return 'SPAM' if w and 10 * sum(x in keys for x in w) >= 3 * len(w) else 'HAM'\n\nprint(solve(input(), input()))",
+        "testCases": [
+          { "input": "free win\nwin a free phone", "expectedOutput": "SPAM" },
+          { "input": "free\nsee you at lunch", "expectedOutput": "HAM" },
+          { "input": "cash\ncash now", "expectedOutput": "SPAM" }
+        ]
+      },
+      {
+        "id": 10,
+        "title": "Gradient Descent Steps",
+        "difficulty": "Hard",
+        "description": "Input: `x0 steps`. Minimise f(x) = (x-5)^2 with learning rate 0.1. Print x after the given steps with 3 decimals.",
+        "language": "python",
+        "boilerplate": "def solve(x, n):\n    # TODO: write your code here\n    pass\n\nx, n = map(int, input().split())\nprint(solve(x, n))",
+        "solution": "def solve(x, n):\n    for _ in range(n): x -= 0.1 * 2 * (x - 5)\n    return f\"{x:.3f}\"\n\nx, n = map(int, input().split())\nprint(solve(x, n))",
+        "testCases": [
+          { "input": "0 1", "expectedOutput": "1.000" },
+          { "input": "0 2", "expectedOutput": "1.800" },
+          { "input": "5 10", "expectedOutput": "5.000" }
+        ]
+      }
+    ]
+  },
+  {
+    "skill": "C",
+    "questions": [
+      {
+        "id": 1,
+        "title": "Sum of Marks",
+        "difficulty": "Easy",
+        "description": "Input: n, then n marks. Print their total.",
+        "language": "c",
+        "boilerplate": "#include <stdio.h>\n#include <string.h>\n\nint solve(int a[], int n) {\n    // TODO: write your code here\n    return 0;\n}\n\nint main(void) {\n    int n, a[1000]; scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n    printf(\"%d\\n\", solve(a, n));\n    return 0;\n}\n",
+        "solution": "#include <stdio.h>\n#include <string.h>\n\nint solve(int a[], int n) {\n    int s = 0;\n    for (int i = 0; i < n; i++) s += a[i];\n    return s;\n}\n\nint main(void) {\n    int n, a[1000]; scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n    printf(\"%d\\n\", solve(a, n));\n    return 0;\n}\n",
+        "testCases": [
+          { "input": "3\n10 20 30", "expectedOutput": "60" },
+          { "input": "1\n5", "expectedOutput": "5" },
+          { "input": "4\n1 1 1 1", "expectedOutput": "4" }
+        ]
+      },
+      {
+        "id": 2,
+        "title": "Digit Counter",
+        "difficulty": "Easy",
+        "description": "Print how many digits the non-negative integer n has.",
+        "language": "c",
+        "boilerplate": "#include <stdio.h>\n#include <string.h>\n\nint solve(int n) {\n    // TODO: write your code here\n    return 0;\n}\n\nint main(void) {\n    int n; scanf(\"%d\", &n);\n    printf(\"%d\\n\", solve(n));\n    return 0;\n}\n",
+        "solution": "#include <stdio.h>\n#include <string.h>\n\nint solve(int n) {\n    int c = 1;\n    while (n >= 10) { n /= 10; c++; }\n    return c;\n}\n\nint main(void) {\n    int n; scanf(\"%d\", &n);\n    printf(\"%d\\n\", solve(n));\n    return 0;\n}\n",
+        "testCases": [
+          { "input": "12345", "expectedOutput": "5" },
+          { "input": "0", "expectedOutput": "1" },
+          { "input": "99", "expectedOutput": "2" }
+        ]
+      },
+      {
+        "id": 3,
+        "title": "Palindrome Plate",
+        "difficulty": "Easy",
+        "description": "Given a number plate with no spaces, print 1 if it is a palindrome, else 0.",
+        "language": "c",
+        "boilerplate": "#include <stdio.h>\n#include <string.h>\n\nint solve(char s[]) {\n    // TODO: write your code here\n    return 0;\n}\n\nint main(void) {\n    char s[1000]; scanf(\"%999s\", s);\n    printf(\"%d\\n\", solve(s));\n    return 0;\n}\n",
+        "solution": "#include <stdio.h>\n#include <string.h>\n\nint solve(char s[]) {\n    int i = 0, j = strlen(s) - 1;\n    while (i < j) if (s[i++] != s[j--]) return 0;\n    return 1;\n}\n\nint main(void) {\n    char s[1000]; scanf(\"%999s\", s);\n    printf(\"%d\\n\", solve(s));\n    return 0;\n}\n",
+        "testCases": [
+          { "input": "AB1BA", "expectedOutput": "1" },
+          { "input": "KA01", "expectedOutput": "0" },
+          { "input": "7", "expectedOutput": "1" }
+        ]
+      },
+      {
+        "id": 4,
+        "title": "Hottest Day",
+        "difficulty": "Easy",
+        "description": "Input: n, then n temperatures. Print the zero-based index of the first maximum.",
+        "language": "c",
+        "boilerplate": "#include <stdio.h>\n#include <string.h>\n\nint solve(int a[], int n) {\n    // TODO: write your code here\n    return 0;\n}\n\nint main(void) {\n    int n, a[1000]; scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n    printf(\"%d\\n\", solve(a, n));\n    return 0;\n}\n",
+        "solution": "#include <stdio.h>\n#include <string.h>\n\nint solve(int a[], int n) {\n    int b = 0;\n    for (int i = 1; i < n; i++) if (a[i] > a[b]) b = i;\n    return b;\n}\n\nint main(void) {\n    int n, a[1000]; scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n    printf(\"%d\\n\", solve(a, n));\n    return 0;\n}\n",
+        "testCases": [
+          { "input": "4\n30 42 39 42", "expectedOutput": "1" },
+          { "input": "1\n9", "expectedOutput": "0" },
+          { "input": "3\n-5 -2 -1", "expectedOutput": "2" }
+        ]
+      },
+      {
+        "id": 5,
+        "title": "Set Bits",
+        "difficulty": "Medium",
+        "description": "Print the number of 1 bits in the binary form of non-negative n.",
+        "language": "c",
+        "boilerplate": "#include <stdio.h>\n#include <string.h>\n\nint solve(int n) {\n    // TODO: write your code here\n    return 0;\n}\n\nint main(void) {\n    int n; scanf(\"%d\", &n);\n    printf(\"%d\\n\", solve(n));\n    return 0;\n}\n",
+        "solution": "#include <stdio.h>\n#include <string.h>\n\nint solve(int n) {\n    int c = 0;\n    while (n) { n &= n - 1; c++; }\n    return c;\n}\n\nint main(void) {\n    int n; scanf(\"%d\", &n);\n    printf(\"%d\\n\", solve(n));\n    return 0;\n}\n",
+        "testCases": [
+          { "input": "7", "expectedOutput": "3" },
+          { "input": "8", "expectedOutput": "1" },
+          { "input": "0", "expectedOutput": "0" }
+        ]
+      },
+      {
+        "id": 6,
+        "title": "Bracket Depth",
+        "difficulty": "Medium",
+        "description": "Given a balanced string of parentheses, print its maximum nesting depth.",
+        "language": "c",
+        "boilerplate": "#include <stdio.h>\n#include <string.h>\n\nint solve(char s[]) {\n    // TODO: write your code here\n    return 0;\n}\n\nint main(void) {\n    char s[1000]; scanf(\"%999s\", s);\n    printf(\"%d\\n\", solve(s));\n    return 0;\n}\n",
+        "solution": "#include <stdio.h>\n#include <string.h>\n\nint solve(char s[]) {\n    int d = 0, b = 0;\n    for (int i = 0; s[i]; i++) {\n        if (s[i] == '(' && ++d > b) b = d;\n        else if (s[i] == ')') d--;\n    }\n    return b;\n}\n\nint main(void) {\n    char s[1000]; scanf(\"%999s\", s);\n    printf(\"%d\\n\", solve(s));\n    return 0;\n}\n",
+        "testCases": [
+          { "input": "(())", "expectedOutput": "2" },
+          { "input": "()()", "expectedOutput": "1" },
+          { "input": "((()))()", "expectedOutput": "3" }
+        ]
+      },
+      {
+        "id": 7,
+        "title": "Unique Ticket",
+        "difficulty": "Medium",
+        "description": "Input: n, then n numbers where every value appears twice except one. Print the single value.",
+        "language": "c",
+        "boilerplate": "#include <stdio.h>\n#include <string.h>\n\nint solve(int a[], int n) {\n    // TODO: write your code here\n    return 0;\n}\n\nint main(void) {\n    int n, a[1000]; scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n    printf(\"%d\\n\", solve(a, n));\n    return 0;\n}\n",
+        "solution": "#include <stdio.h>\n#include <string.h>\n\nint solve(int a[], int n) {\n    int x = 0;\n    for (int i = 0; i < n; i++) x ^= a[i];\n    return x;\n}\n\nint main(void) {\n    int n, a[1000]; scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n    printf(\"%d\\n\", solve(a, n));\n    return 0;\n}\n",
+        "testCases": [
+          { "input": "5\n4 1 2 1 2", "expectedOutput": "4" },
+          { "input": "1\n8", "expectedOutput": "8" },
+          { "input": "3\n6 6 3", "expectedOutput": "3" }
+        ]
+      },
+      {
+        "id": 8,
+        "title": "Fibonacci Term",
+        "difficulty": "Easy",
+        "description": "Print the nth Fibonacci number (F0=0, F1=1, n <= 45).",
+        "language": "c",
+        "boilerplate": "#include <stdio.h>\n#include <string.h>\n\nint solve(int n) {\n    // TODO: write your code here\n    return 0;\n}\n\nint main(void) {\n    int n; scanf(\"%d\", &n);\n    printf(\"%d\\n\", solve(n));\n    return 0;\n}\n",
+        "solution": "#include <stdio.h>\n#include <string.h>\n\nint solve(int n) {\n    int a = 0, b = 1;\n    for (int i = 0; i < n; i++) { int t = b; b = (int)((unsigned)a + b); a = t; }\n    return a;\n}\n\nint main(void) {\n    int n; scanf(\"%d\", &n);\n    printf(\"%d\\n\", solve(n));\n    return 0;\n}\n",
+        "testCases": [
+          { "input": "10", "expectedOutput": "55" },
+          { "input": "0", "expectedOutput": "0" },
+          { "input": "20", "expectedOutput": "6765" }
+        ]
+      },
+      {
+        "id": 9,
+        "title": "String to Integer",
+        "difficulty": "Medium",
+        "description": "Convert a string of digits to an integer without using atoi.",
+        "language": "c",
+        "boilerplate": "#include <stdio.h>\n#include <string.h>\n\nint solve(char s[]) {\n    // TODO: write your code here\n    return 0;\n}\n\nint main(void) {\n    char s[1000]; scanf(\"%999s\", s);\n    printf(\"%d\\n\", solve(s));\n    return 0;\n}\n",
+        "solution": "#include <stdio.h>\n#include <string.h>\n\nint solve(char s[]) {\n    int v = 0;\n    for (int i = 0; s[i]; i++) v = v * 10 + (s[i] - '0');\n    return v;\n}\n\nint main(void) {\n    char s[1000]; scanf(\"%999s\", s);\n    printf(\"%d\\n\", solve(s));\n    return 0;\n}\n",
+        "testCases": [
+          { "input": "4821", "expectedOutput": "4821" },
+          { "input": "007", "expectedOutput": "7" },
+          { "input": "0", "expectedOutput": "0" }
+        ]
+      },
+      {
+        "id": 10,
+        "title": "Longest Win Streak",
+        "difficulty": "Hard",
+        "description": "Input: n, then n results (1 = win, 0 = loss). Print the longest run of wins.",
+        "language": "c",
+        "boilerplate": "#include <stdio.h>\n#include <string.h>\n\nint solve(int a[], int n) {\n    // TODO: write your code here\n    return 0;\n}\n\nint main(void) {\n    int n, a[1000]; scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n    printf(\"%d\\n\", solve(a, n));\n    return 0;\n}\n",
+        "solution": "#include <stdio.h>\n#include <string.h>\n\nint solve(int a[], int n) {\n    int c = 0, b = 0;\n    for (int i = 0; i < n; i++) {\n        c = a[i] ? c + 1 : 0;\n        if (c > b) b = c;\n    }\n    return b;\n}\n\nint main(void) {\n    int n, a[1000]; scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n    printf(\"%d\\n\", solve(a, n));\n    return 0;\n}\n",
+        "testCases": [
+          { "input": "6\n1 1 0 1 1 1", "expectedOutput": "3" },
+          { "input": "2\n0 0", "expectedOutput": "0" },
+          { "input": "3\n1 1 1", "expectedOutput": "3" }
+        ]
+      }
+    ]
+  },
+  {
+    "skill": "C++",
+    "questions": [
+      {
+        "id": 1,
+        "title": "Reverse Words",
+        "difficulty": "Easy",
+        "description": "Print the words of the sentence in reverse order.",
+        "language": "cpp",
+        "boilerplate": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring solve(string s) {\n    // TODO: write your code here\n    return \"\";\n}\n\nint main() {\n    string x; getline(cin, x);\n    cout << solve(x) << endl;\n}\n",
+        "solution": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring solve(string s) {\n    istringstream in(s);\n    string w, out;\n    while (in >> w) out = out.empty() ? w : w + \" \" + out;\n    return out;\n}\n\nint main() {\n    string x; getline(cin, x);\n    cout << solve(x) << endl;\n}\n",
+        "testCases": [
+          { "input": "I love code", "expectedOutput": "code love I" },
+          { "input": "hi", "expectedOutput": "hi" },
+          { "input": "a b", "expectedOutput": "b a" }
+        ]
+      },
+      {
+        "id": 2,
+        "title": "Word Count",
+        "difficulty": "Easy",
+        "description": "Print the number of words in the line.",
+        "language": "cpp",
+        "boilerplate": "#include <bits/stdc++.h>\nusing namespace std;\n\nint solve(string s) {\n    // TODO: write your code here\n    return 0;\n}\n\nint main() {\n    string x; getline(cin, x);\n    cout << solve(x) << endl;\n}\n",
+        "solution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint solve(string s) {\n    istringstream in(s);\n    string w; int c = 0;\n    while (in >> w) c++;\n    return c;\n}\n\nint main() {\n    string x; getline(cin, x);\n    cout << solve(x) << endl;\n}\n",
+        "testCases": [
+          { "input": "to be or not", "expectedOutput": "4" },
+          { "input": "one", "expectedOutput": "1" },
+          { "input": "  a   b ", "expectedOutput": "2" }
+        ]
+      },
+      {
+        "id": 3,
+        "title": "First Unique Character",
+        "difficulty": "Medium",
+        "description": "Print the index of the first character that appears once, or -1.",
+        "language": "cpp",
+        "boilerplate": "#include <bits/stdc++.h>\nusing namespace std;\n\nint solve(string s) {\n    // TODO: write your code here\n    return 0;\n}\n\nint main() {\n    string x; getline(cin, x);\n    cout << solve(x) << endl;\n}\n",
+        "solution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint solve(string s) {\n    for (int i = 0; i < (int)s.size(); i++)\n        if (count(s.begin(), s.end(), s[i]) == 1) return i;\n    return -1;\n}\n\nint main() {\n    string x; getline(cin, x);\n    cout << solve(x) << endl;\n}\n",
+        "testCases": [
+          { "input": "swiss", "expectedOutput": "1" },
+          { "input": "aabb", "expectedOutput": "-1" },
+          { "input": "z", "expectedOutput": "0" }
+        ]
+      },
+      {
+        "id": 4,
+        "title": "Armstrong Number",
+        "difficulty": "Easy",
+        "description": "Print YES if n equals the sum of its digits each raised to the number of digits, else NO.",
+        "language": "cpp",
+        "boilerplate": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring solve(long long n) {\n    // TODO: write your code here\n    return \"\";\n}\n\nint main() {\n    long long x; cin >> x;\n    cout << solve(x) << endl;\n}\n",
+        "solution": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring solve(long long n) {\n    string d = to_string(n);\n    long long s = 0;\n    for (char c : d) {\n        long long p = 1;\n        for (size_t i = 0; i < d.size(); i++) p *= c - '0';\n        s += p;\n    }\n    return s == n ? \"YES\" : \"NO\";\n}\n\nint main() {\n    long long x; cin >> x;\n    cout << solve(x) << endl;\n}\n",
+        "testCases": [
+          { "input": "153", "expectedOutput": "YES" },
+          { "input": "10", "expectedOutput": "NO" },
+          { "input": "9474", "expectedOutput": "YES" }
+        ]
+      },
+      {
+        "id": 5,
+        "title": "Time Formatter",
+        "difficulty": "Easy",
+        "description": "Convert total seconds into HH:MM:SS.",
+        "language": "cpp",
+        "boilerplate": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring solve(long long n) {\n    // TODO: write your code here\n    return \"\";\n}\n\nint main() {\n    long long x; cin >> x;\n    cout << solve(x) << endl;\n}\n",
+        "solution": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring solve(long long n) {\n    char b[32];\n    snprintf(b, sizeof b, \"%02lld:%02lld:%02lld\", n / 3600, n / 60 % 60, n % 60);\n    return b;\n}\n\nint main() {\n    long long x; cin >> x;\n    cout << solve(x) << endl;\n}\n",
+        "testCases": [
+          { "input": "3661", "expectedOutput": "01:01:01" },
+          { "input": "59", "expectedOutput": "00:00:59" },
+          { "input": "7200", "expectedOutput": "02:00:00" }
+        ]
+      },
+      {
+        "id": 6,
+        "title": "Vowel Remover",
+        "difficulty": "Easy",
+        "description": "Remove all vowels from the string.",
+        "language": "cpp",
+        "boilerplate": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring solve(string s) {\n    // TODO: write your code here\n    return \"\";\n}\n\nint main() {\n    string x; getline(cin, x);\n    cout << solve(x) << endl;\n}\n",
+        "solution": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring solve(string s) {\n    s.erase(remove_if(s.begin(), s.end(), [](char c) {\n        return string(\"aeiouAEIOU\").find(c) != string::npos;\n    }), s.end());\n    return s;\n}\n\nint main() {\n    string x; getline(cin, x);\n    cout << solve(x) << endl;\n}\n",
+        "testCases": [
+          { "input": "education", "expectedOutput": "dctn" },
+          { "input": "sky", "expectedOutput": "sky" },
+          { "input": "Apple", "expectedOutput": "ppl" }
+        ]
+      },
+      {
+        "id": 7,
+        "title": "Collatz Steps",
+        "difficulty": "Medium",
+        "description": "Halve n if even, else compute 3n+1. Print the steps needed to reach 1.",
+        "language": "cpp",
+        "boilerplate": "#include <bits/stdc++.h>\nusing namespace std;\n\nint solve(long long n) {\n    // TODO: write your code here\n    return 0;\n}\n\nint main() {\n    long long x; cin >> x;\n    cout << solve(x) << endl;\n}\n",
+        "solution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint solve(long long n) {\n    int c = 0;\n    while (n != 1) { n = n % 2 ? 3 * n + 1 : n / 2; c++; }\n    return c;\n}\n\nint main() {\n    long long x; cin >> x;\n    cout << solve(x) << endl;\n}\n",
+        "testCases": [
+          { "input": "6", "expectedOutput": "8" },
+          { "input": "1", "expectedOutput": "0" },
+          { "input": "16", "expectedOutput": "4" }
+        ]
+      },
+      {
+        "id": 8,
+        "title": "Largest Number Builder",
+        "difficulty": "Medium",
+        "description": "Given digits as a string, print the largest number that can be formed from them.",
+        "language": "cpp",
+        "boilerplate": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring solve(string s) {\n    // TODO: write your code here\n    return \"\";\n}\n\nint main() {\n    string x; getline(cin, x);\n    cout << solve(x) << endl;\n}\n",
+        "solution": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring solve(string s) {\n    sort(s.rbegin(), s.rend());\n    return s;\n}\n\nint main() {\n    string x; getline(cin, x);\n    cout << solve(x) << endl;\n}\n",
+        "testCases": [
+          { "input": "3904", "expectedOutput": "9430" },
+          { "input": "111", "expectedOutput": "111" },
+          { "input": "12", "expectedOutput": "21" }
+        ]
+      },
+      {
+        "id": 9,
+        "title": "Longest Word",
+        "difficulty": "Easy",
+        "description": "Print the longest word in the sentence (first one on a tie).",
+        "language": "cpp",
+        "boilerplate": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring solve(string s) {\n    // TODO: write your code here\n    return \"\";\n}\n\nint main() {\n    string x; getline(cin, x);\n    cout << solve(x) << endl;\n}\n",
+        "solution": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring solve(string s) {\n    istringstream in(s);\n    string w, b;\n    while (in >> w) if (w.size() > b.size()) b = w;\n    return b;\n}\n\nint main() {\n    string x; getline(cin, x);\n    cout << solve(x) << endl;\n}\n",
+        "testCases": [
+          { "input": "build great software", "expectedOutput": "software" },
+          { "input": "cat dog", "expectedOutput": "cat" },
+          { "input": "x", "expectedOutput": "x" }
+        ]
+      },
+      {
+        "id": 10,
+        "title": "Postfix Calculator",
+        "difficulty": "Hard",
+        "description": "Evaluate a space-separated postfix expression with integers and + - *.",
+        "language": "cpp",
+        "boilerplate": "#include <bits/stdc++.h>\nusing namespace std;\n\nint solve(string s) {\n    // TODO: write your code here\n    return 0;\n}\n\nint main() {\n    string x; getline(cin, x);\n    cout << solve(x) << endl;\n}\n",
+        "solution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint solve(string s) {\n    istringstream in(s);\n    stack<int> st; string t;\n    while (in >> t) {\n        if (t == \"+\" || t == \"-\" || t == \"*\") {\n            int b = st.top(); st.pop();\n            int a = st.top(); st.pop();\n            st.push(t == \"+\" ? a + b : t == \"-\" ? a - b : a * b);\n        } else st.push(stoi(t));\n    }\n    return st.top();\n}\n\nint main() {\n    string x; getline(cin, x);\n    cout << solve(x) << endl;\n}\n",
+        "testCases": [
+          { "input": "2 3 +", "expectedOutput": "5" },
+          { "input": "4 2 - 5 *", "expectedOutput": "10" },
+          { "input": "7", "expectedOutput": "7" }
+        ]
+      }
+    ]
+  },
+  {
+    "skill": "Java",
+    "questions": [
+      {
+        "id": 1,
+        "title": "Uppercase Counter",
+        "difficulty": "Easy",
+        "description": "Print the number of uppercase letters.",
+        "language": "java",
+        "boilerplate": "import java.util.*;\n\npublic class Main {\n    static int solve(String s) {\n        // TODO: write your code here\n        return 0;\n    }\n\n    public static void main(String[] args) {\n        System.out.println(solve(new Scanner(System.in).nextLine()));\n    }\n}\n",
+        "solution": "import java.util.*;\n\npublic class Main {\n    static int solve(String s) {\n        return (int) s.chars().filter(Character::isUpperCase).count();\n    }\n\n    public static void main(String[] args) {\n        System.out.println(solve(new Scanner(System.in).nextLine()));\n    }\n}\n",
+        "testCases": [
+          { "input": "HeLLo", "expectedOutput": "3" },
+          { "input": "abc", "expectedOutput": "0" },
+          { "input": "JAVA", "expectedOutput": "4" }
+        ]
+      },
+      {
+        "id": 2,
+        "title": "Username Generator",
+        "difficulty": "Easy",
+        "description": "Given `First Last`, print a lowercase username in the form first.last.",
+        "language": "java",
+        "boilerplate": "import java.util.*;\n\npublic class Main {\n    static String solve(String s) {\n        // TODO: write your code here\n        return \"\";\n    }\n\n    public static void main(String[] args) {\n        System.out.println(solve(new Scanner(System.in).nextLine()));\n    }\n}\n",
+        "solution": "import java.util.*;\n\npublic class Main {\n    static String solve(String s) {\n        return String.join(\".\", s.trim().toLowerCase().split(\"\\\\s+\"));\n    }\n\n    public static void main(String[] args) {\n        System.out.println(solve(new Scanner(System.in).nextLine()));\n    }\n}\n",
+        "testCases": [
+          { "input": "Rahul Dravid", "expectedOutput": "rahul.dravid" },
+          { "input": "Ada Lovelace", "expectedOutput": "ada.lovelace" },
+          { "input": "Neo", "expectedOutput": "neo" }
+        ]
+      },
+      {
+        "id": 3,
+        "title": "Cart Total",
+        "difficulty": "Easy",
+        "description": "Input: space-separated item prices. Print the total.",
+        "language": "java",
+        "boilerplate": "import java.util.*;\n\npublic class Main {\n    static int solve(String s) {\n        // TODO: write your code here\n        return 0;\n    }\n\n    public static void main(String[] args) {\n        System.out.println(solve(new Scanner(System.in).nextLine()));\n    }\n}\n",
+        "solution": "import java.util.*;\n\npublic class Main {\n    static int solve(String s) {\n        int t = 0;\n        for (String p : s.trim().split(\" +\")) t += Integer.parseInt(p);\n        return t;\n    }\n\n    public static void main(String[] args) {\n        System.out.println(solve(new Scanner(System.in).nextLine()));\n    }\n}\n",
+        "testCases": [
+          { "input": "100 250 49", "expectedOutput": "399" },
+          { "input": "5", "expectedOutput": "5" },
+          { "input": "0 0", "expectedOutput": "0" }
+        ]
+      },
+      {
+        "id": 4,
+        "title": "Leap Year",
+        "difficulty": "Easy",
+        "description": "Print Leap or Common for the given year.",
+        "language": "java",
+        "boilerplate": "import java.util.*;\n\npublic class Main {\n    static String solve(String s) {\n        // TODO: write your code here\n        return \"\";\n    }\n\n    public static void main(String[] args) {\n        System.out.println(solve(new Scanner(System.in).nextLine()));\n    }\n}\n",
+        "solution": "import java.util.*;\n\npublic class Main {\n    static String solve(String s) {\n        int y = Integer.parseInt(s.trim());\n        return (y % 4 == 0 && y % 100 != 0) || y % 400 == 0 ? \"Leap\" : \"Common\";\n    }\n\n    public static void main(String[] args) {\n        System.out.println(solve(new Scanner(System.in).nextLine()));\n    }\n}\n",
+        "testCases": [
+          { "input": "2024", "expectedOutput": "Leap" },
+          { "input": "1900", "expectedOutput": "Common" },
+          { "input": "2000", "expectedOutput": "Leap" }
+        ]
+      },
+      {
+        "id": 5,
+        "title": "Phone Masker",
+        "difficulty": "Easy",
+        "description": "Replace all but the last 4 digits with *.",
+        "language": "java",
+        "boilerplate": "import java.util.*;\n\npublic class Main {\n    static String solve(String s) {\n        // TODO: write your code here\n        return \"\";\n    }\n\n    public static void main(String[] args) {\n        System.out.println(solve(new Scanner(System.in).nextLine()));\n    }\n}\n",
+        "solution": "import java.util.*;\n\npublic class Main {\n    static String solve(String s) {\n        int n = Math.max(0, s.length() - 4);\n        return \"*\".repeat(n) + s.substring(n);\n    }\n\n    public static void main(String[] args) {\n        System.out.println(solve(new Scanner(System.in).nextLine()));\n    }\n}\n",
+        "testCases": [
+          { "input": "9876543210", "expectedOutput": "******3210" },
+          { "input": "1234", "expectedOutput": "1234" },
+          { "input": "55555", "expectedOutput": "*5555" }
+        ]
+      },
+      {
+        "id": 6,
+        "title": "Missing Seat",
+        "difficulty": "Medium",
+        "description": "Input: distinct numbers from 0..n with one missing. Print the missing number.",
+        "language": "java",
+        "boilerplate": "import java.util.*;\n\npublic class Main {\n    static int solve(String s) {\n        // TODO: write your code here\n        return 0;\n    }\n\n    public static void main(String[] args) {\n        System.out.println(solve(new Scanner(System.in).nextLine()));\n    }\n}\n",
+        "solution": "import java.util.*;\n\npublic class Main {\n    static int solve(String s) {\n        String[] p = s.trim().split(\" +\");\n        int t = p.length * (p.length + 1) / 2;\n        for (String x : p) t -= Integer.parseInt(x);\n        return t;\n    }\n\n    public static void main(String[] args) {\n        System.out.println(solve(new Scanner(System.in).nextLine()));\n    }\n}\n",
+        "testCases": [
+          { "input": "3 0 1", "expectedOutput": "2" },
+          { "input": "0 1", "expectedOutput": "2" },
+          { "input": "1", "expectedOutput": "0" }
+        ]
+      },
+      {
+        "id": 7,
+        "title": "Title Case",
+        "difficulty": "Medium",
+        "description": "Capitalise the first letter of every word and lowercase the rest.",
+        "language": "java",
+        "boilerplate": "import java.util.*;\n\npublic class Main {\n    static String solve(String s) {\n        // TODO: write your code here\n        return \"\";\n    }\n\n    public static void main(String[] args) {\n        System.out.println(solve(new Scanner(System.in).nextLine()));\n    }\n}\n",
+        "solution": "import java.util.*;\n\npublic class Main {\n    static String solve(String s) {\n        StringBuilder b = new StringBuilder();\n        for (String w : s.trim().split(\" +\"))\n            b.append(Character.toUpperCase(w.charAt(0))).append(w.substring(1).toLowerCase()).append(\" \");\n        return b.toString().trim();\n    }\n\n    public static void main(String[] args) {\n        System.out.println(solve(new Scanner(System.in).nextLine()));\n    }\n}\n",
+        "testCases": [
+          { "input": "hello WORLD", "expectedOutput": "Hello World" },
+          { "input": "java", "expectedOutput": "Java" },
+          { "input": "a b c", "expectedOutput": "A B C" }
+        ]
+      },
+      {
+        "id": 8,
+        "title": "Stock Profit",
+        "difficulty": "Medium",
+        "description": "Input: daily prices. Print the best profit from one buy followed by one sell (0 if none).",
+        "language": "java",
+        "boilerplate": "import java.util.*;\n\npublic class Main {\n    static int solve(String s) {\n        // TODO: write your code here\n        return 0;\n    }\n\n    public static void main(String[] args) {\n        System.out.println(solve(new Scanner(System.in).nextLine()));\n    }\n}\n",
+        "solution": "import java.util.*;\n\npublic class Main {\n    static int solve(String s) {\n        int min = Integer.MAX_VALUE, best = 0;\n        for (String x : s.trim().split(\" +\")) {\n            int p = Integer.parseInt(x);\n            min = Math.min(min, p);\n            best = Math.max(best, p - min);\n        }\n        return best;\n    }\n\n    public static void main(String[] args) {\n        System.out.println(solve(new Scanner(System.in).nextLine()));\n    }\n}\n",
+        "testCases": [
+          { "input": "7 1 5 3 6 4", "expectedOutput": "5" },
+          { "input": "9 7 4", "expectedOutput": "0" },
+          { "input": "2 10", "expectedOutput": "8" }
+        ]
+      },
+      {
+        "id": 9,
+        "title": "Word Frequency",
+        "difficulty": "Medium",
+        "description": "Print each word with its count, alphabetically, as a map.",
+        "language": "java",
+        "boilerplate": "import java.util.*;\n\npublic class Main {\n    static String solve(String s) {\n        // TODO: write your code here\n        return \"\";\n    }\n\n    public static void main(String[] args) {\n        System.out.println(solve(new Scanner(System.in).nextLine()));\n    }\n}\n",
+        "solution": "import java.util.*;\n\npublic class Main {\n    static String solve(String s) {\n        Map<String, Integer> m = new TreeMap<>();\n        for (String w : s.trim().split(\" +\")) m.merge(w, 1, Integer::sum);\n        return m.toString();\n    }\n\n    public static void main(String[] args) {\n        System.out.println(solve(new Scanner(System.in).nextLine()));\n    }\n}\n",
+        "testCases": [
+          { "input": "b a b", "expectedOutput": "{a=1, b=2}" },
+          { "input": "x", "expectedOutput": "{x=1}" },
+          { "input": "to to to", "expectedOutput": "{to=3}" }
+        ]
+      },
+      {
+        "id": 10,
+        "title": "Roman Numeral Decoder",
+        "difficulty": "Hard",
+        "description": "Convert a valid Roman numeral to an integer.",
+        "language": "java",
+        "boilerplate": "import java.util.*;\n\npublic class Main {\n    static int solve(String s) {\n        // TODO: write your code here\n        return 0;\n    }\n\n    public static void main(String[] args) {\n        System.out.println(solve(new Scanner(System.in).nextLine()));\n    }\n}\n",
+        "solution": "import java.util.*;\n\npublic class Main {\n    static int solve(String s) {\n        String k = \"IVXLCDM\";\n        int[] v = {1, 5, 10, 50, 100, 500, 1000};\n        int t = 0, prev = 0;\n        for (int i = s.length() - 1; i >= 0; i--) {\n            int x = v[k.indexOf(s.charAt(i))];\n            t += x < prev ? -x : x;\n            prev = x;\n        }\n        return t;\n    }\n\n    public static void main(String[] args) {\n        System.out.println(solve(new Scanner(System.in).nextLine()));\n    }\n}\n",
+        "testCases": [
+          { "input": "XIV", "expectedOutput": "14" },
+          { "input": "MCMXCIV", "expectedOutput": "1994" },
+          { "input": "III", "expectedOutput": "3" }
+        ]
+      }
+    ]
+  },
+  {
+    "skill": "Python",
+    "questions": [
+      {
+        "id": 1,
+        "title": "Vowel Counter",
+        "difficulty": "Easy",
+        "description": "Print the number of vowels in the sentence (case-insensitive).",
+        "language": "python",
+        "boilerplate": "def solve(s):\n    # TODO: write your code here\n    pass\n\nprint(solve(input()))",
+        "solution": "def solve(s):\n    return sum(c in 'aeiou' for c in s.lower())\n\nprint(solve(input()))",
+        "testCases": [
+          { "input": "Hello World", "expectedOutput": "3" },
+          { "input": "sky", "expectedOutput": "0" },
+          { "input": "AEIOU", "expectedOutput": "5" }
+        ]
+      },
+      {
+        "id": 2,
+        "title": "Anagram Check",
+        "difficulty": "Easy",
+        "description": "Two lines, one word each. Print True if they are anagrams (ignore case).",
+        "language": "python",
+        "boilerplate": "def solve(a, b):\n    # TODO: write your code here\n    pass\n\nprint(solve(input(), input()))",
+        "solution": "def solve(a, b):\n    return sorted(a.lower()) == sorted(b.lower())\n\nprint(solve(input(), input()))",
+        "testCases": [
+          { "input": "listen\nSilent", "expectedOutput": "True" },
+          { "input": "abc\nabd", "expectedOutput": "False" },
+          { "input": "a\naa", "expectedOutput": "False" }
+        ]
+      },
+      {
+        "id": 3,
+        "title": "Initials Maker",
+        "difficulty": "Easy",
+        "description": "Given a full name, print its initials in uppercase separated by dots.",
+        "language": "python",
+        "boilerplate": "def solve(s):\n    # TODO: write your code here\n    pass\n\nprint(solve(input()))",
+        "solution": "def solve(s):\n    return '.'.join(w[0].upper() for w in s.split())\n\nprint(solve(input()))",
+        "testCases": [
+          { "input": "virat kohli", "expectedOutput": "V.K" },
+          { "input": "a p j abdul", "expectedOutput": "A.P.J.A" },
+          { "input": "madonna", "expectedOutput": "M" }
+        ]
+      },
+      {
+        "id": 4,
+        "title": "Remove Duplicates",
+        "difficulty": "Easy",
+        "description": "Remove duplicate numbers while keeping the first-seen order.",
+        "language": "python",
+        "boilerplate": "def solve(a):\n    # TODO: write your code here\n    pass\n\nprint(solve(list(map(int, input().split()))))",
+        "solution": "def solve(a):\n    return list(dict.fromkeys(a))\n\nprint(solve(list(map(int, input().split()))))",
+        "testCases": [
+          { "input": "3 1 3 2 1", "expectedOutput": "[3, 1, 2]" },
+          { "input": "5 5 5", "expectedOutput": "[5]" },
+          { "input": "1 2", "expectedOutput": "[1, 2]" }
+        ]
+      },
+      {
+        "id": 5,
+        "title": "Run Length Encoder",
+        "difficulty": "Medium",
+        "description": "Compress a string so aaabcc becomes a3b1c2.",
+        "language": "python",
+        "boilerplate": "def solve(s):\n    # TODO: write your code here\n    pass\n\nprint(solve(input()))",
+        "solution": "def solve(s):\n    from itertools import groupby\n    return ''.join(f\"{k}{len(list(g))}\" for k, g in groupby(s))\n\nprint(solve(input()))",
+        "testCases": [
+          { "input": "aaabcc", "expectedOutput": "a3b1c2" },
+          { "input": "x", "expectedOutput": "x1" },
+          { "input": "abab", "expectedOutput": "a1b1a1b1" }
+        ]
+      },
+      {
+        "id": 6,
+        "title": "Second Largest",
+        "difficulty": "Easy",
+        "description": "Print the second largest distinct number, or None.",
+        "language": "python",
+        "boilerplate": "def solve(a):\n    # TODO: write your code here\n    pass\n\nprint(solve(list(map(int, input().split()))))",
+        "solution": "def solve(a):\n    u = sorted(set(a))\n    return u[-2] if len(u) > 1 else None\n\nprint(solve(list(map(int, input().split()))))",
+        "testCases": [
+          { "input": "4 9 9 2", "expectedOutput": "4" },
+          { "input": "7 7", "expectedOutput": "None" },
+          { "input": "-1 -5", "expectedOutput": "-5" }
+        ]
+      },
+      {
+        "id": 7,
+        "title": "Password Strength",
+        "difficulty": "Medium",
+        "description": "Print Strong if the password has 8+ characters, an uppercase, a lowercase and a digit. Otherwise print Weak.",
+        "language": "python",
+        "boilerplate": "def solve(s):\n    # TODO: write your code here\n    pass\n\nprint(solve(input()))",
+        "solution": "def solve(s):\n    ok = len(s) >= 8 and any(map(str.isupper, s)) and any(map(str.islower, s)) and any(map(str.isdigit, s))\n    return 'Strong' if ok else 'Weak'\n\nprint(solve(input()))",
+        "testCases": [
+          { "input": "Abcdef12", "expectedOutput": "Strong" },
+          { "input": "abcdefgh", "expectedOutput": "Weak" },
+          { "input": "Ab1", "expectedOutput": "Weak" }
+        ]
+      },
+      {
+        "id": 8,
+        "title": "Matrix Transpose",
+        "difficulty": "Medium",
+        "description": "Input: rows separated by `;`, values by spaces. Print the transpose as a list of lists.",
+        "language": "python",
+        "boilerplate": "def solve(s):\n    # TODO: write your code here\n    pass\n\nprint(solve(input()))",
+        "solution": "def solve(s):\n    rows = [list(map(int, r.split())) for r in s.split(';')]\n    return [list(c) for c in zip(*rows)]\n\nprint(solve(input()))",
+        "testCases": [
+          { "input": "1 2;3 4", "expectedOutput": "[[1, 3], [2, 4]]" },
+          { "input": "1 2 3", "expectedOutput": "[[1], [2], [3]]" },
+          { "input": "5", "expectedOutput": "[[5]]" }
+        ]
+      },
+      {
+        "id": 9,
+        "title": "Grade Grouper",
+        "difficulty": "Medium",
+        "description": "Input: `name:grade` pairs. Print a dict mapping each grade to its list of names.",
+        "language": "python",
+        "boilerplate": "def solve(s):\n    # TODO: write your code here\n    pass\n\nprint(solve(input()))",
+        "solution": "def solve(s):\n    d = {}\n    for p in s.split():\n        n, g = p.split(':')\n        d.setdefault(g, []).append(n)\n    return d\n\nprint(solve(input()))",
+        "testCases": [
+          { "input": "amy:A bob:B cy:A", "expectedOutput": "{'A': ['amy', 'cy'], 'B': ['bob']}" },
+          { "input": "x:C", "expectedOutput": "{'C': ['x']}" },
+          { "input": "a:B b:B", "expectedOutput": "{'B': ['a', 'b']}" }
+        ]
+      },
+      {
+        "id": 10,
+        "title": "Flatten Nested List",
+        "difficulty": "Hard",
+        "description": "Input: a nested Python list literal. Print it fully flattened.",
+        "language": "python",
+        "boilerplate": "def solve(s):\n    # TODO: write your code here\n    pass\n\nprint(solve(input()))",
+        "solution": "def solve(s):\n    import ast\n    def go(x):\n        return [z for e in x for z in go(e)] if isinstance(x, list) else [x]\n    return go(ast.literal_eval(s))\n\nprint(solve(input()))",
+        "testCases": [
+          { "input": "[1, [2, [3]], 4]", "expectedOutput": "[1, 2, 3, 4]" },
+          { "input": "[]", "expectedOutput": "[]" },
+          { "input": "[[[9]]]", "expectedOutput": "[9]" }
+        ]
+      }
+    ]
+  },
+  {
+    "skill": "Ruby",
+    "questions": [
+      {
+        "id": 1,
+        "title": "Greeting Card",
+        "difficulty": "Easy",
+        "description": "Given a name, print `Hello, Name!` with the name capitalised.",
+        "language": "ruby",
+        "boilerplate": "def solve(s)\n  # TODO: write your code here\nend\n\nputs solve(gets.chomp)\n",
+        "solution": "def solve(s)\n  \"Hello, #{s.capitalize}!\"\nend\n\nputs solve(gets.chomp)\n",
+        "testCases": [
+          { "input": "priya", "expectedOutput": "Hello, Priya!" },
+          { "input": "JOHN", "expectedOutput": "Hello, John!" },
+          { "input": "sam", "expectedOutput": "Hello, Sam!" }
+        ]
+      },
+      {
+        "id": 2,
+        "title": "Even Sum",
+        "difficulty": "Easy",
+        "description": "Input: integers. Print the sum of the even ones.",
+        "language": "ruby",
+        "boilerplate": "def solve(s)\n  # TODO: write your code here\nend\n\nputs solve(gets.chomp)\n",
+        "solution": "def solve(s)\n  s.split.map(&:to_i).select(&:even?).sum\nend\n\nputs solve(gets.chomp)\n",
+        "testCases": [
+          { "input": "1 2 3 4", "expectedOutput": "6" },
+          { "input": "5 7", "expectedOutput": "0" },
+          { "input": "10", "expectedOutput": "10" }
+        ]
+      },
+      {
+        "id": 3,
+        "title": "Shortest Word",
+        "difficulty": "Easy",
+        "description": "Print the shortest word (first one on a tie).",
+        "language": "ruby",
+        "boilerplate": "def solve(s)\n  # TODO: write your code here\nend\n\nputs solve(gets.chomp)\n",
+        "solution": "def solve(s)\n  s.split.min_by.with_index { |w, i| [w.length, i] }\nend\n\nputs solve(gets.chomp)\n",
+        "testCases": [
+          { "input": "ruby is fun", "expectedOutput": "is" },
+          { "input": "cat dog", "expectedOutput": "cat" },
+          { "input": "hello", "expectedOutput": "hello" }
+        ]
+      },
+      {
+        "id": 4,
+        "title": "Slug Maker",
+        "difficulty": "Medium",
+        "description": "Convert a blog title into a URL slug: lowercase, with hyphens in place of non-alphanumeric runs.",
+        "language": "ruby",
+        "boilerplate": "def solve(s)\n  # TODO: write your code here\nend\n\nputs solve(gets.chomp)\n",
+        "solution": "def solve(s)\n  s.downcase.gsub(/[^a-z0-9]+/, '-').gsub(/^-|-$/, '')\nend\n\nputs solve(gets.chomp)\n",
+        "testCases": [
+          { "input": "My First Post!", "expectedOutput": "my-first-post" },
+          { "input": "Ruby & Rails", "expectedOutput": "ruby-rails" },
+          { "input": "Hi", "expectedOutput": "hi" }
+        ]
+      },
+      {
+        "id": 5,
+        "title": "Factorial",
+        "difficulty": "Easy",
+        "description": "Print n! for a non-negative integer n.",
+        "language": "ruby",
+        "boilerplate": "def solve(s)\n  # TODO: write your code here\nend\n\nputs solve(gets.chomp)\n",
+        "solution": "def solve(s)\n  (1..s.to_i).reduce(1, :*)\nend\n\nputs solve(gets.chomp)\n",
+        "testCases": [
+          { "input": "5", "expectedOutput": "120" },
+          { "input": "0", "expectedOutput": "1" },
+          { "input": "10", "expectedOutput": "3628800" }
+        ]
+      },
+      {
+        "id": 6,
+        "title": "Email Domain Counter",
+        "difficulty": "Medium",
+        "description": "Input: space-separated emails. Print the number of distinct domains.",
+        "language": "ruby",
+        "boilerplate": "def solve(s)\n  # TODO: write your code here\nend\n\nputs solve(gets.chomp)\n",
+        "solution": "def solve(s)\n  s.split.map { |e| e.split('@').last.downcase }.uniq.size\nend\n\nputs solve(gets.chomp)\n",
+        "testCases": [
+          { "input": "a@x.com b@X.com c@y.in", "expectedOutput": "2" },
+          { "input": "a@z.io", "expectedOutput": "1" },
+          { "input": "p@a.com q@b.com r@c.com", "expectedOutput": "3" }
+        ]
+      },
+      {
+        "id": 7,
+        "title": "Digit Product",
+        "difficulty": "Easy",
+        "description": "Print the product of the digits of a non-negative integer.",
+        "language": "ruby",
+        "boilerplate": "def solve(s)\n  # TODO: write your code here\nend\n\nputs solve(gets.chomp)\n",
+        "solution": "def solve(s)\n  s.chars.map(&:to_i).reduce(:*)\nend\n\nputs solve(gets.chomp)\n",
+        "testCases": [
+          { "input": "234", "expectedOutput": "24" },
+          { "input": "105", "expectedOutput": "0" },
+          { "input": "9", "expectedOutput": "9" }
+        ]
+      },
+      {
+        "id": 8,
+        "title": "Alternate Case",
+        "difficulty": "Medium",
+        "description": "Uppercase letters at even indexes and lowercase those at odd indexes.",
+        "language": "ruby",
+        "boilerplate": "def solve(s)\n  # TODO: write your code here\nend\n\nputs solve(gets.chomp)\n",
+        "solution": "def solve(s)\n  s.chars.each_with_index.map { |c, i| i.even? ? c.upcase : c.downcase }.join\nend\n\nputs solve(gets.chomp)\n",
+        "testCases": [
+          { "input": "ruby", "expectedOutput": "RuBy" },
+          { "input": "HELLO", "expectedOutput": "HeLlO" },
+          { "input": "a", "expectedOutput": "A" }
+        ]
+      },
+      {
+        "id": 9,
+        "title": "Range Summary",
+        "difficulty": "Medium",
+        "description": "Input: sorted distinct integers. Compress consecutive runs, e.g. 1 2 3 7 becomes 1-3,7.",
+        "language": "ruby",
+        "boilerplate": "def solve(s)\n  # TODO: write your code here\nend\n\nputs solve(gets.chomp)\n",
+        "solution": "def solve(s)\n  s.split.map(&:to_i).chunk_while { |a, b| b == a + 1 }.map { |g| g.size > 1 ? \"#{g.first}-#{g.last}\" : g.first.to_s }.join(\",\")\nend\n\nputs solve(gets.chomp)\n",
+        "testCases": [
+          { "input": "1 2 3 7", "expectedOutput": "1-3,7" },
+          { "input": "4", "expectedOutput": "4" },
+          { "input": "1 3 4 5 9 10", "expectedOutput": "1,3-5,9-10" }
+        ]
+      },
+      {
+        "id": 10,
+        "title": "Isogram Check",
+        "difficulty": "Hard",
+        "description": "Print true if no letter repeats (ignore case and non-letters), otherwise false.",
+        "language": "ruby",
+        "boilerplate": "def solve(s)\n  # TODO: write your code here\nend\n\nputs solve(gets.chomp)\n",
+        "solution": "def solve(s)\n  l = s.downcase.scan(/[a-z]/)\n  l == l.uniq\nend\n\nputs solve(gets.chomp)\n",
+        "testCases": [
+          { "input": "background", "expectedOutput": "true" },
+          { "input": "Apple", "expectedOutput": "false" },
+          { "input": "six-year-old", "expectedOutput": "true" }
+        ]
+      }
+    ]
+  },
+  {
+    "skill": "SQL",
+    "questions": [
+      {
+        "id": 1,
+        "title": "High Earners",
+        "difficulty": "Easy",
+        "description": "Names of employees earning more than 65, ordered by name.  Table: emp(id, name, dept, salary).",
+        "language": "sql",
+        "boilerplate": "-- TODO: write your query here\nSELECT ",
+        "solution": "SELECT name FROM emp WHERE salary > 65 ORDER BY name;",
+        "schema": "CREATE TABLE emp(id INT, name TEXT, dept TEXT, salary INT);",
+        "testCases": [
+          { "setup": "INSERT INTO emp VALUES (1, 'Asha', 'IT', 70), (2, 'Ben', 'HR', 45), (3, 'Chitra', 'IT', 90);", "expectedOutput": "Asha\nChitra" },
+          { "setup": "INSERT INTO emp VALUES (1, 'Dev', 'HR', 60), (2, 'Esha', 'IT', 55), (3, 'Farid', 'HR', 80);", "expectedOutput": "Farid" }
+        ]
+      },
+      {
+        "id": 2,
+        "title": "Headcount",
+        "difficulty": "Easy",
+        "description": "Number of employees in each department, ordered by department.  Table: emp(id, name, dept, salary).",
+        "language": "sql",
+        "boilerplate": "-- TODO: write your query here\nSELECT ",
+        "solution": "SELECT dept, COUNT(*) FROM emp GROUP BY dept ORDER BY dept;",
+        "schema": "CREATE TABLE emp(id INT, name TEXT, dept TEXT, salary INT);",
+        "testCases": [
+          { "setup": "INSERT INTO emp VALUES (1, 'Asha', 'IT', 70), (2, 'Ben', 'HR', 45), (3, 'Chitra', 'IT', 90);", "expectedOutput": "HR | 1\nIT | 2" },
+          { "setup": "INSERT INTO emp VALUES (1, 'Dev', 'HR', 60), (2, 'Esha', 'IT', 55), (3, 'Farid', 'HR', 80);", "expectedOutput": "HR | 2\nIT | 1" }
+        ]
+      },
+      {
+        "id": 3,
+        "title": "Total Payroll",
+        "difficulty": "Easy",
+        "description": "The sum of all salaries.  Table: emp(id, name, dept, salary).",
+        "language": "sql",
+        "boilerplate": "-- TODO: write your query here\nSELECT ",
+        "solution": "SELECT SUM(salary) FROM emp;",
+        "schema": "CREATE TABLE emp(id INT, name TEXT, dept TEXT, salary INT);",
+        "testCases": [
+          { "setup": "INSERT INTO emp VALUES (1, 'Asha', 'IT', 70), (2, 'Ben', 'HR', 45), (3, 'Chitra', 'IT', 90);", "expectedOutput": "205" },
+          { "setup": "INSERT INTO emp VALUES (1, 'Dev', 'HR', 60), (2, 'Esha', 'IT', 55), (3, 'Farid', 'HR', 80);", "expectedOutput": "195" }
+        ]
+      },
+      {
+        "id": 4,
+        "title": "IT Team",
+        "difficulty": "Easy",
+        "description": "id and name of everyone in IT, ordered by id.  Table: emp(id, name, dept, salary).",
+        "language": "sql",
+        "boilerplate": "-- TODO: write your query here\nSELECT ",
+        "solution": "SELECT id, name FROM emp WHERE dept = 'IT' ORDER BY id;",
+        "schema": "CREATE TABLE emp(id INT, name TEXT, dept TEXT, salary INT);",
+        "testCases": [
+          { "setup": "INSERT INTO emp VALUES (1, 'Asha', 'IT', 70), (2, 'Ben', 'HR', 45), (3, 'Chitra', 'IT', 90);", "expectedOutput": "1 | Asha\n3 | Chitra" },
+          { "setup": "INSERT INTO emp VALUES (1, 'Dev', 'HR', 60), (2, 'Esha', 'IT', 55), (3, 'Farid', 'HR', 80);", "expectedOutput": "2 | Esha" }
+        ]
+      },
+      {
+        "id": 5,
+        "title": "Second Highest Salary",
+        "difficulty": "Medium",
+        "description": "The second highest distinct salary.  Table: emp(id, name, dept, salary).",
+        "language": "sql",
+        "boilerplate": "-- TODO: write your query here\nSELECT ",
+        "solution": "SELECT MAX(salary) FROM emp WHERE salary < (SELECT MAX(salary) FROM emp);",
+        "schema": "CREATE TABLE emp(id INT, name TEXT, dept TEXT, salary INT);",
+        "testCases": [
+          { "setup": "INSERT INTO emp VALUES (1, 'Asha', 'IT', 70), (2, 'Ben', 'HR', 45), (3, 'Chitra', 'IT', 90);", "expectedOutput": "70" },
+          { "setup": "INSERT INTO emp VALUES (1, 'Dev', 'HR', 60), (2, 'Esha', 'IT', 55), (3, 'Farid', 'HR', 80);", "expectedOutput": "60" }
+        ]
+      },
+      {
+        "id": 6,
+        "title": "Above Average",
+        "difficulty": "Medium",
+        "description": "Names of employees earning more than the company average, ordered by name.  Table: emp(id, name, dept, salary).",
+        "language": "sql",
+        "boilerplate": "-- TODO: write your query here\nSELECT ",
+        "solution": "SELECT name FROM emp WHERE salary > (SELECT AVG(salary) FROM emp) ORDER BY name;",
+        "schema": "CREATE TABLE emp(id INT, name TEXT, dept TEXT, salary INT);",
+        "testCases": [
+          { "setup": "INSERT INTO emp VALUES (1, 'Asha', 'IT', 70), (2, 'Ben', 'HR', 45), (3, 'Chitra', 'IT', 90);", "expectedOutput": "Asha\nChitra" },
+          { "setup": "INSERT INTO emp VALUES (1, 'Dev', 'HR', 60), (2, 'Esha', 'IT', 55), (3, 'Farid', 'HR', 80);", "expectedOutput": "Farid" }
+        ]
+      },
+      {
+        "id": 7,
+        "title": "Big Departments",
+        "difficulty": "Medium",
+        "description": "Departments that have at least 2 employees.  Table: emp(id, name, dept, salary).",
+        "language": "sql",
+        "boilerplate": "-- TODO: write your query here\nSELECT ",
+        "solution": "SELECT dept FROM emp GROUP BY dept HAVING COUNT(*) >= 2;",
+        "schema": "CREATE TABLE emp(id INT, name TEXT, dept TEXT, salary INT);",
+        "testCases": [
+          { "setup": "INSERT INTO emp VALUES (1, 'Asha', 'IT', 70), (2, 'Ben', 'HR', 45), (3, 'Chitra', 'IT', 90);", "expectedOutput": "IT" },
+          { "setup": "INSERT INTO emp VALUES (1, 'Dev', 'HR', 60), (2, 'Esha', 'IT', 55), (3, 'Farid', 'HR', 80);", "expectedOutput": "HR" }
+        ]
+      },
+      {
+        "id": 8,
+        "title": "Salary Bands",
+        "difficulty": "Medium",
+        "description": "Each name with High if salary >= 70, otherwise Standard, ordered by id.  Table: emp(id, name, dept, salary).",
+        "language": "sql",
+        "boilerplate": "-- TODO: write your query here\nSELECT ",
+        "solution": "SELECT name, CASE WHEN salary >= 70 THEN 'High' ELSE 'Standard' END FROM emp ORDER BY id;",
+        "schema": "CREATE TABLE emp(id INT, name TEXT, dept TEXT, salary INT);",
+        "testCases": [
+          { "setup": "INSERT INTO emp VALUES (1, 'Asha', 'IT', 70), (2, 'Ben', 'HR', 45), (3, 'Chitra', 'IT', 90);", "expectedOutput": "Asha | High\nBen | Standard\nChitra | High" },
+          { "setup": "INSERT INTO emp VALUES (1, 'Dev', 'HR', 60), (2, 'Esha', 'IT', 55), (3, 'Farid', 'HR', 80);", "expectedOutput": "Dev | Standard\nEsha | Standard\nFarid | High" }
+        ]
+      },
+      {
+        "id": 9,
+        "title": "Department Topper",
+        "difficulty": "Hard",
+        "description": "The highest paid employee of each department: dept and name, ordered by dept.  Table: emp(id, name, dept, salary).",
+        "language": "sql",
+        "boilerplate": "-- TODO: write your query here\nSELECT ",
+        "solution": "SELECT dept, name FROM emp e WHERE salary = (SELECT MAX(salary) FROM emp WHERE dept = e.dept) ORDER BY dept;",
+        "schema": "CREATE TABLE emp(id INT, name TEXT, dept TEXT, salary INT);",
+        "testCases": [
+          { "setup": "INSERT INTO emp VALUES (1, 'Asha', 'IT', 70), (2, 'Ben', 'HR', 45), (3, 'Chitra', 'IT', 90);", "expectedOutput": "HR | Ben\nIT | Chitra" },
+          { "setup": "INSERT INTO emp VALUES (1, 'Dev', 'HR', 60), (2, 'Esha', 'IT', 55), (3, 'Farid', 'HR', 80);", "expectedOutput": "HR | Farid\nIT | Esha" }
+        ]
+      },
+      {
+        "id": 10,
+        "title": "Salary Rank",
+        "difficulty": "Hard",
+        "description": "Each name with its salary rank (1 = highest) using a window function, ordered by rank.  Table: emp(id, name, dept, salary).",
+        "language": "sql",
+        "boilerplate": "-- TODO: write your query here\nSELECT ",
+        "solution": "SELECT name, RANK() OVER (ORDER BY salary DESC) AS rnk FROM emp ORDER BY rnk;",
+        "schema": "CREATE TABLE emp(id INT, name TEXT, dept TEXT, salary INT);",
+        "testCases": [
+          { "setup": "INSERT INTO emp VALUES (1, 'Asha', 'IT', 70), (2, 'Ben', 'HR', 45), (3, 'Chitra', 'IT', 90);", "expectedOutput": "Chitra | 1\nAsha | 2\nBen | 3" },
+          { "setup": "INSERT INTO emp VALUES (1, 'Dev', 'HR', 60), (2, 'Esha', 'IT', 55), (3, 'Farid', 'HR', 80);", "expectedOutput": "Farid | 1\nDev | 2\nEsha | 3" }
+        ]
+      }
+    ]
+  },
+  {
+    "skill": "React",
+    "questions": [
+      {
+        "id": 1,
+        "title": "Greeting",
+        "difficulty": "Easy",
+        "description": "Render `Hello, {name}!`. Use Guest if no name is passed.",
+        "language": "jsx",
+        "boilerplate": "export default function Greeting({ name = 'Guest' }) {\n  // TODO: write your code here\n  return null;\n}\n",
+        "solution": "export default function Greeting({ name = 'Guest' }) {\n  return <h1>Hello, {name}!</h1>;\n}\n",
+        "fileName": "Greeting.jsx",
+        "testCases": [
+          { "testCode": "render(<Greeting name=\"Ravi\" />);\nexpect(screen.getByText('Hello, Ravi!')).toBeTruthy();" },
+          { "testCode": "render(<Greeting />);\nexpect(screen.getByText('Hello, Guest!')).toBeTruthy();" }
+        ]
+      },
+      {
+        "id": 2,
+        "title": "Counter",
+        "difficulty": "Easy",
+        "description": "Show a count starting at 0 and a button `Add` that increases it by 1.",
+        "language": "jsx",
+        "boilerplate": "import { useState } from 'react';\n\nexport default function Counter() {\n  // TODO: write your code here\n  return null;\n}\n",
+        "solution": "import { useState } from 'react';\n\nexport default function Counter() {\n  const [n, setN] = useState(0);\n  return (\n    <div>\n      <p>Count: {n}</p>\n      <button onClick={() => setN(n + 1)}>Add</button>\n    </div>\n  );\n}\n",
+        "fileName": "Counter.jsx",
+        "testCases": [
+          { "testCode": "render(<Counter />);\nexpect(screen.getByText('Count: 0')).toBeTruthy();" },
+          { "testCode": "render(<Counter />);\nfireEvent.click(screen.getByText('Add'));\nexpect(screen.getByText('Count: 1')).toBeTruthy();" }
+        ]
+      },
+      {
+        "id": 3,
+        "title": "Show Hide Answer",
+        "difficulty": "Easy",
+        "description": "A button toggles the text `42` on and off.",
+        "language": "jsx",
+        "boilerplate": "import { useState } from 'react';\n\nexport default function Answer() {\n  // TODO: write your code here\n  return null;\n}\n",
+        "solution": "import { useState } from 'react';\n\nexport default function Answer() {\n  const [open, setOpen] = useState(false);\n  return (\n    <div>\n      <button onClick={() => setOpen(!open)}>Toggle</button>\n      {open && <p>42</p>}\n    </div>\n  );\n}\n",
+        "fileName": "Answer.jsx",
+        "testCases": [
+          { "testCode": "render(<Answer />);\nexpect(screen.queryByText('42')).toBeNull();" },
+          { "testCode": "render(<Answer />);\nfireEvent.click(screen.getByText('Toggle'));\nexpect(screen.getByText('42')).toBeTruthy();" }
+        ]
+      },
+      {
+        "id": 4,
+        "title": "Skill List",
+        "difficulty": "Easy",
+        "description": "Render `items` as list items, or `No skills` if the array is empty.",
+        "language": "jsx",
+        "boilerplate": "export default function SkillList({ items }) {\n  // TODO: write your code here\n  return null;\n}\n",
+        "solution": "export default function SkillList({ items }) {\n  if (!items.length) return <p>No skills</p>;\n  return <ul>{items.map(i => <li key={i}>{i}</li>)}</ul>;\n}\n",
+        "fileName": "SkillList.jsx",
+        "testCases": [
+          { "testCode": "render(<SkillList items={['C', 'Java']} />);\nexpect(screen.getAllByRole('listitem')).toHaveLength(2);" },
+          { "testCode": "render(<SkillList items={[]} />);\nexpect(screen.getByText('No skills')).toBeTruthy();" }
+        ]
+      },
+      {
+        "id": 5,
+        "title": "Character Counter",
+        "difficulty": "Medium",
+        "description": "A textbox that shows how many characters have been typed.",
+        "language": "jsx",
+        "boilerplate": "import { useState } from 'react';\n\nexport default function CharCounter() {\n  // TODO: write your code here\n  return null;\n}\n",
+        "solution": "import { useState } from 'react';\n\nexport default function CharCounter() {\n  const [v, setV] = useState('');\n  return (\n    <div>\n      <input value={v} onChange={e => setV(e.target.value)} />\n      <p>{v.length} characters</p>\n    </div>\n  );\n}\n",
+        "fileName": "CharCounter.jsx",
+        "testCases": [
+          { "testCode": "render(<CharCounter />);\nexpect(screen.getByText('0 characters')).toBeTruthy();" },
+          { "testCode": "render(<CharCounter />);\nfireEvent.change(screen.getByRole('textbox'), { target: { value: 'react' } });\nexpect(screen.getByText('5 characters')).toBeTruthy();" }
+        ]
+      },
+      {
+        "id": 6,
+        "title": "Terms Gate",
+        "difficulty": "Medium",
+        "description": "A `Continue` button stays disabled until the checkbox is checked.",
+        "language": "jsx",
+        "boilerplate": "import { useState } from 'react';\n\nexport default function TermsGate() {\n  // TODO: write your code here\n  return null;\n}\n",
+        "solution": "import { useState } from 'react';\n\nexport default function TermsGate() {\n  const [ok, setOk] = useState(false);\n  return (\n    <div>\n      <input type=\"checkbox\" checked={ok} onChange={() => setOk(!ok)} />\n      <button disabled={!ok}>Continue</button>\n    </div>\n  );\n}\n",
+        "fileName": "TermsGate.jsx",
+        "testCases": [
+          { "testCode": "render(<TermsGate />);\nexpect(screen.getByRole('button').disabled).toBe(true);" },
+          { "testCode": "render(<TermsGate />);\nfireEvent.click(screen.getByRole('checkbox'));\nexpect(screen.getByRole('button').disabled).toBe(false);" }
+        ]
+      },
+      {
+        "id": 7,
+        "title": "Search Filter",
+        "difficulty": "Medium",
+        "description": "Filter `items` by the text typed in the textbox (case-insensitive).",
+        "language": "jsx",
+        "boilerplate": "import { useState } from 'react';\n\nexport default function SearchFilter({ items }) {\n  // TODO: write your code here\n  return null;\n}\n",
+        "solution": "import { useState } from 'react';\n\nexport default function SearchFilter({ items }) {\n  const [q, setQ] = useState('');\n  const shown = items.filter(i => i.toLowerCase().includes(q.toLowerCase()));\n  return (\n    <div>\n      <input value={q} onChange={e => setQ(e.target.value)} />\n      <ul>{shown.map(i => <li key={i}>{i}</li>)}</ul>\n    </div>\n  );\n}\n",
+        "fileName": "SearchFilter.jsx",
+        "testCases": [
+          { "testCode": "render(<SearchFilter items={['Python', 'Ruby']} />);\nexpect(screen.getAllByRole('listitem')).toHaveLength(2);" },
+          { "testCode": "render(<SearchFilter items={['Python', 'Ruby']} />);\nfireEvent.change(screen.getByRole('textbox'), { target: { value: 'py' } });\nexpect(screen.getAllByRole('listitem')).toHaveLength(1);" }
+        ]
+      },
+      {
+        "id": 8,
+        "title": "Star Rating",
+        "difficulty": "Medium",
+        "description": "Show 5 buttons labelled 1 to 5. Clicking one displays `Rated: N`.",
+        "language": "jsx",
+        "boilerplate": "import { useState } from 'react';\n\nexport default function StarRating() {\n  // TODO: write your code here\n  return null;\n}\n",
+        "solution": "import { useState } from 'react';\n\nexport default function StarRating() {\n  const [n, setN] = useState(0);\n  return (\n    <div>\n      {[1, 2, 3, 4, 5].map(i => <button key={i} onClick={() => setN(i)}>{i}</button>)}\n      <p>Rated: {n}</p>\n    </div>\n  );\n}\n",
+        "fileName": "StarRating.jsx",
+        "testCases": [
+          { "testCode": "render(<StarRating />);\nexpect(screen.getAllByRole('button')).toHaveLength(5);" },
+          { "testCode": "render(<StarRating />);\nfireEvent.click(screen.getByText('4'));\nexpect(screen.getByText('Rated: 4')).toBeTruthy();" }
+        ]
+      },
+      {
+        "id": 9,
+        "title": "Tabs",
+        "difficulty": "Hard",
+        "description": "Given `tabs` as [{label, body}], show a button per tab and only the selected body. The first is selected by default.",
+        "language": "jsx",
+        "boilerplate": "import { useState } from 'react';\n\nexport default function Tabs({ tabs }) {\n  // TODO: write your code here\n  return null;\n}\n",
+        "solution": "import { useState } from 'react';\n\nexport default function Tabs({ tabs }) {\n  const [i, setI] = useState(0);\n  return (\n    <div>\n      {tabs.map((t, k) => <button key={t.label} onClick={() => setI(k)}>{t.label}</button>)}\n      <section>{tabs[i].body}</section>\n    </div>\n  );\n}\n",
+        "fileName": "Tabs.jsx",
+        "testCases": [
+          { "testCode": "render(<Tabs tabs={[{label:'A',body:'one'},{label:'B',body:'two'}]} />);\nexpect(screen.getByText('one')).toBeTruthy();" },
+          { "testCode": "render(<Tabs tabs={[{label:'A',body:'one'},{label:'B',body:'two'}]} />);\nfireEvent.click(screen.getByText('B'));\nexpect(screen.getByText('two')).toBeTruthy();\nexpect(screen.queryByText('one')).toBeNull();" }
+        ]
+      },
+      {
+        "id": 10,
+        "title": "Todo List",
+        "difficulty": "Hard",
+        "description": "Type a task and click `Add` to append it to the list. Blank tasks are ignored and the input clears after adding.",
+        "language": "jsx",
+        "boilerplate": "import { useState } from 'react';\n\nexport default function Todo() {\n  // TODO: write your code here\n  return null;\n}\n",
+        "solution": "import { useState } from 'react';\n\nexport default function Todo() {\n  const [text, setText] = useState('');\n  const [items, setItems] = useState([]);\n  const add = () => {\n    if (!text.trim()) return;\n    setItems([...items, text.trim()]);\n    setText('');\n  };\n  return (\n    <div>\n      <input value={text} onChange={e => setText(e.target.value)} />\n      <button onClick={add}>Add</button>\n      <ul>{items.map((t, k) => <li key={k}>{t}</li>)}</ul>\n    </div>\n  );\n}\n",
+        "fileName": "Todo.jsx",
+        "testCases": [
+          { "testCode": "render(<Todo />);\nfireEvent.click(screen.getByText('Add'));\nexpect(screen.queryAllByRole('listitem')).toHaveLength(0);" },
+          { "testCode": "render(<Todo />);\nfireEvent.change(screen.getByRole('textbox'), { target: { value: 'Study' } });\nfireEvent.click(screen.getByText('Add'));\nexpect(screen.getByText('Study')).toBeTruthy();\nexpect(screen.getByRole('textbox').value).toBe('');" }
+        ]
+      }
+    ]
+  }
+]
