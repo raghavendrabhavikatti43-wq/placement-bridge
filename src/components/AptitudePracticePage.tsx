@@ -35,16 +35,24 @@ export const AptitudePracticePage: React.FC<AptitudePracticePageProps> = ({
       ? APTITUDE_QUESTIONS
       : APTITUDE_QUESTIONS.filter((q) => q.category === selectedCategory);
 
+  const allFilteredAnswered =
+    filteredQuestions.length > 0 &&
+    filteredQuestions.every((q) => Boolean(answers[q.id]));
+
+  const [showResults, setShowResults] = useState<boolean>(() => allFilteredAnswered);
+
   const safeIndex = activeIndex < filteredQuestions.length ? activeIndex : 0;
   const currentQ = filteredQuestions[safeIndex] || APTITUDE_QUESTIONS[0];
+  const isFirstQuestion = safeIndex === 0;
+  const isLastQuestion = safeIndex >= filteredQuestions.length - 1;
 
   useEffect(() => {
-    if (isPaused) return;
+    if (isPaused || showResults) return;
     const t = setInterval(() => {
       setTimerSeconds((prev) => (prev > 0 ? prev - 1 : 0));
     }, 1000);
     return () => clearInterval(t);
-  }, [isPaused]);
+  }, [isPaused, showResults]);
 
   const formatTimer = (sec: number) => {
     const m = Math.floor(sec / 60);
@@ -65,17 +73,44 @@ export const AptitudePracticePage: React.FC<AptitudePracticePageProps> = ({
   const accuracy =
     attemptedCount > 0 ? Math.round((correctCount / attemptedCount) * 100) : 0;
 
+  const filteredCorrectCount = filteredQuestions.filter(
+    (q) => answers[q.id] && answers[q.id] === q.correctAnswer
+  ).length;
+  const filteredAttemptedCount = filteredQuestions.filter((q) => Boolean(answers[q.id])).length;
+  const filteredAccuracy =
+    filteredQuestions.length > 0
+      ? Math.round((filteredCorrectCount / filteredQuestions.length) * 100)
+      : 0;
+
   const selectedAnswer = answers[currentQ.id] || null;
   const hasAnswered = Boolean(selectedAnswer);
 
+  const handleSelectOption = (questionId: number, optionKey: string) => {
+    const nextAnswers = { ...answers, [questionId]: optionKey };
+    onSelectAnswer(questionId, optionKey);
+    const nowAllComplete =
+      filteredQuestions.length > 0 &&
+      filteredQuestions.every((q) => Boolean(nextAnswers[q.id]));
+    if (nowAllComplete) {
+      setShowResults(true);
+    }
+  };
+
   const handlePrevQuestion = () => {
-    setActiveIndex(
-      (prev) => (prev - 1 + filteredQuestions.length) % filteredQuestions.length
-    );
+    setActiveIndex((prev) => Math.max(0, prev - 1));
   };
 
   const handleNextQuestion = () => {
-    setActiveIndex((prev) => (prev + 1) % filteredQuestions.length);
+    if (allFilteredAnswered || isLastQuestion) return;
+    setActiveIndex((prev) => Math.min(filteredQuestions.length - 1, prev + 1));
+  };
+
+  const handleResetSession = () => {
+    onResetAnswers();
+    setTimerSeconds(20 * 60);
+    setActiveIndex(0);
+    setIsPaused(false);
+    setShowResults(false);
   };
 
   return (
@@ -102,11 +137,7 @@ export const AptitudePracticePage: React.FC<AptitudePracticePageProps> = ({
         <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
-            onClick={() => {
-              onResetAnswers();
-              setTimerSeconds(20 * 60);
-              setActiveIndex(0);
-            }}
+            onClick={handleResetSession}
             className="px-3.5 py-2 rounded-xl border border-surface-container-high text-on-surface text-xs font-bold hover:bg-surface-container-low transition-colors whitespace-nowrap shrink-0"
           >
             Reset Aptitude Session
@@ -168,6 +199,11 @@ export const AptitudePracticePage: React.FC<AptitudePracticePageProps> = ({
             onClick={() => {
               setSelectedCategory(cat);
               setActiveIndex(0);
+              const nextQs =
+                cat === 'All'
+                  ? APTITUDE_QUESTIONS
+                  : APTITUDE_QUESTIONS.filter((q) => q.category === cat);
+              setShowResults(nextQs.length > 0 && nextQs.every((q) => Boolean(answers[q.id])));
             }}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors whitespace-nowrap shrink-0 ${
               selectedCategory === cat
@@ -180,8 +216,134 @@ export const AptitudePracticePage: React.FC<AptitudePracticePageProps> = ({
         ))}
       </div>
 
-      {/* Main Question Workspace + Question Palette */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-sm">
+      {/* Main Results View OR Question Workspace + Question Palette */}
+      {showResults ? (
+        <div
+          id="aptitude-results-panel"
+          className="bg-surface-container-lowest p-space-lg rounded-2xl border border-surface-container-low space-y-6 animate-in fade-in duration-200"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-surface-container-low">
+            <div>
+              <span className="text-xs font-bold text-secondary uppercase tracking-wider block mb-1">
+                Aptitude Session Complete · {selectedCategory}
+              </span>
+              <h2 className="font-headline-xl text-on-surface font-extrabold">
+                Final Practice Results
+              </h2>
+              <p className="text-xs text-on-surface-variant mt-1">
+                You completed all {filteredQuestions.length} questions. Review your performance and step-by-step solutions below.
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={handleResetSession}
+                className="px-4 py-2 rounded-xl bg-secondary text-on-secondary text-xs font-bold hover:bg-secondary-container transition-colors whitespace-nowrap"
+              >
+                Retake Practice Session
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('practice-hub')}
+                className="px-4 py-2 rounded-xl border border-surface-container-high text-xs font-bold text-on-surface hover:bg-surface-container-low transition-colors whitespace-nowrap"
+              >
+                Practice Hub
+              </button>
+            </div>
+          </div>
+
+          {/* Score Summary Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 tabular-nums">
+            <div className="p-4 rounded-xl bg-surface-container-low/60 border border-surface-container">
+              <span className="text-xs text-outline font-semibold block">Final Score</span>
+              <span className="font-headline-xl text-secondary font-extrabold block mt-1">
+                {filteredCorrectCount} / {filteredQuestions.length}
+              </span>
+            </div>
+            <div className="p-4 rounded-xl bg-surface-container-low/60 border border-surface-container">
+              <span className="text-xs text-outline font-semibold block">Accuracy</span>
+              <span className="font-headline-xl text-on-surface font-extrabold block mt-1">
+                {filteredAccuracy}%
+              </span>
+            </div>
+            <div className="p-4 rounded-xl bg-surface-container-low/60 border border-surface-container">
+              <span className="text-xs text-outline font-semibold block">Correct Answers</span>
+              <span className="font-headline-xl text-emerald-600 dark:text-emerald-400 font-extrabold block mt-1">
+                {filteredCorrectCount}
+              </span>
+            </div>
+            <div className="p-4 rounded-xl bg-surface-container-low/60 border border-surface-container">
+              <span className="text-xs text-outline font-semibold block">Incorrect</span>
+              <span className="font-headline-xl text-error font-extrabold block mt-1">
+                {filteredAttemptedCount - filteredCorrectCount}
+              </span>
+            </div>
+          </div>
+
+          {/* Question-by-Question Answer Breakdown */}
+          <div className="space-y-3">
+            <h3 className="font-headline-sm text-on-surface font-bold">
+              Question Review &amp; Derivations
+            </h3>
+            {filteredQuestions.map((q, idx) => {
+              const userAns = answers[q.id];
+              const isRight = userAns === q.correctAnswer;
+              const correctOpt = q.options.find((o) => o.key === q.correctAnswer);
+              const userOpt = q.options.find((o) => o.key === userAns);
+              return (
+                <div
+                  key={q.id}
+                  className={`p-4 rounded-xl border space-y-2 ${
+                    isRight
+                      ? 'bg-emerald-500/5 border-emerald-500/30'
+                      : 'bg-error-container/20 border-error/30'
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-2 text-xs">
+                      <span className="font-mono font-bold text-on-surface">Q{idx + 1}</span>
+                      <span className="text-outline">·</span>
+                      <span className="font-semibold text-secondary">{q.category}</span>
+                    </div>
+                    <span
+                      className={`text-xs font-bold flex items-center gap-1 shrink-0 ${
+                        isRight ? 'text-emerald-700 dark:text-emerald-400' : 'text-error'
+                      }`}
+                    >
+                      <span className="material-symbols-outlined text-[16px]">
+                        {isRight ? 'check_circle' : 'cancel'}
+                      </span>
+                      {isRight ? 'Correct' : 'Incorrect'}
+                    </span>
+                  </div>
+                  <p className="text-sm font-medium text-on-surface">{q.question}</p>
+                  <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
+                    <span>
+                      Your answer:{' '}
+                      <strong className={isRight ? 'text-emerald-700 dark:text-emerald-400' : 'text-error'}>
+                        {userAns ? `${userAns}. ${userOpt?.text || ''}` : 'Not attempted'}
+                      </strong>
+                    </span>
+                    {!isRight && (
+                      <span>
+                        Correct answer:{' '}
+                        <strong className="text-emerald-700 dark:text-emerald-400">
+                          {q.correctAnswer}. {correctOpt?.text || ''}
+                        </strong>
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-xs text-on-surface-variant bg-surface-container-lowest/80 p-2.5 rounded-lg border border-surface-container">
+                    <strong>Solution:</strong> {q.explanation}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-sm">
         {/* Left 8-col: Active Aptitude Question Card */}
         <div className="lg:col-span-8 bg-surface-container-lowest p-space-lg rounded-2xl border border-surface-container-low space-y-4">
           <div className="flex items-center justify-between pb-3 border-b border-surface-container-low">
@@ -235,7 +397,7 @@ export const AptitudePracticePage: React.FC<AptitudePracticePageProps> = ({
                 <button
                   key={opt.key}
                   type="button"
-                  onClick={() => onSelectAnswer(currentQ.id, opt.key)}
+                  onClick={() => handleSelectOption(currentQ.id, opt.key)}
                   className={`w-full flex items-center justify-between p-3.5 rounded-xl border text-sm text-left transition-colors ${styleClass}`}
                 >
                   <div className="flex items-center gap-3">
@@ -273,8 +435,9 @@ export const AptitudePracticePage: React.FC<AptitudePracticePageProps> = ({
             <button
               id="aptitude-prev-question-btn"
               type="button"
+              disabled={isFirstQuestion}
               onClick={handlePrevQuestion}
-              className="px-4 py-2 rounded-xl border border-surface-container-high text-xs font-bold text-on-surface hover:bg-surface-container-low transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0"
+              className="px-4 py-2 rounded-xl border border-surface-container-high text-xs font-bold text-on-surface hover:bg-surface-container-low disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0"
             >
               <span className="material-symbols-outlined text-[16px]">arrow_back</span>
               <span>Previous Question</span>
@@ -284,15 +447,31 @@ export const AptitudePracticePage: React.FC<AptitudePracticePageProps> = ({
               {safeIndex + 1} / {filteredQuestions.length}
             </span>
 
-            <button
-              id="aptitude-next-question-btn"
-              type="button"
-              onClick={handleNextQuestion}
-              className="px-4 py-2 rounded-xl bg-secondary text-on-secondary text-xs font-bold hover:bg-secondary-container transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0"
-            >
-              <span>Next Question</span>
-              <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
-            </button>
+            {allFilteredAnswered ? (
+              <button
+                id="aptitude-view-results-btn"
+                type="button"
+                onClick={() => setShowResults(true)}
+                className="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-500 transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0"
+              >
+                <span className="material-symbols-outlined text-[16px]">assessment</span>
+                <span>View Results</span>
+              </button>
+            ) : !isLastQuestion ? (
+              <button
+                id="aptitude-next-question-btn"
+                type="button"
+                onClick={handleNextQuestion}
+                className="px-4 py-2 rounded-xl bg-secondary text-on-secondary text-xs font-bold hover:bg-secondary-container transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0"
+              >
+                <span>Next Question</span>
+                <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+              </button>
+            ) : (
+              <span className="text-xs font-semibold text-outline px-2">
+                Answer all questions to view results
+              </span>
+            )}
           </div>
         </div>
 
@@ -359,6 +538,7 @@ export const AptitudePracticePage: React.FC<AptitudePracticePageProps> = ({
           </button>
         </div>
       </div>
+      )}
     </div>
   );
 };

@@ -54,6 +54,7 @@ export const StudentLoginPage: React.FC<StudentLoginPageProps> = ({
   const [fullName, setFullName] = useState('');
   const [department, setDepartment] = useState('Computer Engg (CSE)');
   const [cgpa, setCgpa] = useState('8.1');
+  const [selectedSkills, setSelectedSkills] = useState<string[]>([]);
   const [emailLoading, setEmailLoading] = useState(false);
   const [emailError, setEmailError] = useState<string | null>(null);
 
@@ -92,6 +93,7 @@ export const StudentLoginPage: React.FC<StudentLoginPageProps> = ({
           name: fullName.trim() || undefined,
           department,
           cgpa,
+          skills: mode === 'register' ? selectedSkills : undefined,
         }),
       });
       const data = await response.json();
@@ -377,24 +379,84 @@ export const StudentLoginPage: React.FC<StudentLoginPageProps> = ({
                 <input type="password" name="prevent_autofill_student_pwd" tabIndex={-1} aria-hidden="true" className="hidden" style={{ display: 'none' }} />
 
                 {mode === 'register' && (
-                  <div>
-                    <label
-                      htmlFor="student-fullname-input"
-                      className="block font-semibold text-on-surface mb-1.5"
-                    >
-                      Full Name
-                    </label>
-                    <input
-                      id="student-fullname-input"
-                      name="student_fullname_input"
-                      type="text"
-                      required
-                      autoComplete="off"
-                      placeholder="e.g. Raghav"
-                      value={fullName}
-                      onChange={(e) => setFullName(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-surface-container-high bg-surface-container-low text-on-surface outline-none focus:border-secondary"
-                    />
+                  <div className="space-y-4">
+                    <div>
+                      <label
+                        htmlFor="student-fullname-input"
+                        className="block font-semibold text-on-surface mb-1.5"
+                      >
+                        Full Name
+                      </label>
+                      <input
+                        id="student-fullname-input"
+                        name="student_fullname_input"
+                        type="text"
+                        required
+                        autoComplete="off"
+                        placeholder="e.g. Raghav"
+                        value={fullName}
+                        onChange={(e) => setFullName(e.target.value)}
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-surface-container-high bg-surface-container-low text-on-surface outline-none focus:border-secondary"
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="student-department-select"
+                        className="block font-semibold text-on-surface mb-1.5"
+                      >
+                        Engineering Department / Branch
+                      </label>
+                      <select
+                        id="student-department-select"
+                        value={department}
+                        onChange={(e) => setDepartment(e.target.value)}
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-surface-container-high bg-surface-container-low text-on-surface font-medium outline-none focus:border-secondary"
+                      >
+                        <option value="Computer Engg (CSE)">Computer Science (CSE)</option>
+                        <option value="Information Tech (IT)">Information Technology (IT)</option>
+                        <option value="Electronics & Comm (ECE)">Electronics &amp; Comm. (ECE)</option>
+                        <option value="Electrical Engg (EE)">Electrical Engineering (EE)</option>
+                        <option value="Mechanical Engg (ME)">Mechanical Engineering (ME)</option>
+                      </select>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <span className="block font-semibold text-on-surface">
+                        Skill Deficits / Competency Focus
+                      </span>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                        {[
+                          'Advanced DSA (Trees & Graphs)',
+                          'Dynamic Programming',
+                          'Cloud Basics',
+                          'SQL Window Functions & Query Plans',
+                          'Competitive Math',
+                        ].map((sk) => {
+                          const checked = selectedSkills.includes(sk);
+                          return (
+                            <label
+                              key={sk}
+                              className="flex items-center gap-2 p-2 rounded-xl bg-surface-container-low/60 hover:bg-surface-container-low cursor-pointer text-xs text-on-surface"
+                            >
+                              <input
+                                type="checkbox"
+                                checked={checked}
+                                onChange={() =>
+                                  setSelectedSkills((prev) =>
+                                    prev.includes(sk)
+                                      ? prev.filter((item) => item !== sk)
+                                      : [...prev, sk]
+                                  )
+                                }
+                                className="w-4 h-4 rounded text-secondary focus:ring-secondary"
+                              />
+                              <span className="truncate">{sk}</span>
+                            </label>
+                          );
+                        })}
+                      </div>
+                    </div>
                   </div>
                 )}
 

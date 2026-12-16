@@ -229,6 +229,7 @@ export const MyProfileView: React.FC<MyProfileViewProps> = ({
                 <option value="Information Tech (IT)">Information Tech (IT)</option>
                 <option value="Electronics & Comm (ECE)">Electronics &amp; Comm (ECE)</option>
                 <option value="Electrical Engg (EE)">Electrical Engg (EE)</option>
+                <option value="Mechanical Engg (ME)">Mechanical Engg (ME)</option>
               </select>
             </div>
 
@@ -330,6 +331,48 @@ export const MyProfileView: React.FC<MyProfileViewProps> = ({
                 Add Skill
               </button>
             </form>
+
+            {/* Skill Deficits / Key Competency Tracks in Student Profile */}
+            <div className="pt-2 space-y-1.5">
+              <span className="block text-xs font-semibold text-outline">
+                Close Skill Deficits &amp; Target Competencies
+              </span>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                {[
+                  'Advanced DSA (Trees & Graphs)',
+                  'Dynamic Programming',
+                  'Cloud Basics',
+                  'SQL Window Functions & Query Plans',
+                  'Competitive Math',
+                ].map((sk) => {
+                  const checked = profile.skills.includes(sk);
+                  return (
+                    <label
+                      key={sk}
+                      className="flex items-center gap-2 p-2 rounded-xl bg-surface-container-low/60 hover:bg-surface-container-low cursor-pointer text-xs text-on-surface"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() => {
+                          if (checked) {
+                            handleRemoveSkill(sk);
+                          } else {
+                            onUpdateProfile({
+                              ...profile,
+                              skills: [...profile.skills, sk],
+                              profileCompletion: Math.min(100, profile.profileCompletion + 3),
+                            });
+                          }
+                        }}
+                        className="w-4 h-4 rounded text-secondary focus:ring-secondary"
+                      />
+                      <span className="truncate">{sk}</span>
+                    </label>
+                  );
+                })}
+              </div>
+            </div>
           </div>
 
           <div className="space-y-3 pt-3 border-t border-surface-container-low">

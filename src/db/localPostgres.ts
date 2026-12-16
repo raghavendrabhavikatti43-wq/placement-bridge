@@ -34,7 +34,11 @@ export async function ensureLocalPostgresRunning(port = 5433, dataDir?: string):
     return true;
   }
 
-  const targetDir = dataDir || path.resolve(process.cwd(), 'storage/pgdata');
+  const targetDir =
+    dataDir ||
+    (process.env.PGLITE_DATA_DIR
+      ? path.resolve(process.env.PGLITE_DATA_DIR)
+      : path.resolve(process.cwd(), 'storage/pgdata'));
   if (!fs.existsSync(targetDir)) {
     fs.mkdirSync(targetDir, { recursive: true });
   }

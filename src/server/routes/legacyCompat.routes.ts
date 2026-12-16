@@ -210,7 +210,7 @@ legacyCompatRouter.post(
   '/auth/student/email',
   authRateLimiter,
   asyncHandler(async (req, res) => {
-    const { mode = 'signin', email, password, name, department, cgpa } = req.body || {};
+    const { mode = 'signin', email, password, name, department, cgpa, skills } = req.body || {};
     const cleanEmail = String(email || '').trim().toLowerCase();
     const cleanPass = String(password || '');
 
@@ -284,6 +284,24 @@ legacyCompatRouter.post(
 
         return { u, sp };
       });
+
+      if (Array.isArray(skills) && skills.length > 0) {
+        for (const rawSk of skills) {
+          const cleanName = String(rawSk || '').trim();
+          if (!cleanName) continue;
+          const existingSkill = await prisma.skill.findFirst({
+            where: { name: { equals: cleanName, mode: 'insensitive' } },
+          });
+          const skRow =
+            existingSkill ||
+            (await prisma.skill.create({ data: { name: cleanName, category: 'TECHNICAL' } }));
+          await prisma.studentSkill.upsert({
+            where: { studentId_skillId: { studentId: created.sp.id, skillId: skRow.id } },
+            create: { studentId: created.sp.id, skillId: skRow.id, proficiency: 3 },
+            update: {},
+          });
+        }
+      }
 
       await recalculateAndPersistProfileCompletion(created.sp.id, created.u.id);
       const tokens = await createSessionAndTokens({

@@ -27,8 +27,6 @@ export const EligibilityCheckerPage: React.FC<EligibilityCheckerPageProps> = ({
   );
   const [simCgpa, setSimCgpa] = useState<number>(profile.cgpa);
   const [simBacklogs, setSimBacklogs] = useState<number>(profile.activeBacklogs);
-  const [simBranch, setSimBranch] = useState<string>('CSE');
-  const [addedSkills, setAddedSkills] = useState<string[]>([]);
   const [committedNotice, setCommittedNotice] = useState(false);
 
   useEffect(() => {
@@ -40,33 +38,33 @@ export const EligibilityCheckerPage: React.FC<EligibilityCheckerPageProps> = ({
   const activeCompany =
     companies.find((c) => c.id === selectedId) || companies[0];
 
-  const bonusSkillOptions = [
-    'Advanced DSA (Trees & Graphs)',
-    'Dynamic Programming',
-    'Cloud Basics',
-    'SQL Window Functions & Query Plans',
-    'Competitive Math',
-  ];
-
-  const toggleSkill = (sk: string) => {
-    setAddedSkills((prev) =>
-      prev.includes(sk) ? prev.filter((item) => item !== sk) : [...prev, sk]
-    );
+  const extractBranchCode = (dept: string): string => {
+    const d = (dept || '').toUpperCase();
+    if (d.includes('CSE') || d.includes('COMPUTER')) return 'CSE';
+    if (d.includes('IT') || d.includes('INFORMATION')) return 'IT';
+    if (d.includes('ECE') || d.includes('ELECTRONICS')) return 'ECE';
+    if (d.includes('EEE') || d.includes('ELECTRICAL') || d.includes('(EE)')) return 'EE';
+    if (d.includes('ME') || d.includes('MECHANICAL')) return 'ME';
+    return dept || 'CSE';
   };
+
+  const studentBranchCode = extractBranchCode(profile.department);
 
   const evaluateCompany = (
     comp: CompanyDrive,
     cgpaVal: number,
-    backlogsVal: number,
-    branchVal: string
+    backlogsVal: number
   ) => {
     const cgpaOk = cgpaVal >= comp.minCgpa;
     const backlogOk = backlogsVal <= comp.allowedBacklogs;
     const branchOk =
       comp.allowedBranches.some((b) => b.includes('All')) ||
-      comp.allowedBranches.some((b) => b.includes(branchVal)) ||
-      (branchVal === 'ECE' && comp.allowedBranches.includes('Circuital'));
-    const closedGaps = comp.gapSkills.filter((g) => addedSkills.includes(g)).length;
+      comp.allowedBranches.some((b) => b.toUpperCase().includes(studentBranchCode)) ||
+      (studentBranchCode === 'ECE' && comp.allowedBranches.includes('Circuital'));
+    const profileSkillsLower = profile.skills.map((s) => s.toLowerCase());
+    const closedGaps = comp.gapSkills.filter((g) =>
+      profileSkillsLower.includes(g.toLowerCase())
+    ).length;
     const boostedMatch = Math.min(99, comp.matchScore + closedGaps * 6);
     return {
       eligible: cgpaOk && backlogOk && branchOk,
@@ -80,12 +78,12 @@ export const EligibilityCheckerPage: React.FC<EligibilityCheckerPageProps> = ({
   const currentEligibleCount = companies.filter((c) => c.isEligible).length;
   const simulatedResults = companies.map((c) => ({
     company: c,
-    evalResult: evaluateCompany(c, simCgpa, simBacklogs, simBranch),
+    evalResult: evaluateCompany(c, simCgpa, simBacklogs),
   }));
   const simEligibleCount = simulatedResults.filter((r) => r.evalResult.eligible).length;
   const deltaCount = simEligibleCount - currentEligibleCount;
 
-  const activeEval = evaluateCompany(activeCompany, simCgpa, simBacklogs, simBranch);
+  const activeEval = evaluateCompany(activeCompany, simCgpa, simBacklogs);
   const isAlreadyApplied = appliedCompanyIds.includes(activeCompany.id);
 
   const handleSaveToProfile = () => {
@@ -93,7 +91,6 @@ export const EligibilityCheckerPage: React.FC<EligibilityCheckerPageProps> = ({
       ...profile,
       cgpa: simCgpa,
       activeBacklogs: simBacklogs,
-      skills: Array.from(new Set([...profile.skills, ...addedSkills])),
     });
     setCommittedNotice(true);
     setTimeout(() => setCommittedNotice(false), 2500);
@@ -136,7 +133,7 @@ export const EligibilityCheckerPage: React.FC<EligibilityCheckerPageProps> = ({
       {committedNotice && (
         <div className="p-3 rounded-xl bg-secondary-fixed text-on-secondary-fixed text-xs font-bold flex items-center gap-2">
           <span className="material-symbols-outlined text-[18px]">verified</span>
-          <span>Simulated CGPA, backlogs, and upskilled competencies saved to your live student profile.</span>
+          <span>Simulated CGPA and active backlogs saved to your live student profile.</span>
         </div>
       )}
 
@@ -193,9 +190,9 @@ export const EligibilityCheckerPage: React.FC<EligibilityCheckerPageProps> = ({
           </div>
 
           <div className="p-3.5 rounded-xl bg-surface-container-low space-y-1">
-            <span className="text-outline block">3. Engineering Branch</span>
+            <span className="text-outline block">3. Engineering Branch (Profile)</span>
             <span className="font-mono text-sm font-extrabold text-on-surface block truncate">
-              {simBranch} ({activeCompany.allowedBranches.join(', ')})
+              {studentBranchCode} ({activeCompany.allowedBranches.join(', ')})
             </span>
             <span className={activeEval.branchOk ? 'text-emerald-700 dark:text-emerald-400 font-bold' : 'text-error font-bold'}>
               {activeEval.branchOk ? 'Eligible Department' : 'Branch Not Listed'}
@@ -264,8 +261,6 @@ export const EligibilityCheckerPage: React.FC<EligibilityCheckerPageProps> = ({
               onClick={() => {
                 setSimCgpa(profile.cgpa);
                 setSimBacklogs(profile.activeBacklogs);
-                setSimBranch('CSE');
-                setAddedSkills([]);
               }}
               className="text-xs font-semibold text-secondary hover:underline"
             >
@@ -317,50 +312,6 @@ export const EligibilityCheckerPage: React.FC<EligibilityCheckerPageProps> = ({
                   {num}
                 </button>
               ))}
-            </div>
-          </div>
-
-          {/* Department */}
-          <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-on-surface">
-              Engineering Branch
-            </label>
-            <select
-              value={simBranch}
-              onChange={(e) => setSimBranch(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-surface-container-high bg-surface-container-low text-xs font-bold text-on-surface outline-none focus:border-secondary"
-            >
-              <option value="CSE">Computer Science (CSE)</option>
-              <option value="IT">Information Technology (IT)</option>
-              <option value="ECE">Electronics &amp; Comm. (ECE)</option>
-              <option value="EE">Electrical Engineering (EE)</option>
-              <option value="ME">Mechanical Engineering (ME)</option>
-            </select>
-          </div>
-
-          {/* Upskill Checkboxes */}
-          <div className="space-y-2 pt-2 border-t border-surface-container-low">
-            <span className="block text-xs font-semibold text-on-surface">
-              Simulate Closing Skill Deficits
-            </span>
-            <div className="space-y-1.5">
-              {bonusSkillOptions.map((sk) => {
-                const checked = addedSkills.includes(sk);
-                return (
-                  <label
-                    key={sk}
-                    className="flex items-center gap-2.5 p-2 rounded-xl bg-surface-container-low/60 hover:bg-surface-container-low cursor-pointer text-xs text-on-surface"
-                  >
-                    <input
-                      type="checkbox"
-                      checked={checked}
-                      onChange={() => toggleSkill(sk)}
-                      className="w-4 h-4 rounded text-secondary focus:ring-secondary"
-                    />
-                    <span>{sk}</span>
-                  </label>
-                );
-              })}
             </div>
           </div>
         </div>

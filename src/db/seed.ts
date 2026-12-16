@@ -1002,8 +1002,8 @@ function buildInterviewBank(companyIdBySlug: Map<string, string>) {
     const slug = arch.company.toLowerCase().includes('microsoft')
       ? 'microsoft'
       : arch.company.toLowerCase().includes('oracle')
-      ? 'oracle'
-      : 'deloitte';
+        ? 'oracle'
+        : 'deloitte';
     const cId = companyIdBySlug.get(slug) || null;
     for (const rnd of arch.rounds) {
       for (const qText of rnd.keyQuestions) {
@@ -1303,201 +1303,99 @@ export async function runIdempotentSeed(): Promise<Record<string, number>> {
       }
     }
   } else {
-  await runInChunks(INITIAL_COMPANIES, 6, async (fc) => {
-    const comp = await prisma.company.upsert({
-      where: { name: fc.name },
-      create: {
-        slug: fc.id,
-        name: fc.name,
-        logoIcon: fc.logoIcon,
-        category: fc.category,
-        industry: fc.category,
-        description: `${fc.name} campus recruitment drive for ${fc.role}.`,
-        website: `https://careers.${fc.id}.example.com`,
-        location: fc.location,
-        packageInfo: fc.packageLpa,
-        driveDate: fc.driveDate,
-        daysRemaining: fc.daysRemaining,
-        institutionalNotes: fc.institutionalNotes,
-        dataStatus: 'SAMPLE',
-        isActive: true,
-      },
-      update: {
-        slug: fc.id,
-        packageInfo: fc.packageLpa,
-        location: fc.location,
-        dataStatus: 'SAMPLE',
-        updatedAt: new Date(),
-      },
-    });
-
-    companyIdBySlug.set(fc.id, comp.id);
-
-    const roleRow = await prisma.jobRole.upsert({
-      where: {
-        companyId_title: {
-          companyId: comp.id,
-          title: fc.role,
+    await runInChunks(INITIAL_COMPANIES, 6, async (fc) => {
+      const comp = await prisma.company.upsert({
+        where: { name: fc.name },
+        create: {
+          slug: fc.id,
+          name: fc.name,
+          logoIcon: fc.logoIcon,
+          category: fc.category,
+          industry: fc.category,
+          description: `${fc.name} campus recruitment drive for ${fc.role}.`,
+          website: `https://careers.${fc.id}.example.com`,
+          location: fc.location,
+          packageInfo: fc.packageLpa,
+          driveDate: fc.driveDate,
+          daysRemaining: fc.daysRemaining,
+          institutionalNotes: fc.institutionalNotes,
+          dataStatus: 'SAMPLE',
+          isActive: true,
         },
-      },
-      create: {
-        companyId: comp.id,
-        title: fc.role,
-        description: `Campus engineering role at ${fc.name} (${fc.location}).`,
-        packageInfo: fc.packageLpa,
-        isActive: true,
-      },
-      update: {
-        packageInfo: fc.packageLpa,
-      },
-    });
-
-    primaryRoleIdBySlug.set(fc.id, roleRow.id);
-
-    await prisma.companyRequirement.upsert({
-      where: { jobRoleId: roleRow.id },
-      create: {
-        jobRoleId: roleRow.id,
-        minCgpa: fc.minCgpa.toFixed(2),
-        minTenthPct: '70.00',
-        minTwelfthPct: '70.00',
-        allowedBranches: fc.allowedBranches,
-        maxActiveBacklogs: fc.allowedBacklogs,
-        maxTotalBacklogs: fc.allowedBacklogs + 1,
-        graduationYear: 2025,
-        extraConditions: [
-          { label: 'Data Notice', description: 'Sample campus drive criteria for preparation.' },
-        ] as Prisma.InputJsonValue,
-      },
-      update: {
-        minCgpa: fc.minCgpa.toFixed(2),
-        allowedBranches: fc.allowedBranches,
-        maxActiveBacklogs: fc.allowedBacklogs,
-      },
-    });
-
-    const reqSkillData: { jobRoleId: string; skillId: string; importance: 'MUST' | 'GOOD' }[] = [];
-    for (const skName of fc.matchedSkills) {
-      const matched = skillByName.get(skName.toLowerCase());
-      if (matched) {
-        reqSkillData.push({ jobRoleId: roleRow.id, skillId: matched.id, importance: 'MUST' });
-      }
-    }
-    for (const gapName of fc.gapSkills) {
-      const matched =
-        skillByName.get(gapName.toLowerCase()) ||
-        (gapName.toLowerCase().includes('dsa')
-          ? skillByName.get('dynamic programming')
-          : gapName.toLowerCase().includes('cloud')
-          ? skillByName.get('aws')
-          : gapName.toLowerCase().includes('sql')
-          ? skillByName.get('postgresql')
-          : undefined);
-      if (matched) {
-        reqSkillData.push({ jobRoleId: roleRow.id, skillId: matched.id, importance: 'GOOD' });
-      }
-    }
-    if (reqSkillData.length > 0) {
-      await prisma.companyRequiredSkill.createMany({
-        data: reqSkillData,
-        skipDuplicates: true,
+        update: {
+          slug: fc.id,
+          packageInfo: fc.packageLpa,
+          location: fc.location,
+          dataStatus: 'SAMPLE',
+          updatedAt: new Date(),
+        },
       });
-    }
 
-    if (fc.hiringFunnel.length > 0) {
-      await prisma.selectionStage.createMany({
-        data: fc.hiringFunnel.map((stageName, idx) => ({
-          companyId: comp.id,
-          stageOrder: idx + 1,
-          name: stageName,
-          description: `Stage ${idx + 1} of ${fc.name} campus evaluation.`,
-        })),
-        skipDuplicates: true,
-      });
-    }
-  });
+      companyIdBySlug.set(fc.id, comp.id);
 
-  await runInChunks(EXTRA_COMPANIES, 6, async (ec) => {
-    const comp = await prisma.company.upsert({
-      where: { name: ec.name },
-      create: {
-        slug: ec.slug,
-        name: ec.name,
-        logoIcon: ec.logoIcon,
-        category: ec.category,
-        industry: ec.industry,
-        description: `${ec.name} — ${ec.industry} campus recruitment.`,
-        website: `https://careers.${ec.slug}.example.com`,
-        location: ec.location,
-        packageInfo: ec.packageInfo,
-        driveDate: ec.driveDate,
-        daysRemaining: ec.daysRemaining,
-        institutionalNotes: ec.notes,
-        dataStatus: 'SAMPLE',
-        isActive: true,
-      },
-      update: {
-        slug: ec.slug,
-        packageInfo: ec.packageInfo,
-        dataStatus: 'SAMPLE',
-        updatedAt: new Date(),
-      },
-    });
-
-    companyIdBySlug.set(ec.slug, comp.id);
-
-    for (let rIdx = 0; rIdx < ec.roles.length; rIdx++) {
-      const r = ec.roles[rIdx];
       const roleRow = await prisma.jobRole.upsert({
         where: {
           companyId_title: {
             companyId: comp.id,
-            title: r.title,
+            title: fc.role,
           },
         },
         create: {
           companyId: comp.id,
-          title: r.title,
-          description: `${r.title} at ${ec.name}`,
-          packageInfo: r.packageInfo,
+          title: fc.role,
+          description: `Campus engineering role at ${fc.name} (${fc.location}).`,
+          packageInfo: fc.packageLpa,
           isActive: true,
         },
         update: {
-          packageInfo: r.packageInfo,
+          packageInfo: fc.packageLpa,
         },
       });
 
-      if (rIdx === 0) primaryRoleIdBySlug.set(ec.slug, roleRow.id);
+      primaryRoleIdBySlug.set(fc.id, roleRow.id);
 
       await prisma.companyRequirement.upsert({
         where: { jobRoleId: roleRow.id },
         create: {
           jobRoleId: roleRow.id,
-          minCgpa: ec.minCgpa,
-          minTenthPct: ec.minTenth,
-          minTwelfthPct: ec.minTwelfth,
-          allowedBranches: ec.allowedBranches,
-          maxActiveBacklogs: ec.maxActiveBacklogs,
-          maxTotalBacklogs: ec.maxTotalBacklogs,
+          minCgpa: fc.minCgpa.toFixed(2),
+          minTenthPct: '70.00',
+          minTwelfthPct: '70.00',
+          allowedBranches: fc.allowedBranches,
+          maxActiveBacklogs: fc.allowedBacklogs,
+          maxTotalBacklogs: fc.allowedBacklogs + 1,
           graduationYear: 2025,
           extraConditions: [
-            { label: 'Illustrative Sample', description: 'Verify final circular with TPO.' },
+            { label: 'Data Notice', description: 'Sample campus drive criteria for preparation.' },
           ] as Prisma.InputJsonValue,
         },
         update: {
-          minCgpa: ec.minCgpa,
-          allowedBranches: ec.allowedBranches,
+          minCgpa: fc.minCgpa.toFixed(2),
+          allowedBranches: fc.allowedBranches,
+          maxActiveBacklogs: fc.allowedBacklogs,
         },
       });
 
       const reqSkillData: { jobRoleId: string; skillId: string; importance: 'MUST' | 'GOOD' }[] = [];
-      for (const ms of r.mustSkills) {
-        const s = skillByName.get(ms.toLowerCase());
-        if (s) reqSkillData.push({ jobRoleId: roleRow.id, skillId: s.id, importance: 'MUST' });
+      for (const skName of fc.matchedSkills) {
+        const matched = skillByName.get(skName.toLowerCase());
+        if (matched) {
+          reqSkillData.push({ jobRoleId: roleRow.id, skillId: matched.id, importance: 'MUST' });
+        }
       }
-      for (const gs of r.goodSkills) {
-        const s = skillByName.get(gs.toLowerCase());
-        if (s) reqSkillData.push({ jobRoleId: roleRow.id, skillId: s.id, importance: 'GOOD' });
+      for (const gapName of fc.gapSkills) {
+        const matched =
+          skillByName.get(gapName.toLowerCase()) ||
+          (gapName.toLowerCase().includes('dsa')
+            ? skillByName.get('dynamic programming')
+            : gapName.toLowerCase().includes('cloud')
+              ? skillByName.get('aws')
+              : gapName.toLowerCase().includes('sql')
+                ? skillByName.get('postgresql')
+                : undefined);
+        if (matched) {
+          reqSkillData.push({ jobRoleId: roleRow.id, skillId: matched.id, importance: 'GOOD' });
+        }
       }
       if (reqSkillData.length > 0) {
         await prisma.companyRequiredSkill.createMany({
@@ -1505,20 +1403,122 @@ export async function runIdempotentSeed(): Promise<Record<string, number>> {
           skipDuplicates: true,
         });
       }
-    }
 
-    if (ec.stages.length > 0) {
-      await prisma.selectionStage.createMany({
-        data: ec.stages.map((stName, idx) => ({
-          companyId: comp.id,
-          stageOrder: idx + 1,
-          name: stName,
-          description: `Stage ${idx + 1} evaluation`,
-        })),
-        skipDuplicates: true,
+      if (fc.hiringFunnel.length > 0) {
+        await prisma.selectionStage.createMany({
+          data: fc.hiringFunnel.map((stageName, idx) => ({
+            companyId: comp.id,
+            stageOrder: idx + 1,
+            name: stageName,
+            description: `Stage ${idx + 1} of ${fc.name} campus evaluation.`,
+          })),
+          skipDuplicates: true,
+        });
+      }
+    });
+
+    await runInChunks(EXTRA_COMPANIES, 6, async (ec) => {
+      const comp = await prisma.company.upsert({
+        where: { name: ec.name },
+        create: {
+          slug: ec.slug,
+          name: ec.name,
+          logoIcon: ec.logoIcon,
+          category: ec.category,
+          industry: ec.industry,
+          description: `${ec.name} — ${ec.industry} campus recruitment.`,
+          website: `https://careers.${ec.slug}.example.com`,
+          location: ec.location,
+          packageInfo: ec.packageInfo,
+          driveDate: ec.driveDate,
+          daysRemaining: ec.daysRemaining,
+          institutionalNotes: ec.notes,
+          dataStatus: 'SAMPLE',
+          isActive: true,
+        },
+        update: {
+          slug: ec.slug,
+          packageInfo: ec.packageInfo,
+          dataStatus: 'SAMPLE',
+          updatedAt: new Date(),
+        },
       });
-    }
-  });
+
+      companyIdBySlug.set(ec.slug, comp.id);
+
+      for (let rIdx = 0; rIdx < ec.roles.length; rIdx++) {
+        const r = ec.roles[rIdx];
+        const roleRow = await prisma.jobRole.upsert({
+          where: {
+            companyId_title: {
+              companyId: comp.id,
+              title: r.title,
+            },
+          },
+          create: {
+            companyId: comp.id,
+            title: r.title,
+            description: `${r.title} at ${ec.name}`,
+            packageInfo: r.packageInfo,
+            isActive: true,
+          },
+          update: {
+            packageInfo: r.packageInfo,
+          },
+        });
+
+        if (rIdx === 0) primaryRoleIdBySlug.set(ec.slug, roleRow.id);
+
+        await prisma.companyRequirement.upsert({
+          where: { jobRoleId: roleRow.id },
+          create: {
+            jobRoleId: roleRow.id,
+            minCgpa: ec.minCgpa,
+            minTenthPct: ec.minTenth,
+            minTwelfthPct: ec.minTwelfth,
+            allowedBranches: ec.allowedBranches,
+            maxActiveBacklogs: ec.maxActiveBacklogs,
+            maxTotalBacklogs: ec.maxTotalBacklogs,
+            graduationYear: 2025,
+            extraConditions: [
+              { label: 'Illustrative Sample', description: 'Verify final circular with TPO.' },
+            ] as Prisma.InputJsonValue,
+          },
+          update: {
+            minCgpa: ec.minCgpa,
+            allowedBranches: ec.allowedBranches,
+          },
+        });
+
+        const reqSkillData: { jobRoleId: string; skillId: string; importance: 'MUST' | 'GOOD' }[] = [];
+        for (const ms of r.mustSkills) {
+          const s = skillByName.get(ms.toLowerCase());
+          if (s) reqSkillData.push({ jobRoleId: roleRow.id, skillId: s.id, importance: 'MUST' });
+        }
+        for (const gs of r.goodSkills) {
+          const s = skillByName.get(gs.toLowerCase());
+          if (s) reqSkillData.push({ jobRoleId: roleRow.id, skillId: s.id, importance: 'GOOD' });
+        }
+        if (reqSkillData.length > 0) {
+          await prisma.companyRequiredSkill.createMany({
+            data: reqSkillData,
+            skipDuplicates: true,
+          });
+        }
+      }
+
+      if (ec.stages.length > 0) {
+        await prisma.selectionStage.createMany({
+          data: ec.stages.map((stName, idx) => ({
+            companyId: comp.id,
+            stageOrder: idx + 1,
+            name: stName,
+            description: `Stage ${idx + 1} evaluation`,
+          })),
+          skipDuplicates: true,
+        });
+      }
+    });
   }
 
   // 4. Seed 42 Preparation Topics (with prerequisite chains) & 42 Learning Resources
@@ -1636,14 +1636,14 @@ export async function runIdempotentSeed(): Promise<Record<string, number>> {
       const mappedSkill = ri.category.includes('DSA')
         ? skillByName.get('dsa')
         : ri.category.includes('DBMS')
-        ? skillByName.get('dbms')
-        : skillByName.get('communication');
+          ? skillByName.get('dbms')
+          : skillByName.get('communication');
       const mappedTopic = allTopics.find((t) =>
         ri.category.includes('DSA')
           ? t.category === 'dsa'
           : ri.category.includes('DBMS')
-          ? t.category === 'dbms'
-          : t.category === 'interview-hr'
+            ? t.category === 'dbms'
+            : t.category === 'interview-hr'
       );
 
       await prisma.learningResource.create({
@@ -1681,10 +1681,10 @@ export async function runIdempotentSeed(): Promise<Record<string, number>> {
             topic?.category === 'dsa'
               ? 'DSA & Algorithms'
               : topic?.category === 'aptitude'
-              ? 'Aptitude & Quant'
-              : topic?.category === 'interview-hr'
-              ? 'Behavioral & Resume'
-              : 'Core CS (DBMS/OS/CN)',
+                ? 'Aptitude & Quant'
+                : topic?.category === 'interview-hr'
+                  ? 'Behavioral & Resume'
+                  : 'Core CS (DBMS/OS/CN)',
           readTime: `${8 + (i % 12)} min guide`,
           summary: `Curated practice & reference guide covering ${skill.name} for technical campus assessments.`,
           content: `Structured revision notes for ${skill.name}.\n• Core invariants & interview checkpoints\n• Common complexity pitfalls\n• Practice exercises aligned with ${topic?.title || 'campus OAs'}.`,
@@ -1745,25 +1745,25 @@ export async function runIdempotentSeed(): Promise<Record<string, number>> {
       numQuestions: number;
       timeLimitSec: number;
     }[] = [
-      {
-        title: 'Day-1 Quantitative & Speed Math Diagnostic',
-        category: 'QUANT',
-        numQuestions: 10,
-        timeLimitSec: 600,
-      },
-      {
-        title: 'Logical Reasoning & Seating Puzzles Sprint',
-        category: 'LOGICAL',
-        numQuestions: 10,
-        timeLimitSec: 720,
-      },
-      {
-        title: 'Full-Spectrum Campus Aptitude Gate (Mixed)',
-        category: null,
-        numQuestions: 15,
-        timeLimitSec: 900,
-      },
-    ];
+        {
+          title: 'Day-1 Quantitative & Speed Math Diagnostic',
+          category: 'QUANT',
+          numQuestions: 10,
+          timeLimitSec: 600,
+        },
+        {
+          title: 'Logical Reasoning & Seating Puzzles Sprint',
+          category: 'LOGICAL',
+          numQuestions: 10,
+          timeLimitSec: 720,
+        },
+        {
+          title: 'Full-Spectrum Campus Aptitude Gate (Mixed)',
+          category: null,
+          numQuestions: 15,
+          timeLimitSec: 900,
+        },
+      ];
 
     const allInsertedQs = Array.from(insertedQIdsByCat.values()).flat();
     for (const qd of quizDefs) {
@@ -1821,112 +1821,112 @@ export async function runIdempotentSeed(): Promise<Record<string, number>> {
 
   const existingCodingCount = await prisma.codingProblem.count();
   if (existingCodingCount < 26) {
-  await runInChunks(CODING_PROBLEMS, 6, async (cp) => {
-    const diffUpper = cp.difficulty.toUpperCase() as 'EASY' | 'MEDIUM' | 'HARD';
-    const prob = await prisma.codingProblem.upsert({
-      where: { title: cp.title },
-      create: {
-        slug: cp.id,
-        title: cp.title,
-        badge: cp.badge,
-        description: cp.description,
-        difficulty: diffUpper,
-        topic: cp.topic,
-        complexity: cp.complexity,
-        inputFormat: 'Standard function / stdin parameters as shown in sample.',
-        outputFormat: 'Return value or stdout matching expected format.',
-        sampleInput: cp.sampleInput,
-        sampleOutput: cp.sampleOutput,
-        constraints: cp.constraints,
-        hint: `Target complexity: ${cp.complexity}. Focus on ${cp.topic} invariants.`,
-        javaStarter: cp.javaCode,
-        pythonStarter: cp.pythonCode,
-        cppStarter: cp.cppCode,
-        isActive: true,
-      },
-      update: {
-        slug: cp.id,
-        complexity: cp.complexity,
-        javaStarter: cp.javaCode,
-        pythonStarter: cp.pythonCode,
-        cppStarter: cp.cppCode,
-      },
+    await runInChunks(CODING_PROBLEMS, 6, async (cp) => {
+      const diffUpper = cp.difficulty.toUpperCase() as 'EASY' | 'MEDIUM' | 'HARD';
+      const prob = await prisma.codingProblem.upsert({
+        where: { title: cp.title },
+        create: {
+          slug: cp.id,
+          title: cp.title,
+          badge: cp.badge,
+          description: cp.description,
+          difficulty: diffUpper,
+          topic: cp.topic,
+          complexity: cp.complexity,
+          inputFormat: 'Standard function / stdin parameters as shown in sample.',
+          outputFormat: 'Return value or stdout matching expected format.',
+          sampleInput: cp.sampleInput,
+          sampleOutput: cp.sampleOutput,
+          constraints: cp.constraints,
+          hint: `Target complexity: ${cp.complexity}. Focus on ${cp.topic} invariants.`,
+          javaStarter: cp.javaCode,
+          pythonStarter: cp.pythonCode,
+          cppStarter: cp.cppCode,
+          isActive: true,
+        },
+        update: {
+          slug: cp.id,
+          complexity: cp.complexity,
+          javaStarter: cp.javaCode,
+          pythonStarter: cp.pythonCode,
+          cppStarter: cp.cppCode,
+        },
+      });
+
+      const tcCount = await prisma.codingTestCase.count({ where: { problemId: prob.id } });
+      if (tcCount === 0) {
+        await prisma.codingTestCase.createMany({
+          data: [
+            {
+              problemId: prob.id,
+              input: cp.sampleInput,
+              expectedOutput: cp.sampleOutput,
+              isHidden: false,
+            },
+            {
+              problemId: prob.id,
+              input: `${cp.sampleInput} /* hidden boundary case #1 */`,
+              expectedOutput: cp.sampleOutput,
+              isHidden: true,
+            },
+            {
+              problemId: prob.id,
+              input: `/* hidden stress case #2 (${cp.constraints}) */`,
+              expectedOutput: cp.sampleOutput,
+              isHidden: true,
+            },
+          ],
+        });
+      }
     });
 
-    const tcCount = await prisma.codingTestCase.count({ where: { problemId: prob.id } });
-    if (tcCount === 0) {
-      await prisma.codingTestCase.createMany({
-        data: [
-          {
-            problemId: prob.id,
-            input: cp.sampleInput,
-            expectedOutput: cp.sampleOutput,
-            isHidden: false,
-          },
-          {
-            problemId: prob.id,
-            input: `${cp.sampleInput} /* hidden boundary case #1 */`,
-            expectedOutput: cp.sampleOutput,
-            isHidden: true,
-          },
-          {
-            problemId: prob.id,
-            input: `/* hidden stress case #2 (${cp.constraints}) */`,
-            expectedOutput: cp.sampleOutput,
-            isHidden: true,
-          },
-        ],
+    await runInChunks(EXTRA_CODING_PROBLEMS, 8, async (ep) => {
+      const prob = await prisma.codingProblem.upsert({
+        where: { title: ep.title },
+        create: {
+          slug: ep.slug,
+          title: ep.title,
+          badge: ep.badge,
+          description: ep.description,
+          difficulty: ep.difficulty,
+          topic: ep.topic,
+          complexity: ep.complexity,
+          inputFormat: 'Structured input parameters as specified.',
+          outputFormat: 'Expected output representation.',
+          sampleInput: ep.sampleInput,
+          sampleOutput: ep.sampleOutput,
+          constraints: ep.constraints,
+          hint: `Aim for ${ep.complexity} using ${ep.topic}.`,
+          javaStarter: `class Solution {\n    // Implement optimal ${ep.topic} solution\n}`,
+          pythonStarter: `class Solution:\n    # Implement optimal ${ep.topic} solution\n    pass`,
+          cppStarter: `class Solution {\npublic:\n    // Implement optimal ${ep.topic} solution\n};`,
+          isActive: true,
+        },
+        update: {
+          slug: ep.slug,
+        },
       });
-    }
-  });
 
-  await runInChunks(EXTRA_CODING_PROBLEMS, 8, async (ep) => {
-    const prob = await prisma.codingProblem.upsert({
-      where: { title: ep.title },
-      create: {
-        slug: ep.slug,
-        title: ep.title,
-        badge: ep.badge,
-        description: ep.description,
-        difficulty: ep.difficulty,
-        topic: ep.topic,
-        complexity: ep.complexity,
-        inputFormat: 'Structured input parameters as specified.',
-        outputFormat: 'Expected output representation.',
-        sampleInput: ep.sampleInput,
-        sampleOutput: ep.sampleOutput,
-        constraints: ep.constraints,
-        hint: `Aim for ${ep.complexity} using ${ep.topic}.`,
-        javaStarter: `class Solution {\n    // Implement optimal ${ep.topic} solution\n}`,
-        pythonStarter: `class Solution:\n    # Implement optimal ${ep.topic} solution\n    pass`,
-        cppStarter: `class Solution {\npublic:\n    // Implement optimal ${ep.topic} solution\n};`,
-        isActive: true,
-      },
-      update: {
-        slug: ep.slug,
-      },
+      const tcCount = await prisma.codingTestCase.count({ where: { problemId: prob.id } });
+      if (tcCount === 0) {
+        await prisma.codingTestCase.createMany({
+          data: [
+            {
+              problemId: prob.id,
+              input: ep.sampleInput,
+              expectedOutput: ep.sampleOutput,
+              isHidden: false,
+            },
+            {
+              problemId: prob.id,
+              input: ep.hiddenInput,
+              expectedOutput: ep.hiddenOutput,
+              isHidden: true,
+            },
+          ],
+        });
+      }
     });
-
-    const tcCount = await prisma.codingTestCase.count({ where: { problemId: prob.id } });
-    if (tcCount === 0) {
-      await prisma.codingTestCase.createMany({
-        data: [
-          {
-            problemId: prob.id,
-            input: ep.sampleInput,
-            expectedOutput: ep.sampleOutput,
-            isHidden: false,
-          },
-          {
-            problemId: prob.id,
-            input: ep.hiddenInput,
-            expectedOutput: ep.hiddenOutput,
-            isHidden: true,
-          },
-        ],
-      });
-    }
-  });
   }
 
   // 7. Seed 62+ Interview Questions
@@ -2023,250 +2023,250 @@ export async function runIdempotentSeed(): Promise<Record<string, number>> {
     isProvisional: boolean;
     coveragePct: number;
   }[] = [
-    {
-      uid: 'local:stu-raghav',
-      email: 'raghav@place.in',
-      fullName: 'Raghav',
-      department: 'Computer Engg (CSE)',
-      semester: 7,
-      graduationYear: 2025,
-      tenthPct: '92.40',
-      twelfthPct: '90.20',
-      cgpa: '8.10',
-      activeBacklogs: 0,
-      totalBacklogs: 0,
-      targetRole: 'Software Engineer (SDE-1)',
-      leetcodeSolved: 284,
-      skillNames: INITIAL_PROFILE.skills,
-      hasProjects: true,
-      hasCerts: true,
-      hasInternship: true,
-      overallReadiness: '72.40',
-      isProvisional: false,
-      coveragePct: 100,
-    },
-    {
-      uid: 'local:stu-priya-nair',
-      email: 'priya.nair@nie.edu.in',
-      fullName: 'Priya Nair',
-      department: 'Computer Engg (CSE)',
-      semester: 7,
-      graduationYear: 2025,
-      tenthPct: '96.20',
-      twelfthPct: '95.40',
-      cgpa: '9.25',
-      activeBacklogs: 0,
-      totalBacklogs: 0,
-      targetRole: 'Software Engineer (SDE-1)',
-      leetcodeSolved: 410,
-      skillNames: [
-        'Java',
-        'Python',
-        'C++',
-        'DSA',
-        'Dynamic Programming',
-        'System Design',
-        'SQL',
-        'PostgreSQL',
-        'Docker',
-        'AWS',
-        'React',
-        'OOP',
-      ],
-      hasProjects: true,
-      hasCerts: true,
-      hasInternship: true,
-      overallReadiness: '89.50',
-      isProvisional: false,
-      coveragePct: 100,
-    },
-    {
-      uid: 'local:stu-rohan-kulkarni',
-      email: 'rohan.kulkarni@nie.edu.in',
-      fullName: 'Rohan Kulkarni',
-      department: 'Information Tech (IT)',
-      semester: 7,
-      graduationYear: 2025,
-      tenthPct: '82.00',
-      twelfthPct: '79.50',
-      cgpa: '7.35',
-      activeBacklogs: 1,
-      totalBacklogs: 2,
-      targetRole: 'Full-Stack Developer',
-      leetcodeSolved: 120,
-      skillNames: ['JavaScript', 'React', 'Node.js', 'SQL', 'Git'],
-      hasProjects: true,
-      hasCerts: false,
-      hasInternship: false,
-      overallReadiness: '58.20',
-      isProvisional: true,
-      coveragePct: 85,
-    },
-    {
-      uid: 'local:stu-ananya-rao',
-      email: 'ananya.rao@nie.edu.in',
-      fullName: 'Ananya Rao',
-      department: 'Electronics & Comm (ECE)',
-      semester: 6,
-      graduationYear: 2025,
-      tenthPct: '88.00',
-      twelfthPct: null,
-      cgpa: null,
-      activeBacklogs: 0,
-      totalBacklogs: 0,
-      targetRole: 'Embedded & Systems Engineer',
-      leetcodeSolved: 65,
-      skillNames: ['C', 'C++', 'Python', 'Linux'],
-      hasProjects: false,
-      hasCerts: false,
-      hasInternship: false,
-      overallReadiness: '52.00',
-      isProvisional: true,
-      coveragePct: 45,
-    },
-    {
-      uid: 'local:stu-karthik-reddy',
-      email: 'karthik.reddy@nie.edu.in',
-      fullName: 'Karthik Reddy',
-      department: 'Electronics & Comm (ECE)',
-      semester: 7,
-      graduationYear: 2025,
-      tenthPct: '89.40',
-      twelfthPct: '87.60',
-      cgpa: '8.40',
-      activeBacklogs: 0,
-      totalBacklogs: 0,
-      targetRole: 'Member of Technical Staff',
-      leetcodeSolved: 230,
-      skillNames: ['C++', 'Java', 'DSA', 'SQL', 'Operating Systems', 'Computer Networks'],
-      hasProjects: true,
-      hasCerts: true,
-      hasInternship: false,
-      overallReadiness: '76.10',
-      isProvisional: false,
-      coveragePct: 100,
-    },
-    {
-      uid: 'local:stu-sneha-deshmukh',
-      email: 'sneha.deshmukh@nie.edu.in',
-      fullName: 'Sneha Deshmukh',
-      department: 'Information Tech (IT)',
-      semester: 7,
-      graduationYear: 2025,
-      tenthPct: '86.00',
-      twelfthPct: '84.20',
-      cgpa: '7.95',
-      activeBacklogs: 0,
-      totalBacklogs: 0,
-      targetRole: 'Cloud & Backend Analyst',
-      leetcodeSolved: 175,
-      skillNames: ['Python', 'SQL', 'PostgreSQL', 'AWS', 'Docker', 'REST APIs'],
-      hasProjects: true,
-      hasCerts: true,
-      hasInternship: true,
-      overallReadiness: '70.80',
-      isProvisional: false,
-      coveragePct: 100,
-    },
-    {
-      uid: 'local:stu-vikram-singh',
-      email: 'vikram.singh@nie.edu.in',
-      fullName: 'Vikram Singh',
-      department: 'Electrical Engg (EE)',
-      semester: 7,
-      graduationYear: 2025,
-      tenthPct: '81.50',
-      twelfthPct: '78.00',
-      cgpa: '7.60',
-      activeBacklogs: 0,
-      totalBacklogs: 1,
-      targetRole: 'Technology Analyst',
-      leetcodeSolved: 95,
-      skillNames: ['Python', 'SQL', 'DBMS', 'Problem Solving', 'Communication'],
-      hasProjects: true,
-      hasCerts: false,
-      hasInternship: false,
-      overallReadiness: '62.50',
-      isProvisional: true,
-      coveragePct: 85,
-    },
-    {
-      uid: 'local:stu-meera-iyer',
-      email: 'meera.iyer@nie.edu.in',
-      fullName: 'Meera Iyer',
-      department: 'Mechanical Engg (ME)',
-      semester: 7,
-      graduationYear: 2025,
-      tenthPct: '85.00',
-      twelfthPct: '83.50',
-      cgpa: '8.05',
-      activeBacklogs: 0,
-      totalBacklogs: 0,
-      targetRole: 'Business & Data Analyst',
-      leetcodeSolved: 80,
-      skillNames: ['Python', 'SQL', 'Quantitative Analytics', 'Communication'],
-      hasProjects: true,
-      hasCerts: true,
-      hasInternship: false,
-      overallReadiness: '64.30',
-      isProvisional: true,
-      coveragePct: 85,
-    },
-    {
-      uid: 'local:stu-arjun-patel',
-      email: 'arjun.patel@nie.edu.in',
-      fullName: 'Arjun Patel',
-      department: 'Computer Engg (CSE)',
-      semester: 7,
-      graduationYear: 2025,
-      tenthPct: '74.00',
-      twelfthPct: '71.00',
-      cgpa: '6.35',
-      activeBacklogs: 0,
-      totalBacklogs: 1,
-      targetRole: 'Associate Software Engineer',
-      leetcodeSolved: 110,
-      skillNames: ['Java', 'SQL', 'HTML/CSS', 'JavaScript', 'Git'],
-      hasProjects: true,
-      hasCerts: false,
-      hasInternship: false,
-      overallReadiness: '55.40',
-      isProvisional: true,
-      coveragePct: 85,
-    },
-    {
-      uid: 'local:stu-divya-menon',
-      email: 'divya.menon@nie.edu.in',
-      fullName: 'Divya Menon',
-      department: 'Computer Engg (CSE)',
-      semester: 7,
-      graduationYear: 2025,
-      tenthPct: '93.80',
-      twelfthPct: '91.60',
-      cgpa: '8.65',
-      activeBacklogs: 0,
-      totalBacklogs: 0,
-      targetRole: 'Software Development Engineer',
-      leetcodeSolved: 325,
-      skillNames: [
-        'C++',
-        'Java',
-        'Python',
-        'DSA',
-        'Dynamic Programming',
-        'SQL',
-        'DBMS',
-        'Operating Systems',
-        'System Design',
-      ],
-      hasProjects: true,
-      hasCerts: true,
-      hasInternship: true,
-      overallReadiness: '83.20',
-      isProvisional: false,
-      coveragePct: 100,
-    },
-  ];
+      {
+        uid: 'local:stu-raghav',
+        email: 'raghav@place.in',
+        fullName: 'Raghav',
+        department: 'Computer Engg (CSE)',
+        semester: 7,
+        graduationYear: 2025,
+        tenthPct: '92.40',
+        twelfthPct: '90.20',
+        cgpa: '8.10',
+        activeBacklogs: 0,
+        totalBacklogs: 0,
+        targetRole: 'Software Engineer (SDE-1)',
+        leetcodeSolved: 284,
+        skillNames: INITIAL_PROFILE.skills,
+        hasProjects: true,
+        hasCerts: true,
+        hasInternship: true,
+        overallReadiness: '72.40',
+        isProvisional: false,
+        coveragePct: 100,
+      },
+      {
+        uid: 'local:stu-priya-nair',
+        email: 'priya.nair@nie.edu.in',
+        fullName: 'Priya Nair',
+        department: 'Computer Engg (CSE)',
+        semester: 7,
+        graduationYear: 2025,
+        tenthPct: '96.20',
+        twelfthPct: '95.40',
+        cgpa: '9.25',
+        activeBacklogs: 0,
+        totalBacklogs: 0,
+        targetRole: 'Software Engineer (SDE-1)',
+        leetcodeSolved: 410,
+        skillNames: [
+          'Java',
+          'Python',
+          'C++',
+          'DSA',
+          'Dynamic Programming',
+          'System Design',
+          'SQL',
+          'PostgreSQL',
+          'Docker',
+          'AWS',
+          'React',
+          'OOP',
+        ],
+        hasProjects: true,
+        hasCerts: true,
+        hasInternship: true,
+        overallReadiness: '89.50',
+        isProvisional: false,
+        coveragePct: 100,
+      },
+      {
+        uid: 'local:stu-rohan-kulkarni',
+        email: 'rohan.kulkarni@nie.edu.in',
+        fullName: 'Rohan Kulkarni',
+        department: 'Information Tech (IT)',
+        semester: 7,
+        graduationYear: 2025,
+        tenthPct: '82.00',
+        twelfthPct: '79.50',
+        cgpa: '7.35',
+        activeBacklogs: 1,
+        totalBacklogs: 2,
+        targetRole: 'Full-Stack Developer',
+        leetcodeSolved: 120,
+        skillNames: ['JavaScript', 'React', 'Node.js', 'SQL', 'Git'],
+        hasProjects: true,
+        hasCerts: false,
+        hasInternship: false,
+        overallReadiness: '58.20',
+        isProvisional: true,
+        coveragePct: 85,
+      },
+      {
+        uid: 'local:stu-ananya-rao',
+        email: 'ananya.rao@nie.edu.in',
+        fullName: 'Ananya Rao',
+        department: 'Electronics & Comm (ECE)',
+        semester: 6,
+        graduationYear: 2025,
+        tenthPct: '88.00',
+        twelfthPct: null,
+        cgpa: null,
+        activeBacklogs: 0,
+        totalBacklogs: 0,
+        targetRole: 'Embedded & Systems Engineer',
+        leetcodeSolved: 65,
+        skillNames: ['C', 'C++', 'Python', 'Linux'],
+        hasProjects: false,
+        hasCerts: false,
+        hasInternship: false,
+        overallReadiness: '52.00',
+        isProvisional: true,
+        coveragePct: 45,
+      },
+      {
+        uid: 'local:stu-karthik-reddy',
+        email: 'karthik.reddy@nie.edu.in',
+        fullName: 'Karthik Reddy',
+        department: 'Electronics & Comm (ECE)',
+        semester: 7,
+        graduationYear: 2025,
+        tenthPct: '89.40',
+        twelfthPct: '87.60',
+        cgpa: '8.40',
+        activeBacklogs: 0,
+        totalBacklogs: 0,
+        targetRole: 'Member of Technical Staff',
+        leetcodeSolved: 230,
+        skillNames: ['C++', 'Java', 'DSA', 'SQL', 'Operating Systems', 'Computer Networks'],
+        hasProjects: true,
+        hasCerts: true,
+        hasInternship: false,
+        overallReadiness: '76.10',
+        isProvisional: false,
+        coveragePct: 100,
+      },
+      {
+        uid: 'local:stu-sneha-deshmukh',
+        email: 'sneha.deshmukh@nie.edu.in',
+        fullName: 'Sneha Deshmukh',
+        department: 'Information Tech (IT)',
+        semester: 7,
+        graduationYear: 2025,
+        tenthPct: '86.00',
+        twelfthPct: '84.20',
+        cgpa: '7.95',
+        activeBacklogs: 0,
+        totalBacklogs: 0,
+        targetRole: 'Cloud & Backend Analyst',
+        leetcodeSolved: 175,
+        skillNames: ['Python', 'SQL', 'PostgreSQL', 'AWS', 'Docker', 'REST APIs'],
+        hasProjects: true,
+        hasCerts: true,
+        hasInternship: true,
+        overallReadiness: '70.80',
+        isProvisional: false,
+        coveragePct: 100,
+      },
+      {
+        uid: 'local:stu-vikram-singh',
+        email: 'vikram.singh@nie.edu.in',
+        fullName: 'Vikram Singh',
+        department: 'Electrical Engg (EE)',
+        semester: 7,
+        graduationYear: 2025,
+        tenthPct: '81.50',
+        twelfthPct: '78.00',
+        cgpa: '7.60',
+        activeBacklogs: 0,
+        totalBacklogs: 1,
+        targetRole: 'Technology Analyst',
+        leetcodeSolved: 95,
+        skillNames: ['Python', 'SQL', 'DBMS', 'Problem Solving', 'Communication'],
+        hasProjects: true,
+        hasCerts: false,
+        hasInternship: false,
+        overallReadiness: '62.50',
+        isProvisional: true,
+        coveragePct: 85,
+      },
+      {
+        uid: 'local:stu-meera-iyer',
+        email: 'meera.iyer@nie.edu.in',
+        fullName: 'Meera Iyer',
+        department: 'Mechanical Engg (ME)',
+        semester: 7,
+        graduationYear: 2025,
+        tenthPct: '85.00',
+        twelfthPct: '83.50',
+        cgpa: '8.05',
+        activeBacklogs: 0,
+        totalBacklogs: 0,
+        targetRole: 'Business & Data Analyst',
+        leetcodeSolved: 80,
+        skillNames: ['Python', 'SQL', 'Quantitative Analytics', 'Communication'],
+        hasProjects: true,
+        hasCerts: true,
+        hasInternship: false,
+        overallReadiness: '64.30',
+        isProvisional: true,
+        coveragePct: 85,
+      },
+      {
+        uid: 'local:stu-arjun-patel',
+        email: 'arjun.patel@nie.edu.in',
+        fullName: 'Arjun Patel',
+        department: 'Computer Engg (CSE)',
+        semester: 7,
+        graduationYear: 2025,
+        tenthPct: '74.00',
+        twelfthPct: '71.00',
+        cgpa: '6.35',
+        activeBacklogs: 0,
+        totalBacklogs: 1,
+        targetRole: 'Associate Software Engineer',
+        leetcodeSolved: 110,
+        skillNames: ['Java', 'SQL', 'HTML/CSS', 'JavaScript', 'Git'],
+        hasProjects: true,
+        hasCerts: false,
+        hasInternship: false,
+        overallReadiness: '55.40',
+        isProvisional: true,
+        coveragePct: 85,
+      },
+      {
+        uid: 'local:stu-divya-menon',
+        email: 'divya.menon@nie.edu.in',
+        fullName: 'Divya Menon',
+        department: 'Computer Engg (CSE)',
+        semester: 7,
+        graduationYear: 2025,
+        tenthPct: '93.80',
+        twelfthPct: '91.60',
+        cgpa: '8.65',
+        activeBacklogs: 0,
+        totalBacklogs: 0,
+        targetRole: 'Software Development Engineer',
+        leetcodeSolved: 325,
+        skillNames: [
+          'C++',
+          'Java',
+          'Python',
+          'DSA',
+          'Dynamic Programming',
+          'SQL',
+          'DBMS',
+          'Operating Systems',
+          'System Design',
+        ],
+        hasProjects: true,
+        hasCerts: true,
+        hasInternship: true,
+        overallReadiness: '83.20',
+        isProvisional: false,
+        coveragePct: 100,
+      },
+    ];
 
   const seededProfiles: { email: string; userId: string; studentId: string }[] = [];
 
@@ -2379,8 +2379,8 @@ export async function runIdempotentSeed(): Promise<Record<string, number>> {
             issuer: c.includes('AWS')
               ? 'Amazon Web Services'
               : c.includes('Oracle')
-              ? 'Oracle University'
-              : 'HackerRank / Coursera',
+                ? 'Oracle University'
+                : 'HackerRank / Coursera',
           })),
         });
       } else {
@@ -2461,27 +2461,27 @@ export async function runIdempotentSeed(): Promise<Record<string, number>> {
       const gapInserts = [
         dpSkill && !stu.skillNames.includes('Dynamic Programming')
           ? {
-              reportId: rep.id,
-              skillId: dpSkill.id,
-              status: 'MISSING' as const,
-              priority: 'HIGH' as const,
-            }
+            reportId: rep.id,
+            skillId: dpSkill.id,
+            status: 'MISSING' as const,
+            priority: 'HIGH' as const,
+          }
           : null,
         sysSkill && !stu.skillNames.includes('System Design')
           ? {
-              reportId: rep.id,
-              skillId: sysSkill.id,
-              status: 'MISSING' as const,
-              priority: 'HIGH' as const,
-            }
+            reportId: rep.id,
+            skillId: sysSkill.id,
+            status: 'MISSING' as const,
+            priority: 'HIGH' as const,
+          }
           : null,
         dockerSkill && !stu.skillNames.includes('Docker')
           ? {
-              reportId: rep.id,
-              skillId: dockerSkill.id,
-              status: 'PARTIAL' as const,
-              priority: 'MEDIUM' as const,
-            }
+            reportId: rep.id,
+            skillId: dockerSkill.id,
+            status: 'PARTIAL' as const,
+            priority: 'MEDIUM' as const,
+          }
           : null,
       ].filter((x): x is NonNullable<typeof x> => Boolean(x));
 
