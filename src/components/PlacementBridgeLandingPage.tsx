@@ -141,13 +141,18 @@ export const PlacementBridgeLandingPage: React.FC<PlacementBridgeLandingPageProp
       {/* Top Bar Contract: Single row, 3 zones separated by gap-8 */}
       <header className="sticky top-0 z-40 w-full bg-[#06132b]/95 backdrop-blur-md border-b border-[#1e3a6e]/75">
         <div className="max-w-[1200px] mx-auto px-6 h-16 flex items-center justify-between gap-8">
-          {/* Zone 1: Single text element wordmark */}
+          {/* Zone 1: Logo + wordmark */}
           <a
             href="#top"
             onClick={(e) => scrollToSection(e, 'top')}
-            className="font-manrope text-lg font-extrabold tracking-tight text-white hover:text-[#f3d98b] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f3d98b]"
+            className="flex items-center gap-2.5 font-manrope text-lg font-extrabold tracking-tight text-white hover:text-[#f3d98b] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f3d98b]"
           >
-            Placement Bridge
+            <img
+              src="/pb-logo-new.jpg"
+              alt=""
+              className="w-8 h-8 rounded-lg object-contain mix-blend-screen brightness-110"
+            />
+            <span>Placement Bridge</span>
           </a>
 
           {/* Zone 2: 4 concise single-line text navigation links */}

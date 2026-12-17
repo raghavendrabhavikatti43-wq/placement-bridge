@@ -3,6 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { Worker } from "node:worker_threads";
 import { spawn } from "node:child_process";
+import { GoogleGenAI, Type } from "@google/genai";
 
 export type DatasetVerdict =
   | "PASSED"
@@ -905,12 +906,32 @@ const PISTON_LANG_MAP: Record<string, { language: string; version: string; fileN
   C: { language: "c", version: "10.2.0", fileName: "main.c" },
 };
 
+function formatRemoteHttpError(provider: string, status: number): string {
+  if (status === 401 || status === 403) {
+    return `${provider} authentication failed (HTTP ${status}). Verify your API key configuration on the server.`;
+  }
+  if (status === 429) {
+    return `${provider} rate limit exceeded (HTTP 429). Please retry in a moment.`;
+  }
+  if (status >= 500) {
+    return `${provider} server error (HTTP ${status}). Please try again later.`;
+  }
+  return `${provider} returned HTTP ${status}.`;
+}
+
 async function runWithPiston(
   langKey: string,
   code: string,
   testCases: DatasetTestCaseInput[]
 ): Promise<DatasetExecutionResult> {
   const cfg = PISTON_LANG_MAP[langKey] || PISTON_LANG_MAP.PYTHON;
+  const pistonUrl = process.env.PISTON_URL?.trim() || "https://emkc.org/api/v2/piston/execute";
+  const pistonApiKey = process.env.PISTON_API_KEY?.trim() || "";
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (pistonApiKey) {
+    headers["Authorization"] = `Bearer ${pistonApiKey}`;
+  }
+
   const results: DatasetTestCaseResult[] = [];
   let passedCount = 0;
   let totalTimeMs = 0;
@@ -920,9 +941,9 @@ async function runWithPiston(
   for (const tc of testCases) {
     const start = Date.now();
     try {
-      const res = await fetch("https://emkc.org/api/v2/piston/execute", {
+      const res = await fetch(pistonUrl, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers,
         body: JSON.stringify({
           language: cfg.language,
           version: cfg.version,
@@ -936,7 +957,7 @@ async function runWithPiston(
 
       if (!res.ok) {
         overallVerdict = "SERVICE_UNAVAILABLE";
-        overallMessage = `Remote ${cfg.language} compiler returned HTTP ${res.status}.`;
+        overallMessage = formatRemoteHttpError(`Remote ${cfg.language} compiler`, res.status);
         results.push({
           testCaseId: tc.id,
           passed: false,
@@ -1031,12 +1052,157 @@ async function runWithPiston(
   };
 }
 
+async function runWithGemini(
+  langKey: string,
+  code: string,
+  testCases: DatasetTestCaseInput[]
+): Promise<DatasetExecutionResult> {
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  if (!apiKey) {
+    return runWithPiston(langKey, code, testCases);
+  }
+
+  const ai = new GoogleGenAI({ apiKey });
+  const model = process.env.AI_MODEL?.trim() || "gemini-3.8-flash";
+  const results: DatasetTestCaseResult[] = [];
+  let passedCount = 0;
+  let totalTimeMs = 0;
+  let overallVerdict: DatasetVerdict = "PASSED";
+  let overallMessage = "All test cases passed.";
+
+  const start = Date.now();
+  try {
+    const tcPayload = testCases.map((tc, i) => ({
+      index: i,
+      input: tc.input ?? "",
+      expectedOutput: tc.expectedOutput ?? "",
+    }));
+
+    const prompt = `You are a strict ${langKey} compiler and test-case judge.
+Evaluate the following ${langKey} code against each test case.
+If the code has syntax/compilation errors or is an empty/unimplemented stub (like \`// Write your solution here\` or \`pass\`), mark verdict as COMPILE_ERROR or WRONG_ANSWER.
+Only mark passed=true if the logic genuinely produces the exact expectedOutput for that input.
+
+Code (${langKey}):
+\`\`\`
+${code.slice(0, 8000)}
+\`\`\`
+
+Test cases:
+${JSON.stringify(tcPayload)}
+
+Return ONLY JSON matching the schema.`;
+
+    const response = await ai.models.generateContent({
+      model,
+      contents: prompt,
+      config: {
+        responseMimeType: "application/json",
+        responseSchema: {
+          type: Type.OBJECT,
+          properties: {
+            compileError: { type: Type.STRING, nullable: true },
+            results: {
+              type: Type.ARRAY,
+              items: {
+                type: Type.OBJECT,
+                properties: {
+                  index: { type: Type.INTEGER },
+                  passed: { type: Type.BOOLEAN },
+                  actualOutput: { type: Type.STRING },
+                  error: { type: Type.STRING, nullable: true },
+                },
+                required: ["index", "passed", "actualOutput"],
+              },
+            },
+          },
+          required: ["results"],
+        },
+      },
+    });
+
+    const elapsed = Date.now() - start;
+    totalTimeMs = elapsed;
+    const parsed = JSON.parse(response.text || "{}") as {
+      compileError?: string | null;
+      results?: Array<{ index: number; passed: boolean; actualOutput: string; error?: string | null }>;
+    };
+
+    if (parsed.compileError) {
+      return {
+        verdict: "COMPILE_ERROR",
+        passedCount: 0,
+        totalCount: testCases.length,
+        message: parsed.compileError.slice(0, 500),
+        executionTimeMs: elapsed,
+        results: testCases.map((tc) => ({
+          testCaseId: tc.id,
+          passed: false,
+          verdict: "COMPILE_ERROR",
+          error: tc.isHidden ? "Compilation error on hidden test case." : parsed.compileError!.slice(0, 500),
+          executionTimeMs: elapsed,
+          isHidden: tc.isHidden,
+        })),
+      };
+    }
+
+    for (let i = 0; i < testCases.length; i++) {
+      const tc = testCases[i];
+      const r = parsed.results?.find((x) => x.index === i);
+      const passed = Boolean(r?.passed);
+      if (passed) {
+        passedCount++;
+      } else if (overallVerdict === "PASSED") {
+        overallVerdict = r?.error ? "RUNTIME_ERROR" : "WRONG_ANSWER";
+        overallMessage = r?.error || "Output did not match expected result.";
+      }
+      results.push({
+        testCaseId: tc.id,
+        passed,
+        verdict: passed ? "PASSED" : r?.error ? "RUNTIME_ERROR" : "WRONG_ANSWER",
+        actualOutput: tc.isHidden ? undefined : (r?.actualOutput ?? ""),
+        expectedOutput: tc.isHidden ? undefined : (tc.expectedOutput ?? ""),
+        error: r?.error || undefined,
+        executionTimeMs: elapsed,
+        isHidden: tc.isHidden,
+      });
+    }
+
+    return {
+      verdict: overallVerdict,
+      passedCount,
+      totalCount: testCases.length,
+      message: overallMessage,
+      executionTimeMs: totalTimeMs,
+      results,
+    };
+  } catch (err: any) {
+    return {
+      verdict: "SERVICE_UNAVAILABLE",
+      passedCount: 0,
+      totalCount: testCases.length,
+      message: err?.message || "Gemini evaluation failed.",
+      executionTimeMs: Date.now() - start,
+      results: testCases.map((tc) => ({
+        testCaseId: tc.id,
+        passed: false,
+        verdict: "SERVICE_UNAVAILABLE",
+        error: err?.message || "Gemini evaluation failed.",
+        isHidden: tc.isHidden,
+      })),
+    };
+  }
+}
+
   if (!baseUrl) {
     const langUpper = problem.language.toUpperCase();
     if (langUpper === "CPP") {
       return runCppWithWandbox(code, testCases);
     }
     if (langUpper === "JAVA" || langUpper === "PYTHON" || langUpper === "C") {
+      if (process.env.GEMINI_API_KEY?.trim()) {
+        return runWithGemini(langUpper, code, testCases);
+      }
       return runWithPiston(langUpper, code, testCases);
     }
     return {

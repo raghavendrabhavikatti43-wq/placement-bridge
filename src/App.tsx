@@ -111,7 +111,7 @@ export default function App() {
   const [authToken, setAuthToken] = useState<string | null>(null);
   const [authUser, setAuthUser] = useState<AuthUser | null>(null);
   const [authChecking, setAuthChecking] = useState<boolean>(true);
-  const [loginPortalMode, setLoginPortalMode] = useState<'cover' | 'landing' | 'student' | 'admin'>('cover');
+  const [loginPortalMode, setLoginPortalMode] = useState<'landing' | 'student' | 'admin'>('landing');
 
   const [currentPath, setCurrentPath] = useState<NavigationPath>('dashboard');
   const [profile, setProfile] = useState<StudentProfile>(() => {
@@ -610,18 +610,8 @@ export default function App() {
     );
   }
 
-  // 2. Unauthenticated State -> Project Title Cover -> Official Placement Bridge Gateway -> Two High-Security Login Pages
+  // 2. Unauthenticated State -> Official Placement Bridge Gateway -> Two High-Security Login Pages
   if (!authUser || !authToken) {
-    if (loginPortalMode === 'cover') {
-      return (
-        <ProjectTitleCoverPage
-          onGetStarted={() => {
-            setLoginPortalMode('landing');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }}
-        />
-      );
-    }
     if (loginPortalMode === 'landing') {
       return (
         <PlacementBridgeLandingPage
