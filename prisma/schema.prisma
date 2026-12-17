@@ -377,8 +377,9 @@ model StudentProfile {
   avatarBg       String?  @default("indigo") @map("avatar_bg")
   bio            String?
   resumeSummary  String?  @map("resume_summary")
-  portalSettings Json?    @map("portal_settings")
-  completionPct  Int      @default(0) @map("completion_pct")
+  portalSettings             Json?     @map("portal_settings")
+  interviewPrivacyAcceptedAt DateTime? @map("interview_privacy_accepted_at") @db.Timestamptz(6)
+  completionPct              Int       @default(0) @map("completion_pct")
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
@@ -1104,9 +1105,24 @@ model InterviewSession {
   studentId   String        @map("student_id") @db.Uuid
   type        InterviewType
   questionIds String[]      @default([]) @map("question_ids")
-  startedAt   DateTime      @default(now()) @map("started_at") @db.Timestamptz(6)
-  completedAt DateTime?     @map("completed_at") @db.Timestamptz(6)
-  selfRating  Int?          @map("self_rating")
+  startedAt          DateTime      @default(now()) @map("started_at") @db.Timestamptz(6)
+  completedAt        DateTime?     @map("completed_at") @db.Timestamptz(6)
+  selfRating         Int?          @map("self_rating")
+  mockType           String?       @map("mock_type")
+  targetRole         String?       @map("target_role")
+  difficulty         String?       @default("MEDIUM")
+  mode               String?       @default("VOICE_CHAT")
+  durationMinutes    Int?          @default(20) @map("duration_minutes")
+  perQuestionSeconds Int?          @default(120) @map("per_question_seconds")
+  questionCount      Int?          @default(5) @map("question_count")
+  strictness         String?       @default("PRACTICE")
+  language           String?       @default("en-IN")
+  status             String?       @default("CREATED")
+  questionStartedAt  DateTime?     @map("question_started_at") @db.Timestamptz(6)
+  pausesUsed         Int           @default(0) @map("pauses_used")
+  overallScore       Float?        @map("overall_score")
+  transcriptJson     Json?         @map("transcript_json")
+  reportJson         Json?         @map("report_json")
 
   student StudentProfile    @relation(fields: [studentId], references: [id], onDelete: Cascade)
   answers InterviewAnswer[]

@@ -174,6 +174,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <span className="font-label-lg">Interview Prep</span>
               </button>
               <button
+                id="nav-mock-interview"
+                onClick={() => handleNav('mock-interview')}
+                className={navItemClass('mock-interview')}
+              >
+                <span className="material-symbols-outlined text-[20px]">mic</span>
+                <span className="font-label-lg">Mock Interview</span>
+              </button>
+              <button
                 id="nav-study-plan"
                 onClick={() => handleNav('study-plan')}
                 className={navItemClass('study-plan')}

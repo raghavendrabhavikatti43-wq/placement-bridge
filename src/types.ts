@@ -10,6 +10,7 @@ export type NavigationPath =
   | 'coding-practice'
   | 'coding-assessments'
   | 'interview-prep'
+  | 'mock-interview'
   | 'study-plan'
   | 'progress-analytics'
   | 'applications'

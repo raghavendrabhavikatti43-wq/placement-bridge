@@ -32,6 +32,7 @@ import { PracticeSelectorPage } from './components/PracticeSelectorPage';
 import { AptitudePracticePage } from './components/AptitudePracticePage';
 import { CodingPracticePage } from './components/CodingPracticePage';
 import { InterviewPrepView } from './components/InterviewPrepView';
+import { MockInterviewFlow } from './components/mock-interview/MockInterviewFlow';
 import { RecommendationsView } from './components/EligibilityAndRecsViews';
 import { ResumeScreeningView } from './components/ResumeScreeningView';
 import { RecruitmentView } from './components/RecruitmentView';
@@ -797,6 +798,8 @@ export default function App() {
         );
       case 'interview-prep':
         return <InterviewPrepView profile={profile} />;
+      case 'mock-interview':
+        return <MockInterviewFlow />;
       case 'ai-assistant':
         return (
           <AiAssistantView
