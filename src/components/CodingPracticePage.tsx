@@ -1079,7 +1079,7 @@ export const CodingPracticePage: React.FC<CodingPracticePageProps> = ({
                           dq.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
                           (dq.topic || '').toLowerCase().includes(searchQuery.toLowerCase())
                       )
-                      .map((dq) => {
+                      .map((dq, index) => {
                         const diffLabel =
                           dq.difficulty === 'EASY'
                             ? 'Easy'
@@ -1109,7 +1109,7 @@ export const CodingPracticePage: React.FC<CodingPracticePageProps> = ({
                               )}
                             </td>
                             <td className="py-3 px-4 font-bold text-on-surface group-hover:text-emerald-600 transition-colors">
-                              {dq.externalQuestionId}. {dq.title}
+                              {index + 1}. {dq.title}
                             </td>
                             <td className="py-3 px-4">
                               <span

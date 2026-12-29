@@ -227,7 +227,7 @@ export const DatasetQuestionView: React.FC<DatasetQuestionViewProps> = ({
         {/* Left: Description & Sample */}
         <div className="bg-surface-container-lowest border border-surface-container-low rounded-2xl p-5 space-y-4">
           <h2 className="text-lg font-black text-on-surface">
-            {question.externalQuestionId}. {question.title}
+            {question.title}
           </h2>
           <p className="text-sm text-on-surface-variant whitespace-pre-wrap leading-relaxed">
             {question.description}
