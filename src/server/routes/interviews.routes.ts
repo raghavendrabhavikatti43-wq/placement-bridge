@@ -205,22 +205,28 @@ Rules:
 3. Never ask about religion, caste, community, marital status, family, health, politics, age, gender, appearance, or salary history.
 4. Return ONLY valid JSON matching the schema.`;
 
-    const response = await ai.models.generateContent({
-      model,
-      contents: prompt,
-      config: {
-        responseMimeType: 'application/json',
-        responseSchema: {
-          type: Type.OBJECT,
-          properties: {
-            question: { type: Type.STRING },
-            topic: { type: Type.STRING },
-            expectedPoints: { type: Type.ARRAY, items: { type: Type.STRING } },
+    const response = await Promise.race([
+      ai.models.generateContent({
+        model,
+        contents: prompt,
+        config: {
+          thinkingConfig: { thinkingBudget: 0 },
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: {
+              question: { type: Type.STRING },
+              topic: { type: Type.STRING },
+              expectedPoints: { type: Type.ARRAY, items: { type: Type.STRING } },
+            },
+            required: ['question', 'topic', 'expectedPoints'],
           },
-          required: ['question', 'topic', 'expectedPoints'],
         },
-      },
-    });
+      }),
+      new Promise<never>((_, reject) =>
+        setTimeout(() => reject(new Error('Gemini timeout')), 6000)
+      ),
+    ]);
 
     const parsed = JSON.parse(response.text || '{}');
     if (typeof parsed.question === 'string' && parsed.question.trim().length > 10) {

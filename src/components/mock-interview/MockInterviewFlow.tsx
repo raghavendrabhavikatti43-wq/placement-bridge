@@ -61,6 +61,9 @@ export const MockInterviewFlow: React.FC = () => {
   const [privacyAccepted, setPrivacyAccepted] = useState(false);
   const [showSettingsDrawer, setShowSettingsDrawer] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
+  const [cameraWarning, setCameraWarning] = useState<string | null>(null);
+  const [warningCount, setWarningCount] = useState(0);
+  const handleFinishEarlyRef = useRef<() => void>(() => {});
   const [captionSize, setCaptionSize] = useState<'sm' | 'md' | 'lg'>('md');
   const [soundAlerts, setSoundAlerts] = useState(true);
 
@@ -90,6 +93,68 @@ export const MockInterviewFlow: React.FC = () => {
       videoRef.current.srcObject = media.camStream;
     }
   }, [media.camStream, state]);
+
+  // Local-only head movement check (no video recorded or uploaded)
+  useEffect(() => {
+    const activeRoom = ['ASKING', 'LISTENING', 'ANSWERING_TEXT', 'PROCESSING'].includes(state);
+    if (!activeRoom || !media.camEnabled || !media.camStream) {
+      setCameraWarning(null);
+      return;
+    }
+
+    const canvas = document.createElement('canvas');
+    canvas.width = 64;
+    canvas.height = 48;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    if (!ctx) return;
+
+    let prevFrame: Uint8ClampedArray | null = null;
+    let warnTimeout: ReturnType<typeof setTimeout> | null = null;
+    let lastWarnAt = 0;
+
+    const interval = setInterval(() => {
+      const video = videoRef.current;
+      if (!video || video.readyState < 2) return;
+      ctx.drawImage(video, 0, 0, 64, 48);
+      const data = ctx.getImageData(0, 0, 64, 48).data;
+
+      if (prevFrame) {
+        let changedPixels = 0;
+        // Focus on center region where face sits
+        for (let y = 6; y < 42; y++) {
+          for (let x = 14; x < 50; x++) {
+            const idx = (y * 64 + x) * 4;
+            const diff =
+              Math.abs(data[idx] - prevFrame[idx]) +
+              Math.abs(data[idx + 1] - prevFrame[idx + 1]) +
+              Math.abs(data[idx + 2] - prevFrame[idx + 2]);
+            if (diff > 85) changedPixels++;
+          }
+        }
+        // Significant head turn/nod (left, right, up, down)
+        const now = Date.now();
+        if (changedPixels > 220 && now - lastWarnAt > 3000) {
+          lastWarnAt = now;
+          setWarningCount((prev) => {
+            const next = prev + 1;
+            setCameraWarning(`warning don't do that (${next}/3)`);
+            if (next >= 3) {
+              setTimeout(() => handleFinishEarlyRef.current(), 800);
+            }
+            return next;
+          });
+          if (warnTimeout) clearTimeout(warnTimeout);
+          warnTimeout = setTimeout(() => setCameraWarning(null), 2500);
+        }
+      }
+      prevFrame = new Uint8ClampedArray(data);
+    }, 350);
+
+    return () => {
+      clearInterval(interval);
+      if (warnTimeout) clearTimeout(warnTimeout);
+    };
+  }, [state, media.camEnabled, media.camStream]);
 
   const loadHistory = useCallback(async () => {
     try {
@@ -134,6 +199,10 @@ export const MockInterviewFlow: React.FC = () => {
       setState('ERROR');
     }
   }, [sessionId, tts, stt, media, loadHistory]);
+
+  useEffect(() => {
+    handleFinishEarlyRef.current = handleFinishEarly;
+  }, [handleFinishEarly]);
 
   const submitAnswer = useCallback(
     async (text: string, inputMethod: 'VOICE' | 'TYPED' | 'SKIPPED' | 'TIMEOUT') => {
@@ -277,6 +346,8 @@ export const MockInterviewFlow: React.FC = () => {
 
       setSessionStartedAt(res.session.startedAt);
       setQuestionStartedAt(res.serverTime);
+      setWarningCount(0);
+      setCameraWarning(null);
       setCurrentQuestion(res.currentQuestion);
       setQuestionIndex(res.currentQuestion.orderIndex);
       setMessages([{ id: res.currentQuestion.id, sender: 'AI', text: res.currentQuestion.text }]);
@@ -1095,6 +1166,11 @@ export const MockInterviewFlow: React.FC = () => {
               <span className="text-xs text-slate-400">Camera Off</span>
             )}
           </div>
+          {cameraWarning && (
+            <div className="p-2.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-500 text-xs font-bold text-center">
+              {cameraWarning}
+            </div>
+          )}
           {mode === 'VOICE_CHAT' && (
             <div className="text-[11px] text-outline">
               Mic: {media.micMuted ? 'Muted' : 'Active'} • Level: {media.micLevel}%

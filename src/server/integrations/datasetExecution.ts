@@ -1097,6 +1097,7 @@ Return ONLY JSON matching the schema.`;
       model,
       contents: prompt,
       config: {
+        thinkingConfig: { thinkingBudget: 0 },
         responseMimeType: "application/json",
         responseSchema: {
           type: Type.OBJECT,
