@@ -13,7 +13,7 @@ import { logger } from './src/server/config/logger.ts';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const PORT = 3000;
+const PORT = Number(process.env.PORT) || 3000;
 
 async function startServer() {
   const rawDb = (process.env.DATABASE_URL || '').trim();
