@@ -278,8 +278,8 @@ export const CodingPracticePage: React.FC<CodingPracticePageProps> = ({
     }
   };
 
-  const draftKey = `${problem.id}_${language}`;
-  const activeCode = codeDrafts[draftKey] ?? getStarterCode(problem, language);
+  const draftKey = `${problem?.id ?? 'none'}_${language}`;
+  const activeCode = codeDrafts[draftKey] ?? (problem ? getStarterCode(problem, language) : '');
 
   const handleCodeChange = (val: string) => {
     setCodeDrafts((prev) => ({ ...prev, [draftKey]: val }));
@@ -612,7 +612,7 @@ export const CodingPracticePage: React.FC<CodingPracticePageProps> = ({
     }
   };
 
-  const isCurrentSolved = solvedIds.includes(problem.id);
+  const isCurrentSolved = problem ? solvedIds.includes(problem.id) : false;
 
   // --------------------------------------------------------------------------
   // RENDER: DASHBOARD VIEW (Problems List)

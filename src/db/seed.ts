@@ -1819,8 +1819,9 @@ export async function runIdempotentSeed(): Promise<Record<string, number>> {
     });
   }
 
+  // Coding problems intentionally cleared — awaiting new dataset.
   const existingCodingCount = await prisma.codingProblem.count();
-  if (existingCodingCount < 26) {
+  if (false && existingCodingCount < 26) {
     await runInChunks(CODING_PROBLEMS, 6, async (cp) => {
       const diffUpper = cp.difficulty.toUpperCase() as 'EASY' | 'MEDIUM' | 'HARD';
       const prob = await prisma.codingProblem.upsert({
